@@ -43,12 +43,16 @@ let speechClip = null;
 let systemSpeech = null;
 let speechGeneration = 0;
 let voicePackPromise = null;
+let voiceBundle = null;
+let voiceBundlePromise = null;
 let voiceCatalogFactory = null;
 
 // Installed after WASM initialization; the same resolver is usable by native hosts.
 export function setVoiceCatalogFactory(factory) {
   voiceCatalogFactory = factory;
   voicePackPromise = null;
+  voiceBundle = null;
+  voiceBundlePromise = null;
 }
 let lastScene = null;
 let lastMenuOpen = false;
@@ -149,9 +153,10 @@ export function cancelSpeech() {
     systemSpeech = null;
   }
   if (speechClip) {
-    const { audio, nodes } = speechClip;
+    const { audio, nodes, objectUrl } = speechClip;
     speechClip = null;
     audio.pause();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
     for (const node of nodes) { try { node.disconnect(); } catch { /* already disconnected */ } }
   }
   for (const osc of speechOscillators) {
@@ -187,10 +192,54 @@ function speakSystem(text, speaker, language) {
 function voicePack() {
   voicePackPromise ??= Promise.resolve().then(() => fetch('./voice-pack/manifest.json'))
     .then(response => response.ok ? response.json() : null)
-    .then(data => data?.version === 1 && Array.isArray(data.lines) && voiceCatalogFactory
-      ? voiceCatalogFactory(data) : null)
+    .then(data => {
+      if (data?.version !== 1 || !Array.isArray(data.lines) || !voiceCatalogFactory) return null;
+      voiceBundle = data.bundle ?? null;
+      return voiceCatalogFactory(data);
+    })
     .catch(() => null);
   return voicePackPromise;
+}
+
+// Release packages may combine the unchanged Opus clips into one binary file.
+// Rust still selects the same clip names; this host only obtains their bytes.
+async function voiceSource(name, stillCurrent) {
+  if (!voiceBundle) return { url: `./voice-pack/${name}`, objectUrl: null };
+  const bounds = voiceBundle.entries?.[name];
+  if (voiceBundle.file !== 'clips.bin' || !Array.isArray(bounds) || bounds.length !== 2
+      || !bounds.every(Number.isSafeInteger) || bounds[0] < 0 || bounds[1] <= 0
+      || !Number.isSafeInteger(bounds[0] + bounds[1] - 1)) {
+    throw new Error('invalid bundled voice entry');
+  }
+  const [offset, length] = bounds;
+  let clip;
+  if (!voiceBundlePromise) {
+    const response = await fetch('./voice-pack/clips.bin', {
+      headers: { Range: `bytes=${offset}-${offset + length - 1}` },
+    });
+    if (!response.ok) throw new Error('voice bundle unavailable');
+    if (response.status === 206) {
+      const range = response.headers?.get('Content-Range');
+      if (range && !range.startsWith(`bytes ${offset}-${offset + length - 1}/`)) {
+        throw new Error('incorrect voice range');
+      }
+      clip = await response.arrayBuffer();
+      if (clip.byteLength !== length) throw new Error('truncated voice clip');
+    } else if (response.status === 200 || response.status === undefined) {
+      // Some static servers ignore Range; fetch and cache their complete file.
+      voiceBundlePromise = response.arrayBuffer();
+    } else {
+      throw new Error('unsupported voice response');
+    }
+  }
+  if (!clip) {
+    const bytes = await voiceBundlePromise;
+    if (offset > bytes.byteLength || length > bytes.byteLength - offset) throw new Error('truncated voice bundle');
+    clip = bytes.slice(offset, offset + length);
+  }
+  if (!stillCurrent()) return null;
+  const objectUrl = URL.createObjectURL(new Blob([clip], { type: 'audio/ogg' }));
+  return { url: objectUrl, objectUrl };
 }
 
 // Exact recordings take priority; parameterised lines can use recorded pieces.
@@ -217,13 +266,21 @@ export async function speakLine(text, speaker, language, kindness = 0, enabled =
   if (!profile) { fallback(); return false; }
   const playPart = async (index) => {
     let audio;
+    let objectUrl = null;
     const nodes = [];
     try {
       if (generation !== speechGeneration || muted) return false;
       voice ??= new AudioContext();
       if (voice.state === 'suspended') await voice.resume();
       if (generation !== speechGeneration || muted) return false;
-      audio = new Audio(`./voice-pack/${files[index]}`);
+      const sourceFile = await voiceSource(files[index], () => generation === speechGeneration && !muted);
+      if (!sourceFile) return false;
+      objectUrl = sourceFile.objectUrl;
+      if (generation !== speechGeneration || muted) {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        return false;
+      }
+      audio = new Audio(sourceFile.url);
       // Disabling pitch preservation makes Pavel's faster voice sound younger.
       audio.preservesPitch = false;
       audio.playbackRate = profile.rate ?? 1;
@@ -243,10 +300,11 @@ export async function speakLine(text, speaker, language, kindness = 0, enabled =
         const wet = voice.createGain(); wet.gain.value = profile.gain * profile.echo;
         nodes.push(delay, wet); low.connect(delay).connect(wet).connect(voice.destination);
       }
-      speechClip = { audio, nodes };
+      speechClip = { audio, nodes, objectUrl };
       audio.onended = () => {
         if (speechClip?.audio !== audio) return;
         speechClip = null;
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
         for (const node of nodes) { try { node.disconnect(); } catch { /* already disconnected */ } }
         if (index + 1 < files.length) void playPart(index + 1);
         else cancelSpeech();
@@ -256,6 +314,7 @@ export async function speakLine(text, speaker, language, kindness = 0, enabled =
       return true;
     } catch {
       if (speechClip?.audio === audio) speechClip = null;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
       for (const node of nodes) { try { node.disconnect(); } catch { /* optional audio */ } }
       fallback();
       return false;
