@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11150f">
+<title>AN EXAM</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app" aria-label="AN EXAM">
+  <div id="graphics-view" role="application" aria-label="AN EXAM. A Ludus rendered hallway leads to the examination table. Use the displayed keys to walk, select cards, and play.">
+    <canvas id="graphics-canvas" aria-label="Ludus Braille rendered hallway and examination table"></canvas>
+    <pre id="scene" aria-hidden="true"></pre>
+  </div>
+  <div id="boot" role="dialog" aria-live="polite" aria-label="AN EXAM">
+    <div class="boot-card">
+      <h1 id="boot-title">ЭКЗАМЕН · AN EXAM</h1>
+      <p id="boot-version">v0.3 alpha</p>
+      <div id="boot-loading" hidden>
+        <p id="boot-text"></p>
+        <pre id="boot-fill" aria-hidden="true"></pre>
+      </div>
+      <p id="boot-error" hidden></p>
+    </div>
+  </div>
+  <div id="status" class="sr-only" role="status" aria-live="polite"></div>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

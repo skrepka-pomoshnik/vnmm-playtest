@@ -1,0 +1,4769 @@
+{
+  "version": 1,
+  "lines": [
+    {
+      "speaker": "compare_denis",
+      "text": "Где вы использовали условие сходимости? Продолжайте доказательство.",
+      "file": "compare_denis.opus"
+    },
+    {
+      "speaker": "pavel",
+      "text": "Ты уже выходила?",
+      "file": "pavel_question.opus",
+      "signature": "ccb3be5183260d37a54c5cfb5fc0a42b7bf0b3113a75e8ab1dc16a7af8c1c85c"
+    },
+    {
+      "speaker": "pavel",
+      "text": "Прости, обознался. Тяни левой рукой, говорят, примета.",
+      "file": "pavel_luck.opus",
+      "signature": "36181e4883fdea6393a750f9f71817ee2d241f3d04e38e230200f9da5ceff2ff"
+    },
+    {
+      "speaker": "coin",
+      "text": "Руки-то холодные. На экзамен?",
+      "file": "coin_question.opus",
+      "signature": "dcddb945486509f1b450d5326fb3078298c052b27fbfb42829f676f9f06d4e90"
+    },
+    {
+      "speaker": "coin",
+      "text": "Возьмите меня. А хотите, и карту на память дам?",
+      "file": "coin_offer.opus",
+      "signature": "7174207629631846dafb4e11af2c9d3f6d1353fc8876c0496aec644f0d613571"
+    },
+    {
+      "speaker": "0",
+      "text": "А это откуда следует? Объясните этот переход.",
+      "file": "objection_0.opus",
+      "signature": "77bcd7ed7c638442c55c1d536f22b496be6c5dca2b41041acf272a98ca2241c0"
+    },
+    {
+      "speaker": "pavel",
+      "text": "Шкаф рядом. Возьмите ведомость на завтра.",
+      "file": "helper_register.opus",
+      "signature": "4b34ae63b4709e824cc66ffd5fef11eb70a1e9b2654101b54734d57b72000686"
+    },
+    {
+      "speaker": "0",
+      "text": "Здравствуйте, коллега. Не волнуйтесь, начните с того, что знаете. Довод: 1-5 или щелчок. Для сдачи нужны два вопроса.",
+      "file": "tutor_welcome.opus",
+      "signature": "8aa5507e8aed90c9bcf03ca0733c1ff774c6560c42aafa60ff4b9c0e5c3a42b4"
+    },
+    {
+      "speaker": "0",
+      "text": "Теперь выберите вопрос: Q — Анализ, W — Алгебра, E — Логика или щёлкните по листу.",
+      "file": "tutor_target.opus",
+      "signature": "4938f7def1260778b6a09596fa85c770e87c099357e09e47d81d0475af927313"
+    },
+    {
+      "speaker": "0",
+      "text": "Достаточно! S — подписать сейчас; ПРОБЕЛ — просить пятый. Пятый — это 3/3 или провал билета.",
+      "file": "tutor_enough.opus",
+      "signature": "19fdfcd5b62c6cbb98dda4e3e480eb64ff6279d3bbff805dd2cd8d1e54fe6a6a"
+    },
+    {
+      "speaker": "0",
+      "text": "Оценка есть. Зачисление продлено. Приходите завтра.",
+      "file": "authored_3d888378ebeab6a3.opus",
+      "signature": "896b478ea01ebdc6513d77e4019bc4d4d69aff6c47c49c8ca405cb1a68b53a1d"
+    },
+    {
+      "speaker": "0",
+      "text": "Каждый довод стоит Фокус, на ход его три. Кончится — нажмите «Конец хода».",
+      "file": "authored_b030caaf5174805b.opus",
+      "signature": "603052ab4178b49e9d17713ca7a53807a82125e4c5744beac151a1b53d95a707"
+    },
+    {
+      "speaker": "0",
+      "text": "Фокус израсходован. Нажмите «Конец хода» (пробел) — вопросы ответят давлением.",
+      "file": "authored_9d07b6902c5a2a1c.opus",
+      "signature": "0ff0a88fa887dae4db4cc5d9fc1e0ba7a2c02c55f090aa2655cbd5edecc5bea9"
+    },
+    {
+      "speaker": "0",
+      "text": "Видите «Строгость»? Столько доказательств нужно вопросу. Сведёте до нуля — вопрос решён.",
+      "file": "authored_4988739ace1a877e.opus",
+      "signature": "544e46d28992b4c0d38218c16c1177460dba640f07524b058959c5185fdd2ee1"
+    },
+    {
+      "speaker": "0",
+      "text": "«Придирки» — давление нерешённых вопросов. Защита их гасит, остальное уходит из Выдержки. Запасных не выдают.",
+      "file": "authored_58748f6375099eb4.opus",
+      "signature": "ef5e1d3a2c5f46a6b405d9e0f81f6642177fdf4de3fff2aa1fc76710ef9c0d8b"
+    },
+    {
+      "speaker": "0",
+      "text": "Новый ход: Фокус снова равен трём. Давление на листах — то, что вопросы сделают к концу хода. Решите вопрос или прикройтесь Защитой.",
+      "file": "authored_83d21cf783d6ab5c.opus",
+      "signature": "537b987d450f625ac1539a93f741cb48abb4a742117b2c4dacd58125cd96cdf8"
+    },
+    {
+      "speaker": "0",
+      "text": "Контрпример хорош против утверждений «для всех». Попробуйте!",
+      "file": "authored_fce91a0bee333a6e.opus",
+      "signature": "22fde0a18c025a43226b75d797c3e510647726567132ff35d9c7102206e043bb"
+    },
+    {
+      "speaker": "0",
+      "text": "Один вопрос уже закрыт — следствие теперь сработает. Осталось доказать.",
+      "file": "authored_71ba4754ed96ac11.opus",
+      "signature": "dde754d28759056ad68fd5c936295bf5f83ef966919c590bbaa6f2c3e6070c4c"
+    },
+    {
+      "speaker": "0",
+      "text": "Диагональ отвечает сразу всем вопросам. А открыт только один.",
+      "file": "authored_2aba7d6e20f5cfcf.opus",
+      "signature": "beb365277b2beb6a3179bdaaa26a903906c24d512abf0edf6e44aaa79bb460ce"
+    },
+    {
+      "speaker": "0",
+      "text": "Прекрасно! Решённый вопрос больше не давит. Решите ещё один — и экзаменатор остановит вас: подписать или просить пятый.",
+      "file": "authored_2432dc42fcbb4e42.opus",
+      "signature": "ff7bb62c176dd7cc836d91fef3798c557cfec65112d523b79d0c5d1ecce1cb83"
+    },
+    {
+      "speaker": "0",
+      "text": "На полях осталась безопасная оценка. Теперь пятый или ничего: решите третий.",
+      "file": "authored_dc659a6461f82258.opus",
+      "signature": "e7b97cd07c15d0333d1c761c24f16311267fe3c083b4ff611d66601fe8adb5d8"
+    },
+    {
+      "speaker": "0",
+      "text": "Билет сдан! Возьмите в колоду страницу из моего конспекта — или откажитесь.",
+      "file": "authored_f10e2bafc368da8a.opus",
+      "signature": "693d8adada85fb12be91216304051bfccfbf29021aaaff6c725a340b88564a04"
+    },
+    {
+      "speaker": "0",
+      "text": "Не торопитесь: на билет шесть ходов. Чай остыл, но он и до вас был не горячий.",
+      "file": "authored_2aeee3003d192907.opus",
+      "signature": "533296ab77ca395ac004c3adefecd0c3ba23a7b151891b67213b1b464f0f761e"
+    },
+    {
+      "speaker": "0",
+      "text": "Защита не отвечает ни на один вопрос. Она только покупает время. Тратьте ход на доказательство.",
+      "file": "authored_474c59330f1b8475.opus",
+      "signature": "7bcfeedc8eeb3b6709aa1ada8ae916241fac0201ab025352918d11fe57f791b7"
+    },
+    {
+      "speaker": "0",
+      "text": "Контрпример полезен против «для всех». В остальных случаях от него мало толку.",
+      "file": "authored_8e2014d5ebf73c71.opus",
+      "signature": "4b723dce15ff416a9f63fdf851aca2908aada2cdba56a70cf5e8d23c67d18b10"
+    },
+    {
+      "speaker": "0",
+      "text": "Не по моему конспекту? Не беда. Объясните, почему каждая строка следует из предыдущей.",
+      "file": "authored_328788b618051a79.opus",
+      "signature": "d3157722f7e2c0937b53feb8a43d23bfbcc792e487129532877298202cddc53c"
+    },
+    {
+      "speaker": "0",
+      "text": "Под подушкой конспект не прочесть. Зато в руке появилась ещё одна страница.",
+      "file": "authored_babdff0dda911d57.opus",
+      "signature": "f3dad86b522db905f4e7a081d6badfd5f8c1162736596eb2d52e43aaef0e35c5"
+    },
+    {
+      "speaker": "0",
+      "text": "В ваших конспектах пометки Орлова и выписки из деканатской ведомости. Комиссия приобщает их к делу.",
+      "file": "authored_1c0f5d81af2cda65.opus",
+      "signature": "fd94b22f0fe028f29a37ace1a906421be466e172b19a0dc61a373fb059229c6a"
+    },
+    {
+      "speaker": "0",
+      "text": "Сначала спрошу самый полный ответ без предпосылки или леммы.",
+      "file": "authored_602ebc2c85bd3a12.opus",
+      "signature": "7a048f3a99bbbb29dc21df3b63b6f13035b5000477b95dddadd9208bfa761081"
+    },
+    {
+      "speaker": "0",
+      "text": "Если нет ни предпосылки, ни леммы, обоснуете — приму предпосылку.",
+      "file": "authored_5889d405bb2c0114.opus",
+      "signature": "921f37bc05b3c8fa13cabcb4e804c48d252510c938039eb551820e135d9a5c1a"
+    },
+    {
+      "speaker": "0",
+      "text": "Хорошо. Предпосылку принимаю, продолжайте.",
+      "file": "authored_d3fba219dc7bcd92.opus",
+      "signature": "0a1084a1397c0dfc3b29bfdce55b62260d45cc9997b7edffb334a4473e03bfa5"
+    },
+    {
+      "speaker": "0",
+      "text": "ВОТ ЗДЕСЬ МЫ ПОТЕРЯЛИ УСЛОВИЕ. НИЧЕГО, ПОПРОБУЙТЕ ИСПРАВИТЬ.",
+      "file": "authored_85f631c1b9670a25.opus",
+      "signature": "379f1c51bab7ff471c9ec36ef076150f752e62ca80860249c8c4710d09423d72"
+    },
+    {
+      "speaker": "0",
+      "text": "ДА, ТЕПЕРЬ ВИЖУ. ВОЗРАЖЕНИЕ СНИМАЕТСЯ.",
+      "file": "authored_eb022fd0383e2564.opus",
+      "signature": "0526c2be97c2f324249370015fe28ae9f57a695d7fc0a45c7612856fbbbf114d"
+    },
+    {
+      "speaker": "0",
+      "text": "ВРЕМЯ ПОЧТИ ВЫШЛО. ДАВАЙТЕ ЗАКОНЧИМ ТО, ЧТО НАЧАЛИ.",
+      "file": "authored_58e4d8bc8846cddc.opus",
+      "signature": "ef35ce59a657cbef9bd63dab2b6d018c324c663b4f5ebf2a48e32da7560baf24"
+    },
+    {
+      "speaker": "0",
+      "text": "ВЫ УСТАЛИ. ДАВАЙТЕ ЕЩЁ НЕМНОГО, Я ВАС СЛУШАЮ.",
+      "file": "authored_f654437c8464355d.opus",
+      "signature": "c8c131f3aa0e9fb5d115a44fc8681e8473fb1f48c3b5681af57d6a356f3ede7b"
+    },
+    {
+      "speaker": "0",
+      "text": "ЗДРАВСТВУЙТЕ. Я МАТПРОСВЕТ. ЧАЙ СБОКУ.",
+      "file": "authored_dd098b9cd403066a.opus",
+      "signature": "2c412b244413a151b964dc6676ef676c4652e1039af0e3491bc3fdf7e6b96394"
+    },
+    {
+      "speaker": "0",
+      "text": "ЗАЩИТА НЕ ОТВЕЧАЕТ НИ НА ОДИН ВОПРОС. ОНА ТОЛЬКО ПОКУПАЕТ ВРЕМЯ. ТРАТЬТЕ ХОД НА ДОКАЗАТЕЛЬСТВО.",
+      "file": "authored_2882865c26cb9741.opus",
+      "signature": "7bcfeedc8eeb3b6709aa1ada8ae916241fac0201ab025352918d11fe57f791b7"
+    },
+    {
+      "speaker": "0",
+      "text": "БИЛЕТ ПРИНЯТ. ЗАПИСЬ ЗАКРЫТА.",
+      "file": "authored_b566746bca4a8f2f.opus",
+      "signature": "8dd13446850f0d186a2fb647e47a6fed8d1500d91b795fecc2433578819e2262"
+    },
+    {
+      "speaker": "0",
+      "text": "ЭКЗАМЕН ОКОНЧЕН. ПРИХОДИТЕ, КОГДА ВЫДАДУТ СЛЕДУЮЩИЙ БИЛЕТ.",
+      "file": "authored_7c26bf6b7de6f09c.opus",
+      "signature": "0443e02e86f23fe07367d3db2d98ffe76245a5367582545518ad3bc4d4c55fef"
+    },
+    {
+      "speaker": "0",
+      "text": "НЕ СДАНО. КАФЕДРА НАПИШЕТ ВАМ.",
+      "file": "authored_1475def502386a67.opus",
+      "signature": "48332f8bda9512d506b1bb8dd3956d6e31b12c1dc65492b7fa1a5645c7024dcb"
+    },
+    {
+      "speaker": "0",
+      "text": "ХОРОШО. ДОСКА ВАША.",
+      "file": "authored_4c1cd6bf675cae3d.opus",
+      "signature": "519b50a17039aea8596a26d1972456c4b9240cdc847e280dc335f183d74b9863"
+    },
+    {
+      "speaker": "0",
+      "text": "ХМ. ДАЛЬШЕ.",
+      "file": "authored_108fc4a03cbfa6e6.opus",
+      "signature": "d40ae9ecaf5afab8e31f964376eb32f80578e607be9b04e288bb64b139aeb3b4"
+    },
+    {
+      "speaker": "0",
+      "text": "ЭТОГО ДОСТАТОЧНО. ПРОДОЛЖАЙТЕ.",
+      "file": "authored_8006cac075a51364.opus",
+      "signature": "aaac12f85e2444945f8c1b592d957c5305b8cad0cdce37f4c4b6048ee439561f"
+    },
+    {
+      "speaker": "0",
+      "text": "Аккуратно. Это место мне нравится: строка за строкой, ничего не пропущено.",
+      "file": "authored_4ae1509b97953792.opus",
+      "signature": "4cd6645b6d4010d509b34d3fe62c3e546799da32da6dbb54e38544699eed73a4"
+    },
+    {
+      "speaker": "0",
+      "text": "Так, и мысль уже видна на полях. Продолжайте, я записываю.",
+      "file": "authored_34b9f93ef49b158b.opus",
+      "signature": "ce7951d363788e2eeac9282bbd9265fc352534cfc582d3ccf8307c2845704450"
+    },
+    {
+      "speaker": "0",
+      "text": "Заварка в моём стакане почернела, но ваш довод светлее. Дальше.",
+      "file": "authored_7db9bd30db0daf03.opus",
+      "signature": "30e26713c796c9f354d9007f9d65e54092c5a02328d4d129ee9a91b2750ec39c"
+    },
+    {
+      "speaker": "0",
+      "text": "ПРЕКРАСНО. ЕЩЁ ОДИН?",
+      "file": "authored_f4cb2ebad2c2df20.opus",
+      "signature": "e49ccc9dab97513dcb537f3d4d58a55f2e76322e346c721b47daabe0f4e7b259"
+    },
+    {
+      "speaker": "0",
+      "text": "ДА, ЭТО ВЕРНО. ИДЁМ ДАЛЬШЕ.",
+      "file": "authored_74eca74dd7521eae.opus",
+      "signature": "f12b600235508ec489eee1fb557daea1212b67c1b4f5db87d76dd6845608edc7"
+    },
+    {
+      "speaker": "0",
+      "text": "ХОРОШО.",
+      "file": "authored_b219bbc2044e19d1.opus",
+      "signature": "3e7183ac79bf193ee68defd16f77f49526c0cfc8ec6c97a4f9df3b62581b1f8d"
+    },
+    {
+      "speaker": "0",
+      "text": "Вопрос закрыт. Оставим его в покое, пусть отдыхает.",
+      "file": "authored_ebfe4039e7ce2f39.opus",
+      "signature": "52bc871ab4e0597d8d532a2125dd877448bbf61c96eb99854123669bcdbc59eb"
+    },
+    {
+      "speaker": "0",
+      "text": "Один долой. Мел стёрт ровно там, где нужно.",
+      "file": "authored_7d58c0ac016539a4.opus",
+      "signature": "0e16882efa66e5957e720c54da69e2b8ce4184ac3a3fc36a6c647567122100c6"
+    },
+    {
+      "speaker": "0",
+      "text": "Сдано по листу. Бумага в деле, а дело в порядке.",
+      "file": "authored_ed1a5598c81eb748.opus",
+      "signature": "fabc02474999c6fbc91d9ec9b282548d8e0d4e50e5d3f1cda8212d552e6b247f"
+    },
+    {
+      "speaker": "0",
+      "text": "НИЧЕГО, СОБЕРИТЕСЬ. ПОПРОБУЙТЕ ЕЩЁ РАЗ.",
+      "file": "authored_ad1769fe18caf725.opus",
+      "signature": "2f908fe17281c79275548e0227f3e9a9d375166238c695f00cc994506bc92571"
+    },
+    {
+      "speaker": "0",
+      "text": "НЕ СПЕШИТЕ. ПОКАЖИТЕ, ЧТО У ВАС ПОЛУЧИЛОСЬ.",
+      "file": "authored_80ea2bc76a596687.opus",
+      "signature": "2420ef33c34e927e253d81da630ffb5a30e30dc2a25af6f807f92c091cc657ca"
+    },
+    {
+      "speaker": "0",
+      "text": "ПЕРЕВЕДИТЕ ДЫХАНИЕ. ВРЕМЯ ЕЩЁ ЕСТЬ.",
+      "file": "authored_432b4285ce2a45f4.opus",
+      "signature": "9a9c368d52ba3705988aa3552be03eacb177a5bb16cc63c182d37383c9ad76c5"
+    },
+    {
+      "speaker": "0",
+      "text": "Бывает. Здесь и чай порой отказывается заваривать.",
+      "file": "authored_2f6e072ac50f6d96.opus",
+      "signature": "e0fc12795bce9204b728d574926c48155e8e29f9eea4229e78bfbda4d80d9d54"
+    },
+    {
+      "speaker": "0",
+      "text": "Не страшно. Защита ещё держится, а доска никуда не денется.",
+      "file": "authored_5867496904a225ee.opus",
+      "signature": "586abff0530925e3153f556f2336fc0749096e5b56638dd9f971bdf3ac969eb3"
+    },
+    {
+      "speaker": "0",
+      "text": "Отступим на полшага и попробуем от другой посылки.",
+      "file": "authored_ac8f12777948f72c.opus",
+      "signature": "6034cb742b158d72ce927e84672cea9e6ddb8939641b903f65ea6eec54bcb4e8"
+    },
+    {
+      "speaker": "0",
+      "text": "ТЕПЕРЬ ПОКАЖИТЕ, КАК ЭТИ УТВЕРЖДЕНИЯ СВЯЗАНЫ.",
+      "file": "authored_8af2277ad794b8e3.opus",
+      "signature": "5a33c5fdfe8688b486e466e1d7ffb851eb50102c6ab01ceb5265eda84f6bb8f7"
+    },
+    {
+      "speaker": "0",
+      "text": "ХОРОШО ИДЁТЕ. А ПОЧЕМУ ЗДЕСЬ МОЖНО ТАК ПЕРЕЙТИ?",
+      "file": "authored_74957712c22b5024.opus",
+      "signature": "827557883a21fb4fd4cd889f60453b703f0eeeaf188294ea55e22aff97ffdfb5"
+    },
+    {
+      "speaker": "0",
+      "text": "Я ПОДОЖДУ. ПРОВЕРЬТЕ ЭТОТ ПЕРЕХОД ЕЩЁ РАЗ.",
+      "file": "authored_859ff9891828ef40.opus",
+      "signature": "17fb8de24ef3ee1a3fb71c2e552b1bcfd95d800e24367739f53cb21ec2cd8335"
+    },
+    {
+      "speaker": "0",
+      "text": "Вы играете быстро. Это хорошо, если каждый шаг держится на предыдущем.",
+      "file": "authored_73e1bc7425561a15.opus",
+      "signature": "c751f3280eca3f5496f6f51855f015e305f4fc888ea1568672883c2902bb9a4e"
+    },
+    {
+      "speaker": "0",
+      "text": "Карты на столе уже выстроились в ряд. Проверьте, что стоит между ними.",
+      "file": "authored_49d6ded22aa0dbaa.opus",
+      "signature": "e33f41b7b0a9eb74d8c80cfc457ab43b61f794f410f5d979ab73fc33b977e45f"
+    },
+    {
+      "speaker": "0",
+      "text": "Ещё два шага, и я попрошу назвать посылку по имени.",
+      "file": "authored_45107253f08508ca.opus",
+      "signature": "d0d13ac92c55e3b3555008185f174f8867b39507642365494f8f0a80a7f7fea9"
+    },
+    {
+      "speaker": "0",
+      "text": "НЕ ТОРОПИТЕСЬ. ЕСЛИ ЗАБЫЛИ ФОРМУЛИРОВКУ, НАЧНИТЕ С ПРИМЕРА.",
+      "file": "authored_1af2b3df0efb7319.opus",
+      "signature": "dc90d6456ad3567f3115e6d2bf070593d0efb30b2214cf042006dc77f54ae2b2"
+    },
+    {
+      "speaker": "0",
+      "text": "ЕСТЬ ЕЩЁ ВРЕМЯ. ОСТАЛЬНЫЕ ПОДОЖДУТ В КОРИДОРЕ.",
+      "file": "authored_02e8b4b500620852.opus",
+      "signature": "c04711090b1760e713e4e08abcb164c8663dd4b534e61c45f18d3ee2c7913cea"
+    },
+    {
+      "speaker": "0",
+      "text": "ПИШИТЕ КРУПНЕЕ. Я БЕЗ ОЧКОВ, БОЮСЬ, НЕ РАЗБЕРУ.",
+      "file": "authored_d5480a84adaa0ff9.opus",
+      "signature": "8dcb275ddf7fbfd036565cac3a2792248bd3257a3e6dea1102d5a7e7ab415daf"
+    },
+    {
+      "speaker": "0",
+      "text": "Мел на моём столе — единственный казённый предмет, который ещё никто не пересчитал. Берите сколько нужно.",
+      "file": "authored_11bfd0b4edaa0936.opus",
+      "signature": "e8bb5716308ec4d1f31f69abd7e911dabd62ea2ac4b14d9aa132c578ca7fcc64"
+    },
+    {
+      "speaker": "0",
+      "text": "Ваш предыдущий ответ я записал в журнал карандашом. Если что, его можно стереть.",
+      "file": "authored_ab0e288b89fd4f5d.opus",
+      "signature": "74fc20efc2251a357bd46f87b42da6e28f40b64f67cf81f9318a944319442be2"
+    },
+    {
+      "speaker": "0",
+      "text": "Чайник в коридоре закипал уже три раза. Он тоже ждёт, когда вы договорите.",
+      "file": "authored_059535bdefcbf8d2.opus",
+      "signature": "a6d2e247ae2d65a7d72c368df37f536fb94d735fad623d2c8aff7852930d0f78"
+    },
+    {
+      "speaker": "compare_dmitri",
+      "text": "Где вы использовали условие сходимости? Продолжайте доказательство.",
+      "file": "compare_dmitri.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "А это откуда следует? Объясните этот переход.",
+      "file": "objection_1.opus",
+      "signature": "adaac485c39d5c624f775f124a67aa0d5b45af7b7fffb0229dc7540693b1aca3"
+    },
+    {
+      "speaker": "1",
+      "text": "МАТЛОГИКА. НАЧНЁМ С ФОРМУЛИРОВКИ. ТОЛЬКО ТОЧНО.",
+      "file": "formal_intro.opus",
+      "signature": "a0c0115196509bb07790505b9ae78bb136d1fecf0b501e6fbad6b071c93b7177"
+    },
+    {
+      "speaker": "1",
+      "text": "МАТЛОГИКА. НАЧНЁМ С ФОРМУЛИРОВКИ. ТОЛЬКО ТОЧНО. После первого довода принесите ведомость из деканата.",
+      "file": "formal_intro_register.opus",
+      "signature": "353637ebd38c331f88070e8ef72b83320338fb25167dc34335a33514c32d90d8"
+    },
+    {
+      "speaker": "1",
+      "text": "УТВЕРЖДЕНИЙ МНОГО. ОБЪЯСНИТЕ, КАК ОДНО СЛЕДУЕТ ИЗ ДРУГОГО.",
+      "file": "formal_cards.opus",
+      "signature": "f70ef01dbab80af3c7b1a32168842e19d8f2731f0e7a0bd77b9c83f5b82d93ae"
+    },
+    {
+      "speaker": "1",
+      "text": "ТИШИНА — НЕ ДОКАЗАТЕЛЬСТВО. И НЕ ОТКАЗ.",
+      "file": "formal_idle.opus",
+      "signature": "7c649d68bf8b01e6b70726e099335a12d42fa4749d4542206e53675c361b0166"
+    },
+    {
+      "speaker": "1",
+      "text": "Оценка есть. Зачисление продлено. Приходите завтра.",
+      "file": "authored_f7537c85579376fa.opus",
+      "signature": "fdea250e8c01216b1a3af0cef9e1f9ea3b0522ca7c58ca66c9068ece40d659c9"
+    },
+    {
+      "speaker": "1",
+      "text": "Здравствуйте, коллега. Не волнуйтесь, начните с того, что знаете. Довод: 1-5 или щелчок. Для сдачи нужны два вопроса.",
+      "file": "authored_2d0e4bc4491c6864.opus",
+      "signature": "108001dc00bae0cd65d6ddb5c23194c6fa2f663bcd2de2c6b48175983e4bffec"
+    },
+    {
+      "speaker": "1",
+      "text": "Теперь выберите вопрос: Q — Анализ, W — Алгебра, E — Логика или щёлкните по листу.",
+      "file": "authored_dc74785d187e2d63.opus",
+      "signature": "ff3e05e548e2957f3b79ded5ecc2f59aebefd25b78d5760c2f904b81403af079"
+    },
+    {
+      "speaker": "1",
+      "text": "Каждый довод стоит Фокус, на ход его три. Кончится — нажмите «Конец хода».",
+      "file": "authored_e938588d7ae12691.opus",
+      "signature": "b26e1b0ea1a217a2f65cc77e7088a2d736987f0f9b666b6d65335fd41fd67045"
+    },
+    {
+      "speaker": "1",
+      "text": "Фокус израсходован. Нажмите «Конец хода» (пробел) — вопросы ответят давлением.",
+      "file": "authored_399bcee7d49ce6ff.opus",
+      "signature": "ad95ae4a0a18d970fc2fe78b463652deb8382f268086febe4845b542a81af8b3"
+    },
+    {
+      "speaker": "1",
+      "text": "Видите «Строгость»? Столько доказательств нужно вопросу. Сведёте до нуля — вопрос решён.",
+      "file": "authored_ce55525b5bcaffcc.opus",
+      "signature": "1da922a4e383c117cd969f98c092d75afe408ba7e5767b0070ae77cf2db45d32"
+    },
+    {
+      "speaker": "1",
+      "text": "«Придирки» — давление нерешённых вопросов. Защита их гасит, остальное уходит из Выдержки. Запасных не выдают.",
+      "file": "authored_ad4cf12d25bce55a.opus",
+      "signature": "3c6f738bf61ad10e25ef4493b7469f9ff97c48d80fb268a44e1c1fbd10d2d2be"
+    },
+    {
+      "speaker": "1",
+      "text": "Новый ход: Фокус снова равен трём. Давление на листах — то, что вопросы сделают к концу хода. Решите вопрос или прикройтесь Защитой.",
+      "file": "authored_d88d227129d3b0ea.opus",
+      "signature": "2b6e707871fbb6e868b5957dfb513fb60400d564837c0bb5f2f40cdec13dcb62"
+    },
+    {
+      "speaker": "1",
+      "text": "Контрпример хорош против утверждений «для всех». Попробуйте!",
+      "file": "authored_eb9bd463931df1df.opus",
+      "signature": "62ff8b3a7928830e0230970cf94c0638c26892e10fa765922599d81f04d7ada8"
+    },
+    {
+      "speaker": "1",
+      "text": "Один вопрос уже закрыт — следствие теперь сработает. Осталось доказать.",
+      "file": "authored_dd23a23cae6b2b05.opus",
+      "signature": "90edd0638e0b3faf017890b6c02e4a647d25c1510f7a609b1c4b4ab89fa6d916"
+    },
+    {
+      "speaker": "1",
+      "text": "Диагональ отвечает сразу всем вопросам. А открыт только один.",
+      "file": "authored_552e497edc1c8fb9.opus",
+      "signature": "32daae75c77442d2217f24c41617fe40fc0b8074b9d5de9adda3414ad9447279"
+    },
+    {
+      "speaker": "1",
+      "text": "Прекрасно! Решённый вопрос больше не давит. Решите ещё один — и экзаменатор остановит вас: подписать или просить пятый.",
+      "file": "authored_59832deb8ce12682.opus",
+      "signature": "dfd7a3c0f92c1ecfb4e4006bfca7568f45294d2a50f069b7a4a8a49df1665477"
+    },
+    {
+      "speaker": "1",
+      "text": "Достаточно! S — подписать сейчас; ПРОБЕЛ — просить пятый. Пятый — это 3/3 или провал билета.",
+      "file": "authored_fe07602711bedb69.opus",
+      "signature": "3940a6f92aa0dfd1358a9352d93c782561b50828e4bcf80f8a5873cab11b645b"
+    },
+    {
+      "speaker": "1",
+      "text": "На полях осталась безопасная оценка. Теперь пятый или ничего: решите третий.",
+      "file": "authored_d0f55f647461f1d1.opus",
+      "signature": "cbc0b392e83465d6346be4579a666135e98ed55e5d4ca409fb0ebc1aab4192b2"
+    },
+    {
+      "speaker": "1",
+      "text": "Билет сдан! Возьмите в колоду страницу из моего конспекта — или откажитесь.",
+      "file": "authored_ab716da7daf15859.opus",
+      "signature": "258f9c4b511e434b44ce6c08495fd876c72f0aa95d774090f22185118d1f20bb"
+    },
+    {
+      "speaker": "1",
+      "text": "Не торопитесь: на билет шесть ходов. Чай остыл, но он и до вас был не горячий.",
+      "file": "authored_165b41dfa7c3567a.opus",
+      "signature": "b31f5e10a54dcaca7cf7c12782485b4e4148c976f5d10917fa7bd1d883afa3ba"
+    },
+    {
+      "speaker": "1",
+      "text": "Защита не отвечает ни на один вопрос. Она только покупает время. Тратьте ход на доказательство.",
+      "file": "authored_e0d1ff81f43adc82.opus",
+      "signature": "a834385e84981770c44a16e32cffa7ff571c4a26c357375191a1853ff52e7d2c"
+    },
+    {
+      "speaker": "1",
+      "text": "Контрпример полезен против «для всех». В остальных случаях от него мало толку.",
+      "file": "authored_113546af49803884.opus",
+      "signature": "09dee05446860dfdd8840ae9b30216599cc4b7ce4e3eed142818a4d690199352"
+    },
+    {
+      "speaker": "1",
+      "text": "Не по моему конспекту? Не беда. Объясните, почему каждая строка следует из предыдущей.",
+      "file": "authored_0636e7f7fee8a994.opus",
+      "signature": "a08796fc129d1bda7e2df9e774c6b525f72c39f31ad3636a5c378fb3efb4e6db"
+    },
+    {
+      "speaker": "1",
+      "text": "Под подушкой конспект не прочесть. Зато в руке появилась ещё одна страница.",
+      "file": "authored_8c9363c4b5af6f12.opus",
+      "signature": "5c38acf96f8e30619f98e381e4b760d34b33a0c6f8d0a37113dd3f111c0749b4"
+    },
+    {
+      "speaker": "1",
+      "text": "В ваших конспектах пометки Орлова и выписки из деканатской ведомости. Комиссия приобщает их к делу.",
+      "file": "authored_3a080cf6964f3f4a.opus",
+      "signature": "351654583bca2379eac2c7d40c4f685c834fe3fa8cd72b323bf70633e94bbfb0"
+    },
+    {
+      "speaker": "1",
+      "text": "Сначала спрошу самый полный ответ без предпосылки или леммы.",
+      "file": "authored_6db58a0807bd4e87.opus",
+      "signature": "c8c2eefbc1a9b14fb3995474a6ba816d112e244b0dac7efb1347f8211d8b8c5f"
+    },
+    {
+      "speaker": "1",
+      "text": "Если нет ни предпосылки, ни леммы, обоснуете — приму предпосылку.",
+      "file": "authored_252047132c8b5b0d.opus",
+      "signature": "e2ef9226559897481f477f03bf0b501182702882d77b480fd339ca15fa0706a1"
+    },
+    {
+      "speaker": "1",
+      "text": "Хорошо. Предпосылку принимаю, продолжайте.",
+      "file": "authored_e5f365dffa315030.opus",
+      "signature": "4683d363994407854fab0e7eb29c0613be7b3d058f23e1cf325201408c3509be"
+    },
+    {
+      "speaker": "1",
+      "text": "УСЛОВИЕ ПОТЕРЯНО. БЫВАЕТ. ЗДЕСЬ ТЕРЯЛИ И ПОТЯЖЕЛЕЕ.",
+      "file": "authored_50621d5e22dd9b38.opus",
+      "signature": "ac2b857075e84ab9fdea14d829a4a66d0171bf36c448633af5f61c0d3c51de03"
+    },
+    {
+      "speaker": "1",
+      "text": "РЕШИЛИ РАНЬШЕ? ПРОТОКОЛ ПРИДЁТСЯ ПЕРЕПИСЫВАТЬ, А РУЧКА У МЕНЯ ОДНА.",
+      "file": "authored_5a61137a3487bc9f.opus",
+      "signature": "c778b2b090b8a1e6f131e6f5dc970f59c90b9d66eafe30aa32e54ae1f5185d5e"
+    },
+    {
+      "speaker": "1",
+      "text": "ПОСЛЕДНИЙ ХОД. МОИ ЧАСЫ ТОЧНЫ. ВАШИ — НЕ МОЯ ЗАБОТА.",
+      "file": "authored_c5a320891208c5f7.opus",
+      "signature": "21c2b8ae79aa48de6d4ff619d168c7c23ff32dff7e86665d0f87b1f8bdd178f5"
+    },
+    {
+      "speaker": "1",
+      "text": "ВЫДЕРЖКА НА ИСХОДЕ. ВОКРУГ ОЧЕРЕДЬ, И ОНА НЕ ДЛЯ ВАС.",
+      "file": "authored_02fda3c80d99ff53.opus",
+      "signature": "e861eee8e6b629b1d8b771f57f8cd5f14dea58be45dab97cccd3f94ecaffd945"
+    },
+    {
+      "speaker": "1",
+      "text": "ФОРМУЛИРОВКУ УТОЧНИЛИ. ТЕПЕРЬ ДОКАЖИТЕ.",
+      "file": "authored_9484344955a28f54.opus",
+      "signature": "e77c205f7479853b850fbae04deac8cc0f4a1f414e11f4946a911b8493c80c25"
+    },
+    {
+      "speaker": "1",
+      "text": "ПРИНЯТО. ВАША ФОРМА ПРАВИЛЬНА.",
+      "file": "authored_a1a4e3a33077e39a.opus",
+      "signature": "bc21eb9ecf9e444eef25aa20c6b43c5d908d91de0fbbfd977c3123b83734c321"
+    },
+    {
+      "speaker": "1",
+      "text": "ЗАПИСЬ ЗАКРЫТА. СЛЕДУЮЩУЮ ФОРМУ ВЫДАСТ КАФЕДРА.",
+      "file": "authored_c1bae70a776310d6.opus",
+      "signature": "7d0d0a0fb72d1b9a66775ae31c2a00db6b6a018b5331c808873b96ee0f06784a"
+    },
+    {
+      "speaker": "1",
+      "text": "НЕТ, ЭТОГО НЕДОСТАТОЧНО. ПРИХОДИТЕ НА ПЕРЕСДАЧУ.",
+      "file": "authored_9cefa6498fbb3f25.opus",
+      "signature": "012da869ebe5fd17da9ca5410603e51eb9c4eccce5bbdcb32367ee14e9242767"
+    },
+    {
+      "speaker": "1",
+      "text": "ПРИНЯТО. ФОРМА ПРАВИЛЬНА.",
+      "file": "authored_af1510464bdbc7e4.opus",
+      "signature": "ba606196bbd0905b647741706aaf25737687c272e986ac3c0eef805128b1288f"
+    },
+    {
+      "speaker": "1",
+      "text": "ВНЕСЕНО В ПРОТОКОЛ.",
+      "file": "authored_2625162267c97f6c.opus",
+      "signature": "439dbd2b30ef2cdfece75f55d0ee048a2ebcff0b1aca602ef9ce14635d126c65"
+    },
+    {
+      "speaker": "1",
+      "text": "ЦЕПОЧКА ЧИТАЕМА. ПРОДОЛЖАЙТЕ.",
+      "file": "authored_6042d5eeac0bcc65.opus",
+      "signature": "b0066cd56c630a1ff0baaec06ec8b565414b207326c36c163590ee3d3744d178"
+    },
+    {
+      "speaker": "1",
+      "text": "Принято. Запись сделана, номер присвоен.",
+      "file": "authored_4239a48b78e9690a.opus",
+      "signature": "78bacb778c7e198330688603a0190692a89d9301fe55fa8822c17c805fccb509"
+    },
+    {
+      "speaker": "1",
+      "text": "Соответствует. Переходите к следующему пункту регламента.",
+      "file": "authored_4be984ffb4340d80.opus",
+      "signature": "b4319a004c85d1009e4724d11d308e435b59ba67c7ca7a0ef760c7d131653509"
+    },
+    {
+      "speaker": "1",
+      "text": "Ссылка на предыдущий пункт указана верно. Продолжайте.",
+      "file": "authored_498ebac35b68ea57.opus",
+      "signature": "af34aadfb8ddf364a407b0a98edaf8dcd9ecd35ad3fbe452be5dc842bc1a8ee1"
+    },
+    {
+      "speaker": "1",
+      "text": "ЗАМКНУТАЯ ФОРМА. ХОРОШО.",
+      "file": "authored_ff1f8b632acf475d.opus",
+      "signature": "b4010deca089dfd8dc87a6539833e9e4ad585fd6271f86ea050d672205f124cb"
+    },
+    {
+      "speaker": "1",
+      "text": "СЛУЧАЕВ НЕ ОСТАЛОСЬ.",
+      "file": "authored_ccd4da84dc20beb7.opus",
+      "signature": "dde32107ebc5c10ddfc35e4bf3b8280ca4377e4c0d8c832de50984e80aabb603"
+    },
+    {
+      "speaker": "1",
+      "text": "ДОВОД СТОИТ.",
+      "file": "authored_7089126046547199.opus",
+      "signature": "868d34fc80c657b9dc57d0e8b343a05ab19264fbd12d144b4ec827e717c915b1"
+    },
+    {
+      "speaker": "1",
+      "text": "Вопрос снят с повестки. Формулировку отметили в журнале.",
+      "file": "authored_3fe01cd9d2eb26ca.opus",
+      "signature": "3892f4a677712f4ea594e0bfe789ffc9d66493600584990b70f633091f196375"
+    },
+    {
+      "speaker": "1",
+      "text": "Закрыто. Остальные вопросы, пожалуйста, ждут в том же порядке.",
+      "file": "authored_23e05eaa45e2ac3e.opus",
+      "signature": "e7a6a9a08167f5f35186cc3c433f5cda5d33551b7f178f171f0ad3c92169070d"
+    },
+    {
+      "speaker": "1",
+      "text": "Одной заботой меньше. Печать поставим, когда чернила подсохнут.",
+      "file": "authored_ea118a3ddf7e7a39.opus",
+      "signature": "a75f3dc3ce39e54166611feb400f17718f5aa3fdd5e1dcc6e3138e612a30af8b"
+    },
+    {
+      "speaker": "1",
+      "text": "ПРОБЕЛ. ПРОТОКОЛ ЗАМЕТИЛ.",
+      "file": "authored_98de9b6c61f62313.opus",
+      "signature": "490750c0bde0dfa616373975f9f79be0e1815919046b5a072268173d567a1c61"
+    },
+    {
+      "speaker": "1",
+      "text": "ФОРМА ВЫДЕРЖАЛА. СОДЕРЖАНИЕ НЕТ.",
+      "file": "authored_a1759dadd56a213f.opus",
+      "signature": "178b4cfe69af160789b34425f42234ac091ff2d8b7dedf7f4b417c914b764c63"
+    },
+    {
+      "speaker": "1",
+      "text": "ДЕФЕКТ В ЦЕПОЧКЕ.",
+      "file": "authored_c420e6d9dc5f146c.opus",
+      "signature": "f45c9cf3ea87d3709ecc6c8eb86f3fd12f5bdebf18b1944ec12e2972643814be"
+    },
+    {
+      "speaker": "1",
+      "text": "Возражение принято к сведению. Ответ пока не требуется, но будет.",
+      "file": "authored_0172296867fb728a.opus",
+      "signature": "43ed851f3a7a6f6475f4215b2e6a6e25e9d3498cc582b99e2619bc0ce84447fc"
+    },
+    {
+      "speaker": "1",
+      "text": "Ваша попытка зафиксирована. Результат пока неизвестен, как и положено.",
+      "file": "authored_8dc46db63209391d.opus",
+      "signature": "1dfa11a83cc93171e425e7c97eb9b2b6d909fbd2143f71f84b8a3a82c0c382d4"
+    },
+    {
+      "speaker": "1",
+      "text": "Не получилось. Бланки для повторной попытки выдаём у окна номер три.",
+      "file": "authored_11fd57931c023558.opus",
+      "signature": "cb7386aa0dadad29c64690220201ba43603bccb1b211c29f91271d8df914679a"
+    },
+    {
+      "speaker": "1",
+      "text": "ТЕМП ВЫРОС. ПРОТОКОЛУ НУЖНЫ СВЯЗИ МЕЖДУ СТРОКАМИ.",
+      "file": "authored_b229d5e49f8513c1.opus",
+      "signature": "83143fe0438168e414317b501aa0b6d55d62cca622bb0c7b3457e3ebb50ab1a0"
+    },
+    {
+      "speaker": "1",
+      "text": "ДОВОДОВ МНОГО. ОБОСНОВАНИЯ ПОКА МЕНЬШЕ.",
+      "file": "authored_10e099bf12803cbd.opus",
+      "signature": "bc03a7f18aaf84f3e4fb5d567336e16f65d3b3e7db90159d25142b257e2d2dec"
+    },
+    {
+      "speaker": "1",
+      "text": "Вы выкладываете утверждения быстрее, чем я их записываю. Сбавьте темп, пожалуйста.",
+      "file": "authored_6fe6b05fcfabf202.opus",
+      "signature": "23d498b0bc19d14b10facbd75b0e7887d64456ac6b9b8e663c77583e9cf02078"
+    },
+    {
+      "speaker": "1",
+      "text": "Порядок карт в журнале должен совпадать с порядком на столе. Проверьте.",
+      "file": "authored_cf87c92d0f721813.opus",
+      "signature": "df20df513edaaa7e0a42d7eb892513e7c1d45eb6e063246577f71f7d172b4c88"
+    },
+    {
+      "speaker": "1",
+      "text": "Каждое «следовательно» требует отдельной строки. Их уже набралось.",
+      "file": "authored_c5188f0c5dff91ca.opus",
+      "signature": "9a0ea9592d49130591747d712288ad843181011b4666926c36ebd8dc4be35e9b"
+    },
+    {
+      "speaker": "1",
+      "text": "СЛЕДУЮЩЕЕ УТВЕРЖДЕНИЕ — ТОЧНО.",
+      "file": "authored_0b26e76f998ae551.opus",
+      "signature": "72dabad6e4c8343b0322ca2ebd26598d32da9dbd36cbc97e8e380f5aebfb5a43"
+    },
+    {
+      "speaker": "1",
+      "text": "НАЧНИТЕ С УСЛОВИЙ. ЗАПИШИТЕ ИХ НА ДОСКЕ.",
+      "file": "authored_54a7849586a962c7.opus",
+      "signature": "2adb40600fa0a1887badad76c728c293636688edbc4d45e7bda80937e4e1d905"
+    },
+    {
+      "speaker": "1",
+      "text": "Заявка на второй стол подана в трёх экземплярах. Первый потерян, второй в работе.",
+      "file": "authored_bf080f2f528a0271.opus",
+      "signature": "df93edf33b6398f8c2ca51ffb768e1133e7704098db01d9e25d5c4ab158a572c"
+    },
+    {
+      "speaker": "1",
+      "text": "Ведомость сверена. Одна фамилия стоит дважды, но это не ваша: ошибка прошлого года.",
+      "file": "authored_a67439480b5e0125.opus",
+      "signature": "7b9c978d634ad3aa5d27b61266d73b2bee517eb89e41b8d33bffd0e62926a7c0"
+    },
+    {
+      "speaker": "1",
+      "text": "Очередь в коридоре движется на одну фамилию в минуту. В этом темпе вы тоже успеваете.",
+      "file": "authored_c93c9809928679bf.opus",
+      "signature": "f00c9145d1611c082b518180d97aa4519fb2b15262100d0fb731ca13791c417a"
+    },
+    {
+      "speaker": "compare_ruslan",
+      "text": "Где вы использовали условие сходимости? Продолжайте доказательство.",
+      "file": "compare_ruslan.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "А это откуда следует? Объясните этот переход.",
+      "file": "objection_2.opus",
+      "signature": "2e698ec17d5a50621590ee273aef57d246dbdd51cc0cf1282810e456b37b7e97"
+    },
+    {
+      "speaker": "3",
+      "text": "А это откуда следует? Объясните этот переход.",
+      "file": "objection_3.opus",
+      "signature": "6d3ea0d1e4f5467db2b5cac431defe86fdbde525071b885850583e828bb8f66e"
+    },
+    {
+      "speaker": "2",
+      "text": "ВЫ ПРИШЛИ НА НОЧНУЮ ПЕРЕСДАЧУ ПО АНАЛИЗУ. МЕЛ НА ПОРОГЕ СТЁРСЯ? САДИТЕСЬ. НЕ СМОТРИТЕ НА ДВЕРЬ.",
+      "file": "analyst_intro.opus",
+      "signature": "9f960d94721b3ab1b1ad5c49b2a9c8011c6595609c3b1214ad95fc61acab8d65"
+    },
+    {
+      "speaker": "2",
+      "text": "ДОВОДОВ БОЛЬШЕ. ВЫ ПЫТАЕТЕСЬ СОГРЕТЬСЯ СКОРОСТЬЮ?",
+      "file": "analyst_cards.opus",
+      "signature": "8411288baa0ba567b113d09f7829bb18c46b31ab8d83bd7cbd6dee402393aeb4"
+    },
+    {
+      "speaker": "2",
+      "text": "ЗВОНОК ПРОБИЛ ТРИЖДЫ. ПРЕДЕЛ ДОСТИГНУТ. ДАЛЬШЕ НАЧИНАЕТСЯ ПУСТОТА.",
+      "file": "analyst_last.opus",
+      "signature": "a816bb6c5fd32c058acdf50801068e500fc4e536e9386c5f67a413becf006eec"
+    },
+    {
+      "speaker": "3",
+      "text": "ГОСУДАРСТВЕННАЯ КОМИССИЯ ПО ВЫСШЕЙ АЛГЕБРЕ В ПОЛНОМ СОСТАВЕ. МЫ ЖДАЛИ ВАС ОЧЕНЬ ДОЛГО.",
+      "file": "commission_intro.opus",
+      "signature": "9fc5d4e5e9395d6f1a4a96cd22be0fc2c2e675c21097b1314d59bebfe7d992e7"
+    },
+    {
+      "speaker": "3",
+      "text": "ГОСУДАРСТВЕННАЯ КОМИССИЯ ПО ВЫСШЕЙ АЛГЕБРЕ В ПОЛНОМ СОСТАВЕ. МЫ ЖДАЛИ ВАС ОЧЕНЬ ДОЛГО. По ведомости вы уже выпущены, но приказа о зачислении нет. Комиссия ждёт объяснений.",
+      "file": "commission_intro_ledger.opus",
+      "signature": "dc5e7156499c4fe5eedd026ff2c52184ff9d37f5021f96e77e4096efd1dd26ca"
+    },
+    {
+      "speaker": "3",
+      "text": "ГОСУДАРСТВЕННАЯ КОМИССИЯ ПО ВЫСШЕЙ АЛГЕБРЕ В ПОЛНОМ СОСТАВЕ. МЫ ЖДАЛИ ВАС ОЧЕНЬ ДОЛГО. Павел Орлов сегодня не явился. Передайте ему, что мы его ждём.",
+      "file": "commission_intro_pavel.opus",
+      "signature": "1e890e5f8891d4928dd0f4df14472806abdee676694514aed2f9827c5f24afa0"
+    },
+    {
+      "speaker": "3",
+      "text": "ГОСУДАРСТВЕННАЯ КОМИССИЯ ПО ВЫСШЕЙ АЛГЕБРЕ В ПОЛНОМ СОСТАВЕ. МЫ ЖДАЛИ ВАС ОЧЕНЬ ДОЛГО. Четыре тени за нашим столом уже внесены в регламент заседания.",
+      "file": "commission_intro_reflection.opus",
+      "signature": "4fcf854b3abc925d46f929d1b57fa9799315ee71a7f7ffd9fc31510418356c6c"
+    },
+    {
+      "speaker": "3",
+      "text": "ГОСУДАРСТВЕННАЯ КОМИССИЯ ПО ВЫСШЕЙ АЛГЕБРЕ В ПОЛНОМ СОСТАВЕ. МЫ ЖДАЛИ ВАС ОЧЕНЬ ДОЛГО. Ваша завтрашняя подпись уже в деле. Докажите сегодняшнее утверждение.",
+      "file": "commission_intro_signature.opus",
+      "signature": "fcb0b4a813e82ba95e7e3e12b8ae5559e6bc187eca1150fe5a53c773a46c6263"
+    },
+    {
+      "speaker": "3",
+      "text": "ГОСУДАРСТВЕННАЯ КОМИССИЯ ПО ВЫСШЕЙ АЛГЕБРЕ В ПОЛНОМ СОСТАВЕ. МЫ ЖДАЛИ ВАС ОЧЕНЬ ДОЛГО. Председатель обращается к пустому стулу у стены: «Товарищ секретарь, кандидат готов?» Из темноты за вашей спиной низкий голос отвечает: «Готов. Протокол открыт на последней странице». В зачётке уже вписана «5» — но отличная оценка не даёт освобождения, пока личное дело не закрыто в архиве.",
+      "file": "commission_intro_secretary.opus",
+      "signature": "daa32efeadcca383d684b75fd233fbe52b8ce30b6e73f0119e70a07ccf48b400"
+    },
+    {
+      "speaker": "3",
+      "text": "ШАГОВ СТАЛО БОЛЬШЕ. КОМИССИЯ СЛЕДИТ ЗА КАЖДЫМ ВАШИМ ВЗДОХОМ.",
+      "file": "commission_cards.opus",
+      "signature": "bac3d080f8f9dec4b885d9ae3bec4e15040263a9f0683f5ef786244e97c51065"
+    },
+    {
+      "speaker": "3",
+      "text": "РЕГЛАМЕНТ КОМИССИИ ИСЧЕРПАН. ДВЕРИ ЗАПЕРТЫ СНАРУЖИ.",
+      "file": "commission_last.opus",
+      "signature": "96d353c03406382bb8df54ba07db20541bc0749cf4973ae7789be3396f5bf812"
+    },
+    {
+      "speaker": "2",
+      "text": "Оценка есть. Зачисление продлено. Приходите завтра.",
+      "file": "authored_508f18dea535da9a.opus",
+      "signature": "08d2acfab0a99847d3a814297a69f900cb1810a9c8948b1b997978f9d40915d4"
+    },
+    {
+      "speaker": "2",
+      "text": "Здравствуйте, коллега. Не волнуйтесь, начните с того, что знаете. Довод: 1-5 или щелчок. Для сдачи нужны два вопроса.",
+      "file": "authored_2fb97682e05a5e89.opus",
+      "signature": "231f91a74784aa5942833c8ab5a8fff6f54c8291768a7e86efeb00249208d6ec"
+    },
+    {
+      "speaker": "2",
+      "text": "Теперь выберите вопрос: Q — Анализ, W — Алгебра, E — Логика или щёлкните по листу.",
+      "file": "authored_58ae3b79dddc6886.opus",
+      "signature": "ccae2b05cd7a7a17bb247ee00aebccc9586ef5391cf976b619766cd4f2d6278f"
+    },
+    {
+      "speaker": "2",
+      "text": "Каждый довод стоит Фокус, на ход его три. Кончится — нажмите «Конец хода».",
+      "file": "authored_470e3b76f452e819.opus",
+      "signature": "8801ff6542fef6fbf1f8d45f0f142c014456e69acb6430bec3489a89b5e56746"
+    },
+    {
+      "speaker": "2",
+      "text": "Фокус израсходован. Нажмите «Конец хода» (пробел) — вопросы ответят давлением.",
+      "file": "authored_6b5a2e50534d44a7.opus",
+      "signature": "cdbcba7c33d6771c8db85c06886e84399606d1469ac834bb1c7126e293c84733"
+    },
+    {
+      "speaker": "2",
+      "text": "Видите «Строгость»? Столько доказательств нужно вопросу. Сведёте до нуля — вопрос решён.",
+      "file": "authored_491a8646e2ddd158.opus",
+      "signature": "d94cab34cf5e60ca69ed27c92a16770845fa6c63d6c10e2cb3fd45c383d0ec3e"
+    },
+    {
+      "speaker": "2",
+      "text": "«Придирки» — давление нерешённых вопросов. Защита их гасит, остальное уходит из Выдержки. Запасных не выдают.",
+      "file": "authored_fa9277af514c67b6.opus",
+      "signature": "56c74de0fb7541eac5aba60a95c52ff3b13a385cf5f4931d37be1e609d24a6ab"
+    },
+    {
+      "speaker": "2",
+      "text": "Новый ход: Фокус снова равен трём. Давление на листах — то, что вопросы сделают к концу хода. Решите вопрос или прикройтесь Защитой.",
+      "file": "authored_70ace35a628a29ce.opus",
+      "signature": "ec98d652eb5d2b4710648ba946bb8054bad2950981b109f7ef6221d772f90c13"
+    },
+    {
+      "speaker": "2",
+      "text": "Контрпример хорош против утверждений «для всех». Попробуйте!",
+      "file": "authored_3bb3033066d8463f.opus",
+      "signature": "1ca6f4664d18c2275091a3e369c26aa05b4b80ad462615135b8d6cb495f83730"
+    },
+    {
+      "speaker": "2",
+      "text": "Один вопрос уже закрыт — следствие теперь сработает. Осталось доказать.",
+      "file": "authored_b08cb1341fc45bd7.opus",
+      "signature": "0691c86847e3b7efb83e07eac173c6ba2b06286b818dfaa9748090a87878afe0"
+    },
+    {
+      "speaker": "2",
+      "text": "Диагональ отвечает сразу всем вопросам. А открыт только один.",
+      "file": "authored_162ce21947a6f192.opus",
+      "signature": "51784f6cd7689f6b60bcbf4a55139b415d4dfd4960fa95cf97397b81697e46b7"
+    },
+    {
+      "speaker": "2",
+      "text": "Прекрасно! Решённый вопрос больше не давит. Решите ещё один — и экзаменатор остановит вас: подписать или просить пятый.",
+      "file": "authored_cb2a0b1d3ada74a4.opus",
+      "signature": "c02f541b8d93c0e4323aa34215d7b5a905be418055a9767741479d72bbb4050e"
+    },
+    {
+      "speaker": "2",
+      "text": "Достаточно! S — подписать сейчас; ПРОБЕЛ — просить пятый. Пятый — это 3/3 или провал билета.",
+      "file": "authored_360d4a16ed529b0f.opus",
+      "signature": "95bec9da334745f3f76c94321ad186f3c193e3b62ecd8aadc0e5a79e91eed00a"
+    },
+    {
+      "speaker": "2",
+      "text": "На полях осталась безопасная оценка. Теперь пятый или ничего: решите третий.",
+      "file": "authored_47fdbed29495940b.opus",
+      "signature": "b72e7e581e4880fe3420cb204bbfbcee81cf7bf10c0bca10a8b8f8a9a536de48"
+    },
+    {
+      "speaker": "2",
+      "text": "Билет сдан! Возьмите в колоду страницу из моего конспекта — или откажитесь.",
+      "file": "authored_a8464289b691c833.opus",
+      "signature": "646ee3695252f395d4f9d9c143d1b11ab385b24cd2284c6440e2f2bd411d3bc9"
+    },
+    {
+      "speaker": "2",
+      "text": "Не торопитесь: на билет шесть ходов. Чай остыл, но он и до вас был не горячий.",
+      "file": "authored_1a991e782f82da18.opus",
+      "signature": "5817bcbfb9360c4e9fa69d2b5085fe2a1d3accea2c03dee81c612018293b6596"
+    },
+    {
+      "speaker": "2",
+      "text": "Защита не отвечает ни на один вопрос. Она только покупает время. Тратьте ход на доказательство.",
+      "file": "authored_e58c1ecbf3f0a012.opus",
+      "signature": "3a5f392b6bb7651361efa04ee1c5657c9613e5579915ec28a59de3adb07df6f4"
+    },
+    {
+      "speaker": "2",
+      "text": "Контрпример полезен против «для всех». В остальных случаях от него мало толку.",
+      "file": "authored_3c9c0ad6dcd625a8.opus",
+      "signature": "d981b088e4582a7b994681f52ffcce88a89d5dd585d55146ac750bfe79c29a66"
+    },
+    {
+      "speaker": "2",
+      "text": "Не по моему конспекту? Не беда. Объясните, почему каждая строка следует из предыдущей.",
+      "file": "authored_7326e9fd636e7be7.opus",
+      "signature": "918ee4f7dbe37b502bd829ed1814b24b83d39a9608e941f0a2360df56c416c4e"
+    },
+    {
+      "speaker": "2",
+      "text": "Под подушкой конспект не прочесть. Зато в руке появилась ещё одна страница.",
+      "file": "authored_917c3b9d44664d8b.opus",
+      "signature": "f1db9aa312fd7e0d6c883f6db2f90501d251fa528a5bf833a20a431a19248a14"
+    },
+    {
+      "speaker": "2",
+      "text": "В ваших конспектах пометки Орлова и выписки из деканатской ведомости. Комиссия приобщает их к делу.",
+      "file": "authored_2a16ab7f2a94add7.opus",
+      "signature": "114ac68290cec431a7b72cbe83b2d13f72cfddda1890b9d4571c8121a9056ca8"
+    },
+    {
+      "speaker": "2",
+      "text": "Сначала спрошу самый полный ответ без предпосылки или леммы.",
+      "file": "authored_f772d08829d35534.opus",
+      "signature": "a6cef8569958f3a493a78e47ee3c423dae3d640a1206735fcf030d249732047d"
+    },
+    {
+      "speaker": "2",
+      "text": "Если нет ни предпосылки, ни леммы, обоснуете — приму предпосылку.",
+      "file": "authored_eed94b09c1fb9454.opus",
+      "signature": "874d78bc19d5fc4b0f405005eddf869d661ad04c6301c327f98283c8eb8483ee"
+    },
+    {
+      "speaker": "2",
+      "text": "Хорошо. Предпосылку принимаю, продолжайте.",
+      "file": "authored_b84132d62ef97438.opus",
+      "signature": "570be4bdc723519c5d1e5ae2170199f29f3c0a3abc5514d70b87fd4eea5a633e"
+    },
+    {
+      "speaker": "2",
+      "text": "УСЛОВИЕ УТЕРЯНО. ОШИБКА НАВСЕГДА ВЪЕЛАСЬ В ШТУКАТУРКУ.",
+      "file": "authored_df29ac8631217131.opus",
+      "signature": "5f273d3cbe81b8958ed5ae6ab970681807363181a3b3465d6f16fa104fe40c23"
+    },
+    {
+      "speaker": "2",
+      "text": "РЕШИЛИ ДО ПРЕДЕЛА? В ТЕМНОТЕ ЭТО СЛУЧАЕТСЯ РЕДКО. Я ЗАПОМНЮ.",
+      "file": "authored_f269e7c84172ecc9.opus",
+      "signature": "e1f1a264ba56d9140753a727721530178a6ca1a663ab9a7a3f5553244726b5cd"
+    },
+    {
+      "speaker": "2",
+      "text": "ВАШ ПУЛЬС СЛИШКОМ ГРОМКИЙ ДЛЯ ЭТОЙ ТИШИНЫ. ПАЛЬЦЫ ДРОЖАТ СИЛЬНЕЕ МОИХ.",
+      "file": "authored_0e2a3859ecc3e849.opus",
+      "signature": "04cc9f2f85d0b9a17f6129eae2e859b5288dff727b3bfda2b1019de397a5c8e2"
+    },
+    {
+      "speaker": "2",
+      "text": "ЗАЩИТА ЛИШЬ ПРОДЛЕВАЕТ НОЧЬ. ПРЕДЕЛ ВСЁ РАВНО НАСТИГНЕТ ВАС.",
+      "file": "authored_55ff5300babc09a5.opus",
+      "signature": "66bcfc2fbfe071d62e161c0ea0ba5f4a5af13fa5384226a1b8c29745d3c574ea"
+    },
+    {
+      "speaker": "2",
+      "text": "ГОДНО. ВОЗЬМИТЕ ЗАЧЁТКУ И НЕ ОГЛЯДЫВАЙТЕСЬ В КОРИДОРЕ.",
+      "file": "authored_dff653e8701dbdd8.opus",
+      "signature": "eacf6270d8b7b3e71a6ac7be480d1851f51a2b841d8ada4c02ab665024e4dbb4"
+    },
+    {
+      "speaker": "2",
+      "text": "ЭКЗАМЕН ОКОНЧЕН. НО НОЧЬ В ЭТОМ КРЫЛЕ ЕЩЁ НЕ ЗАКОНЧИЛАСЬ.",
+      "file": "authored_44bc0eeb13393f18.opus",
+      "signature": "db99ffb7402a4835579b9b2a8229fa7436f45ab80215a1e8d632857396081be5"
+    },
+    {
+      "speaker": "2",
+      "text": "СЛИШКОМ СЛАБО. ПРЕДЕЛ ПОГЛОТИЛ ВАС БЕЗ ОСТАТКА.",
+      "file": "authored_f1182cf134fc7014.opus",
+      "signature": "d6dabb786e6f87a6689dce4bdfb4d5885d218530a9e11d2fbe4024fc47e23d01"
+    },
+    {
+      "speaker": "2",
+      "text": "ОЦЕНКА СОШЛАСЬ. НО ЭТО ЛИШЬ ВЕРХНЯЯ ГРАНЬ.",
+      "file": "authored_12e1d2b234cd2cc1.opus",
+      "signature": "f1b0ffac0a80cde18ce6328af296412bc03f81119764e3013c04794bdf5fa28e"
+    },
+    {
+      "speaker": "2",
+      "text": "ХОРОШО, ОШИБКУ ОЦЕНИЛИ. А ПРЕДЕЛ СУЩЕСТВУЕТ?",
+      "file": "authored_de29c0ed1629e792.opus",
+      "signature": "b6714331a1baf82cb6cef0f5ca38db920127d8fdc69e75ced7163e975b811437"
+    },
+    {
+      "speaker": "2",
+      "text": "НУ ВОТ, ОЦЕНКА ЕСТЬ. НЕ ЗАБУДЬТЕ, ОТ ЧЕГО ОНА ЗАВИСИТ.",
+      "file": "authored_3d37cfe57928dffc.opus",
+      "signature": "daa5771a4625ba6bf9193f4d6db67054428fa8bd568c48405396b48c7bd1bb60"
+    },
+    {
+      "speaker": "2",
+      "text": "Оценка верна. Теперь уточните константу — хотя бы примерно.",
+      "file": "authored_457c4c25d1632619.opus",
+      "signature": "f4ab313646e4b48ef2326612ae3cb58b13d51dabf2ce14cb5a7399a9d294f3d4"
+    },
+    {
+      "speaker": "2",
+      "text": "Ага. Здесь мой карандаш затупился, но вывод ваш.",
+      "file": "authored_62f66ebcd690a5d8.opus",
+      "signature": "49ab3cdbcd6fcc2568eb17a61e45603557c6bda24ab819f0158d3c8b9dc118f3"
+    },
+    {
+      "speaker": "2",
+      "text": "Хорошо, ограничено сверху. Снизу тоже кто-нибудь должен проверить.",
+      "file": "authored_bba6ec3b1b9b61e7.opus",
+      "signature": "5c3bacf8853cda811787caec32fa16b66adcb2bd5f9d3d7cbc7c9d62997b5d5f"
+    },
+    {
+      "speaker": "2",
+      "text": "ПРЕДЕЛ ДОСТИГНУТ. ВОПРОС ЗАКРЫТ.",
+      "file": "authored_0d96b40eb99d9f9a.opus",
+      "signature": "5d78602bd9a51ae8cca7fed83c6b2bae6991cb1c1a421faef4a72efb6f987b46"
+    },
+    {
+      "speaker": "2",
+      "text": "РЯД СОШЁЛСЯ. В АУДИТОРИИ СТАЛО ТИШЕ.",
+      "file": "authored_ee344fac7b68ebe5.opus",
+      "signature": "5d77aa8cb8f65ef51dc5364f45f1400310d844196f954a11362337d7c0f794ed"
+    },
+    {
+      "speaker": "2",
+      "text": "ТОЧНАЯ ГРАНЬ. ЭТОТ ВОПРОС ВЫДЕРЖАЛ ТЕМНОТУ.",
+      "file": "authored_9d7dad41ffefe011.opus",
+      "signature": "863e33c78feb04714e541b874f35c26876f493a18ee918686ec39d63153b1b8e"
+    },
+    {
+      "speaker": "2",
+      "text": "Предел найден, и он не тот, которого я ждал. Это хороший знак.",
+      "file": "authored_87d1f02a10d6a3de.opus",
+      "signature": "8bee1d7443da905f7375ea08fede1036debf1f99d37510c2f1d366af04b37642"
+    },
+    {
+      "speaker": "2",
+      "text": "Вопрос закрыт. Двадцать минут на него — не катастрофа, а рекорд для этого корпуса.",
+      "file": "authored_aee1e8fe472ac4c2.opus",
+      "signature": "e430c6e65bd9ffd613a827efa97385b9d4b1e58f85eaca75b4a85e9345b972f9"
+    },
+    {
+      "speaker": "2",
+      "text": "Одной функцией меньше в поле зрения. Остальные пусть подождут.",
+      "file": "authored_f3365332b86f3ab8.opus",
+      "signature": "b69ff764bbd1506e76eddf01a61031800966a1d779e2f0cd8e36d60b17e79086"
+    },
+    {
+      "speaker": "2",
+      "text": "ОЦЕНКА ТРЕСНУЛА. ВЫ ЧУВСТВУЕТЕ, КАК ОСТЫВАЕТ КОМНАТА?",
+      "file": "authored_ed422f543f5f7c39.opus",
+      "signature": "c4d450543d99e2c07a8e81402c0d685207f5caffb501f448d5c1b8b613463736"
+    },
+    {
+      "speaker": "2",
+      "text": "НЕТ, ПОДОЖДИТЕ! ОБЪЯСНИТЕ, ПОЧЕМУ ЭТА ОЦЕНКА ВЕРНА.",
+      "file": "authored_1416d1bdd2314e7c.opus",
+      "signature": "ace91cc18cfd7d00c181b28f49cd905eb67c4feddff8f64504cfe13615cbd2cd"
+    },
+    {
+      "speaker": "2",
+      "text": "ПОСТОЙТЕ. ЧТО-ТО МЫ С ВАМИ УПУСТИЛИ. ВЕРНИТЕСЬ К ОЦЕНКЕ.",
+      "file": "authored_c0f6ff80c4d6043c.opus",
+      "signature": "f34dbb57b59fe8b3ed9befee48990189e0c1be599c91d409b3a261cf8293b1a4"
+    },
+    {
+      "speaker": "2",
+      "text": "Не сходится. Ряды расходятся иногда там, где никто не смотрел.",
+      "file": "authored_85fb9a4e7381021c.opus",
+      "signature": "a88855bdc6478708438bc07bbb381b3bfe502d8a6e8a09ef3f1e7dee49203c06"
+    },
+    {
+      "speaker": "2",
+      "text": "Пока мимо. Попробуйте зажать хвост, он обычно и мешает.",
+      "file": "authored_bd4fc8068feb7ae6.opus",
+      "signature": "33ac0a33b8cfad6bfacaae715b3788e9bbc0085c5d671d176d686f7f13e0cc44"
+    },
+    {
+      "speaker": "2",
+      "text": "Нет. Но эта ошибка интереснее правильного ответа.",
+      "file": "authored_f4883b421fad546c.opus",
+      "signature": "6a3e3b59d27815efa04198ea5a7d77f6caba59acb46ad39b75e4ef5b7c01b272"
+    },
+    {
+      "speaker": "2",
+      "text": "ТЕМП РАСТЁТ. В ТАКОЙ СПЕШКЕ ЛЕГКО ПЕРЕЙТИ ЧЕРТУ.",
+      "file": "authored_bc6b0719f638bfec.opus",
+      "signature": "a6da89e341b5905ca787b974e240af38d20f8f6155007dd6044e468505947bd5"
+    },
+    {
+      "speaker": "2",
+      "text": "ЗАПИСЕЙ ДОСТАТОЧНО. ПОКАЖИТЕ, ЧТО ОНИ НЕ РАССЫПЛЮТСЯ В ПЫЛЬ.",
+      "file": "authored_0e57cfe96eef9a0b.opus",
+      "signature": "b67196d676d079a07c78fa0722743f25b5dc214da1799673837ae3015e707050"
+    },
+    {
+      "speaker": "2",
+      "text": "Три карты подряд. Посмотрим, не начал ли ваш ряд расходиться.",
+      "file": "authored_5b2ddd61610457ed.opus",
+      "signature": "d5e10985e3eaa9cb76c4eecd55c4cc759c130864cba73a5dd04d6dbc29bc286b"
+    },
+    {
+      "speaker": "2",
+      "text": "Слишком много шагов сразу. Оценка разваливается, если не следить за каждым.",
+      "file": "authored_463d8abc1dd3740f.opus",
+      "signature": "07cd5fb9393f27d62d3c6e03d574ceee390780e991374c2deddbe027efe8a5eb"
+    },
+    {
+      "speaker": "2",
+      "text": "Вроде держится. Проверьте, не сдвинулся ли нижний предел.",
+      "file": "authored_a09c51b43218d488.opus",
+      "signature": "6446788ac62d58209608eec65fc4a530992e2747cc5b74bbed77e558f2f14945"
+    },
+    {
+      "speaker": "2",
+      "text": "В ТРИ ЧАСА НОЧИ ПРЕДЕЛ ПЕРЕСТАЁТ БЫТЬ АБСТРАКЦИЕЙ. ВЫ СЛЫШИТЕ, КАК ОСЕДАЕТ ПЫЛЬ?",
+      "file": "authored_8e80a34a2e41daf4.opus",
+      "signature": "116275d1d5336755e389d1e16309f19cdcf2014b503059acb116885e6284f2fb"
+    },
+    {
+      "speaker": "2",
+      "text": "НЕ СМОТРИТЕ НА ТЁМНОЕ ОКНО. В СТЕКЛЕ ОТРАЖАЕТСЯ НЕ ЭТА АУДИТОРИЯ.",
+      "file": "authored_f53e0a058ff9f86d.opus",
+      "signature": "231cef6e9078315ce0ce3e259f0083748d0be27b51a269892061c9a9cfb90625"
+    },
+    {
+      "speaker": "2",
+      "text": "ЭПСИЛОН СТРЕМИТСЯ К НУЛЮ. ВАШЕ ОСТАВШЕЕСЯ ВРЕМЯ — ТОЖЕ.",
+      "file": "authored_4502b9614773d3ce.opus",
+      "signature": "ae1af8885100b616961a14206cd69a951b6b52a3d82a67ce605c8ae9b3d614ac"
+    },
+    {
+      "speaker": "2",
+      "text": "Лампа над доской мигает с частотой, которую я уже вычислил. Спрашивать, какой, не советую.",
+      "file": "authored_741c3048aa052fdc.opus",
+      "signature": "ee68d2a48d5932ffcf6c9c843b86a5897fda3d428f8e8355fc07e30fd05131d2"
+    },
+    {
+      "speaker": "2",
+      "text": "Мокрый зонт у двери капает ритмично. Это тоже сходимость, только медленная.",
+      "file": "authored_4258b6c4344a9046.opus",
+      "signature": "6d3fd596d1672b0ec9efee58622d8ebccc0b684cc862882fad94eade421c043e"
+    },
+    {
+      "speaker": "2",
+      "text": "Ключ от аудитории вы отдали уборщице. Она ушла, и теперь ночь принадлежит нам обоим.",
+      "file": "authored_dae908f32d541d1c.opus",
+      "signature": "900d0f2b788dd1ea720684029a1584771ae85d71a6a2ffe46e2605e96706d505"
+    },
+    {
+      "speaker": "3",
+      "text": "Оценка есть. Зачисление продлено. Приходите завтра.",
+      "file": "authored_bb9e1167fc5ce01a.opus",
+      "signature": "8f359c3ae8851621c37b1e6f068092b347c5e559d7dd75ab949042ed5d55a248"
+    },
+    {
+      "speaker": "3",
+      "text": "Здравствуйте, коллега. Не волнуйтесь, начните с того, что знаете. Довод: 1-5 или щелчок. Для сдачи нужны два вопроса.",
+      "file": "authored_57ea856216adcf3a.opus",
+      "signature": "84235f6ab4929343d478f6b01d996521b545d3d449e841a0805fd3cfdc692e99"
+    },
+    {
+      "speaker": "3",
+      "text": "Теперь выберите вопрос: Q — Анализ, W — Алгебра, E — Логика или щёлкните по листу.",
+      "file": "authored_76c08a3da514ef28.opus",
+      "signature": "66ceff068e49c19746f97ebe63077fec553f7afc11642acc24ecde516ba93717"
+    },
+    {
+      "speaker": "3",
+      "text": "Каждый довод стоит Фокус, на ход его три. Кончится — нажмите «Конец хода».",
+      "file": "authored_5fa43cc8690025d9.opus",
+      "signature": "68e5729ac5be271c8801812555798034862a8ec9bd74b983eb1786960a0518df"
+    },
+    {
+      "speaker": "3",
+      "text": "Фокус израсходован. Нажмите «Конец хода» (пробел) — вопросы ответят давлением.",
+      "file": "authored_1baaeebfcc28f3b4.opus",
+      "signature": "d0e1ec176b82e106fae9b6cd855cda33e9140c66d824f04fe6c7f649bed75543"
+    },
+    {
+      "speaker": "3",
+      "text": "Видите «Строгость»? Столько доказательств нужно вопросу. Сведёте до нуля — вопрос решён.",
+      "file": "authored_f8e7e4fc70575727.opus",
+      "signature": "30ed86e8a644d7249a091cfb3aec9f45234cc0f05fef5b86f756ec65e7d1c3c0"
+    },
+    {
+      "speaker": "3",
+      "text": "«Придирки» — давление нерешённых вопросов. Защита их гасит, остальное уходит из Выдержки. Запасных не выдают.",
+      "file": "authored_7ce7cfdb73c0041c.opus",
+      "signature": "8a23126885d30393d8954c2bdead3311219740a01e2d8b3314d2ea3cffe454a1"
+    },
+    {
+      "speaker": "3",
+      "text": "Новый ход: Фокус снова равен трём. Давление на листах — то, что вопросы сделают к концу хода. Решите вопрос или прикройтесь Защитой.",
+      "file": "authored_16eec8034b6810b7.opus",
+      "signature": "438ad33fa438340670e82315d5bc7a16d0f93ad54acea02ecbf83d1949c8f58c"
+    },
+    {
+      "speaker": "3",
+      "text": "Контрпример хорош против утверждений «для всех». Попробуйте!",
+      "file": "authored_2aeb87a034908cd5.opus",
+      "signature": "effa8014360ed9f03df642a836a4a7a6bd5e461b3531e34c40c5d6a9ef020bda"
+    },
+    {
+      "speaker": "3",
+      "text": "Один вопрос уже закрыт — следствие теперь сработает. Осталось доказать.",
+      "file": "authored_a799138c6b911617.opus",
+      "signature": "92b3c909dc5219037bbd3239f377b3585324d3bc99894174772e0ac9a6a8fe7f"
+    },
+    {
+      "speaker": "3",
+      "text": "Диагональ отвечает сразу всем вопросам. А открыт только один.",
+      "file": "authored_14bd121a31c67e25.opus",
+      "signature": "85576df471a795d13da573affb63471c3e7329cf6bde22d302751b9e92004327"
+    },
+    {
+      "speaker": "3",
+      "text": "Прекрасно! Решённый вопрос больше не давит. Решите ещё один — и экзаменатор остановит вас: подписать или просить пятый.",
+      "file": "authored_a8d8bbe7abd8eee6.opus",
+      "signature": "da16aa75e8886b2fdc68b416217b610bcb0e5bfe7bc0e37d883462a89f732806"
+    },
+    {
+      "speaker": "3",
+      "text": "Достаточно! S — подписать сейчас; ПРОБЕЛ — просить пятый. Пятый — это 3/3 или провал билета.",
+      "file": "authored_ba02901ddad26c66.opus",
+      "signature": "f67b8b74d67d1c2c9a915f85364631805711fd3dbe8c3fd4e178f8433d6a1d39"
+    },
+    {
+      "speaker": "3",
+      "text": "На полях осталась безопасная оценка. Теперь пятый или ничего: решите третий.",
+      "file": "authored_5eb5305d15568a62.opus",
+      "signature": "c5e8cf18bd025513d8d3ef9ac15be1a05089d3fae83e9a0dec3ffd2f157006d0"
+    },
+    {
+      "speaker": "3",
+      "text": "Билет сдан! Возьмите в колоду страницу из моего конспекта — или откажитесь.",
+      "file": "authored_d68304f9e510118f.opus",
+      "signature": "935e3b2c052a4518793598df42dace4d63e8afc18677f950f51a9484bdce2ead"
+    },
+    {
+      "speaker": "3",
+      "text": "Не торопитесь: на билет шесть ходов. Чай остыл, но он и до вас был не горячий.",
+      "file": "authored_6cfaccdc8bba8714.opus",
+      "signature": "513ade2b8bcab17f26b60a55183acde57b3d2b777d99054297210801e9fa5026"
+    },
+    {
+      "speaker": "3",
+      "text": "Защита не отвечает ни на один вопрос. Она только покупает время. Тратьте ход на доказательство.",
+      "file": "authored_486933044364dfb5.opus",
+      "signature": "3491d8c549c3fc33c9a8cc5a6f59040e2563a3a8504dbc9993da9df8e63cc560"
+    },
+    {
+      "speaker": "3",
+      "text": "Контрпример полезен против «для всех». В остальных случаях от него мало толку.",
+      "file": "authored_ab086a5dfb0b1d8c.opus",
+      "signature": "5b1692944bebe728b0b5cb63c60b8fdc797085c91bc2eda582ee5b653aa1e75c"
+    },
+    {
+      "speaker": "3",
+      "text": "Не по моему конспекту? Не беда. Объясните, почему каждая строка следует из предыдущей.",
+      "file": "authored_fb067af556c7cab8.opus",
+      "signature": "25d482989a49457a192454fb6ffde2d99a624e724a4bb499cdccd1c383b96960"
+    },
+    {
+      "speaker": "3",
+      "text": "Под подушкой конспект не прочесть. Зато в руке появилась ещё одна страница.",
+      "file": "authored_51704f62fe05e8ee.opus",
+      "signature": "6a2bf223065d285d7d92cb12bec641dea8fd01c20098e4f0dae556ff28d6e90a"
+    },
+    {
+      "speaker": "3",
+      "text": "В ваших конспектах пометки Орлова и выписки из деканатской ведомости. Комиссия приобщает их к делу.",
+      "file": "authored_36c2e8445052301a.opus",
+      "signature": "e597648f773e5e3d6d4d9a132a48b002d8b7eb5ccf45e31c404e52b80106472c"
+    },
+    {
+      "speaker": "3",
+      "text": "Сначала спрошу самый полный ответ без предпосылки или леммы.",
+      "file": "authored_c52873bb777a904d.opus",
+      "signature": "ebe8ec3c040359e0fed81c1feaa77d996c9c32670c9952dc4b7dc28fddb47ecc"
+    },
+    {
+      "speaker": "3",
+      "text": "Если нет ни предпосылки, ни леммы, обоснуете — приму предпосылку.",
+      "file": "authored_7d42639f4ae610f0.opus",
+      "signature": "c359d82931b2a8fa82349e8826b0ac8a1d62828357fe4b176bce4c8ddc7b8f48"
+    },
+    {
+      "speaker": "3",
+      "text": "Хорошо. Предпосылку принимаю, продолжайте.",
+      "file": "authored_a882d9d63157215f.opus",
+      "signature": "d4a6b817c668512ad58bdc5d7a4f0d2f195ebd9daedda1a69912b24c703c3fad"
+    },
+    {
+      "speaker": "3",
+      "text": "ВОЗРАЖЕНИЕ ПРИНЯТО КОМИССИЕЙ ЕДИНОГЛАСНО. ВАШЕ ОБОСНОВАНИЕ АННУЛИРОВАНО.",
+      "file": "authored_681a869c8620fd94.opus",
+      "signature": "e8e0bb669279df03cdd7c7daa0f019a53fc837c287803ca2a0d228a602a3b310"
+    },
+    {
+      "speaker": "3",
+      "text": "РЕШИЛИ РАНЬШЕ ВОЗРАЖЕНИЯ. КОМИССИЯ ВЫНУЖДЕНА ВЫЧЕРКНУТЬ ЭТОТ ПУНКТ.",
+      "file": "authored_4163b1be8b265e18.opus",
+      "signature": "9cc77cb44ba506fbb2b85a6c5ba41c22f74c611d91865056341fd4ed128f0eea"
+    },
+    {
+      "speaker": "3",
+      "text": "ВАША ВЫДЕРЖКА ИСТЕКАЕТ. СТУЛ НАПРОТИВ НАС ДОЛЖЕН БЫТЬ ОСВОБОЖДЁН.",
+      "file": "authored_6e273fc634ec7551.opus",
+      "signature": "e37fdaeced2e090cbf0ffecf1313de5b7ace48c1c199294293abab4258d59a98"
+    },
+    {
+      "speaker": "3",
+      "text": "КОМИССИЯ НЕ ОЦЕНИВАЕТ МОЛЧАНИЕ ЗА ЩИТОМ. ЛИБО ДОКАЗАТЕЛЬСТВО, ЛИБО ОТЧИСЛЕНИЕ.",
+      "file": "authored_3ca329e96f7a1336.opus",
+      "signature": "612e4e63b46bb52821e1a22bbba8d5a7275d73b7dc63653a7e2d381b98050c4e"
+    },
+    {
+      "speaker": "3",
+      "text": "РЕШЕНИЕ ПРИНЯТО. СТРУКТУРА ПРИЗНАНА ГОДНОЙ ВСЕМИ ТРЕМЯ ЧЛЕНАМИ КОМИССИИ.",
+      "file": "authored_5874d62aac7ae9f7.opus",
+      "signature": "9df8f65a1bc4f64fb3e354b0fc29026f27f7421d5955fe82ad6fed2c72fc3796"
+    },
+    {
+      "speaker": "3",
+      "text": "ЭКЗАМЕН ОКОНЧЕН. НО ВЫПУСКНОЕ ДЕЛО ВСЁ ЕЩЁ ОСТАЁТСЯ ОТКРЫТЫМ.",
+      "file": "authored_30c35672076147c4.opus",
+      "signature": "8f245437900ea47d23414174dabd0e7725270c47c589ecfcc533d8ddc9a1b704"
+    },
+    {
+      "speaker": "3",
+      "text": "КОМИССИЯ ЕДИНОГЛАСНО ВЫНОСИТ НЕУД. ВАШЕ ИМЯ ВЫЧЁРКИВАЕТСЯ ИЗ ВСЕХ ВЕДОМОСТЕЙ.",
+      "file": "authored_d2f6a32369579d36.opus",
+      "signature": "d1fc204179595cdf7a8b8f1a6258ce64094696db1b2a96554ac27f9e3835bec1"
+    },
+    {
+      "speaker": "3",
+      "text": "ДЕЙСТВИЕ ЗАФИКСИРОВАНО. КОМИССИЯ ВНОСИТ СТРОКУ В ПРОТОКОЛ.",
+      "file": "authored_7861cc920d0ecf71.opus",
+      "signature": "1a1e1c8588a30a62724124faa88c74748f4c1e86c254d9a2c654b916f1052e24"
+    },
+    {
+      "speaker": "3",
+      "text": "ПРИНЯТО. ВСЕ ТРИ ЧЛЕНА КОМИССИИ СОГЛАСНЫ.",
+      "file": "authored_67573e21277fcbed.opus",
+      "signature": "e7def2b6df2e2df7e9d5fc31591167d5e4b17c24116bb4d6e7c3ae5a14d748e3"
+    },
+    {
+      "speaker": "3",
+      "text": "ЕЩЁ ШАГ. ПРОТОКОЛ ТРЕБУЕТ ПОЛНОЙ СТРУКТУРЫ.",
+      "file": "authored_f5f0c08c609afe72.opus",
+      "signature": "b6f29f424481562ce41aba74e37267544748c0d0bf7b6391ff2ae06a3e4e377d"
+    },
+    {
+      "speaker": "3",
+      "text": "Структура сохраняется. Одна стрелка на месте, другая тоже.",
+      "file": "authored_33544ccb039fa900.opus",
+      "signature": "b62e6df669c2471f56f5d425876e5419be49b4d03b34eb0d3692ffbfb8e3983b"
+    },
+    {
+      "speaker": "3",
+      "text": "Гомоморфизм согласован с операцией. Комиссия это запишет.",
+      "file": "authored_1effe2aab9578dc4.opus",
+      "signature": "c6d8e6da1e0d4154af41ad1c9233e28f286caa524fc7fb0a2c687eaa8ea7a043"
+    },
+    {
+      "speaker": "3",
+      "text": "Хорошо. Ядро у вас тривиально, и это радует всех за столом.",
+      "file": "authored_c483a61456ff88ce.opus",
+      "signature": "0f5fd76c9c730be690be66f7950944ae6589c63639b41c56d7b91b6a1db778a8"
+    },
+    {
+      "speaker": "3",
+      "text": "ЗАМКНУТО. ВСЕ ТРИ ПЕРА ОДНОВРЕМЕННО СТАВЯТ ПОДПИСЬ.",
+      "file": "authored_8716995d099ef74d.opus",
+      "signature": "d6d549f3ecddd20c57db3791885521a10ec4c3097c2830e94d70176b64ede7c1"
+    },
+    {
+      "speaker": "3",
+      "text": "ОТОБРАЖЕНИЕ КОРРЕКТНО. СТУЛ В УГЛУ СКРИПНУЛ.",
+      "file": "authored_46c7a39b4e90e504.opus",
+      "signature": "3d9bd2e3dc5acb25bd9e442667f731f4b89d1fdedb357b31a945a453823c4707"
+    },
+    {
+      "speaker": "3",
+      "text": "РЕШЕНО. ЭТА ЧАСТЬ СТРУКТУРЫ БОЛЬШЕ НЕ ПРИНАДЛЕЖИТ ВАМ.",
+      "file": "authored_40edf7fde1b759b3.opus",
+      "signature": "1ab82e95bdb921d74787be7768e78441fb8da6ee43e57e26156a5bea6b79327c"
+    },
+    {
+      "speaker": "3",
+      "text": "Кольцо замкнулось. Идеал, как и положено, уже в протоколе.",
+      "file": "authored_03fce70f99fac634.opus",
+      "signature": "858e3a58366b0d7f981af0c019a1e439cc47d848e754cbd8f4824278d0e1f311"
+    },
+    {
+      "speaker": "3",
+      "text": "Вопрос решён. Комиссия отметила это без лишних вопросов.",
+      "file": "authored_2df4abd685fdee47.opus",
+      "signature": "9640c59019ccbb9f0cb9644615fc56d1070a431abd2fcb137288d77c613d4d66"
+    },
+    {
+      "speaker": "3",
+      "text": "Один решён. Остальным тоже пора стать такими же аккуратными.",
+      "file": "authored_af053062581bd78d.opus",
+      "signature": "e6e0e0ee8ea377e5d568ff75c0dffb46ac3503e015ffb45dd0e9118ade4bf44d"
+    },
+    {
+      "speaker": "3",
+      "text": "СТРУКТУРА ОТВЕРГЛА ВАШ ДОВОД. ПРОТОКОЛ ЗАФИКСИРОВАЛ НЕУСТРАНИМЫЙ РАЗРЫВ.",
+      "file": "authored_6835f35fb4643d83.opus",
+      "signature": "46ff55ef24a3221925bc471236c8f2758b8b1c76d1827658d92fbad5240b4766"
+    },
+    {
+      "speaker": "3",
+      "text": "В СТРУКТУРЕ ПРОРВА. ЧЕТВЁРТАЯ ТЕНЬ ЗА НАШИМИ СПИНАМИ СДЕЛАЛА ШАГ.",
+      "file": "authored_c7e15910dee94375.opus",
+      "signature": "f7873c3a9a655e2d84f002e90951a4f1d2140022eda410a72a79f2ef77728f43"
+    },
+    {
+      "speaker": "3",
+      "text": "СТРУКТУРА ВЫДЕРЖАЛА. ВЫ — НЕТ. ВАШЕ МЕСТО ОСВОБОЖДАЕТСЯ.",
+      "file": "authored_b7c0083ae535d6cc.opus",
+      "signature": "e8c7f3ad73aa3daf4a871a51d99d8f76920c2f63ba947f94f6ddcd41c4cb5a50"
+    },
+    {
+      "speaker": "3",
+      "text": "Группа не замкнулась. Недостающий элемент где-то в коридоре.",
+      "file": "authored_6fadbda5af8092e1.opus",
+      "signature": "725a14b1cf543f8673218dfd23ab65f900ec618abb02fec62e3fecb8492bcffa"
+    },
+    {
+      "speaker": "3",
+      "text": "Не подходит. Сначала проверьте единицу.",
+      "file": "authored_25c848c79a9e5481.opus",
+      "signature": "7895bba68a4fe7e373efb798cdbce3b83d2d3a44cce11853e3e37a5e03cfd056"
+    },
+    {
+      "speaker": "3",
+      "text": "Отклонено. Но протокол оставляет место для дополнения.",
+      "file": "authored_62ad89d311320905.opus",
+      "signature": "206fa8fe99d5de7b9332daa9aac13f3a3e97ee92f8dccac779a3e635cb323860"
+    },
+    {
+      "speaker": "3",
+      "text": "ВЫ ДОБАВЛЯЕТЕ ЭЛЕМЕНТЫ. НО ГДЕ ОПЕРАЦИЯ, КОТОРАЯ ВЫПУСТИТ ВАС ОТСЮДА?",
+      "file": "authored_788082a5c4dad347.opus",
+      "signature": "19f2f7e8372e46f1362fe5f4690974e102e1bdb013bb4f414e238033ac8ab7c4"
+    },
+    {
+      "speaker": "3",
+      "text": "СЛОЖИТЕ ЭТИ ДОВОДЫ В ОТОБРАЖЕНИЕ, ПОКА СЕКРЕТАРЬ НЕ ПОСТАВИЛ ТОЧКУ.",
+      "file": "authored_471e4e713c3994af.opus",
+      "signature": "a060af88be78cce12fbcc50066a36c67cc0c9f5755db34dac09caf8953ce6e2b"
+    },
+    {
+      "speaker": "3",
+      "text": "Элементы выкладываются быстрее, чем их успевают проверить. Проверяйте по одному.",
+      "file": "authored_5a3ec6e16a3a8433.opus",
+      "signature": "1fda0e8f8b3bd30c958253bcc9e5f5e88e64e9f6df9441da058c6ef4ec936f47"
+    },
+    {
+      "speaker": "3",
+      "text": "Вы уже занимаете почти весь стол. Оставьте место для секретаря.",
+      "file": "authored_f21e05ec2bd5ad02.opus",
+      "signature": "9bab13e33c47271f6cb28583949ba205d1f5492146358351cf1b59b81355b5b2"
+    },
+    {
+      "speaker": "3",
+      "text": "Порядок шагов прежний? Тогда продолжайте.",
+      "file": "authored_5fc5fcd424fb9e07.opus",
+      "signature": "291ff874e6750eeb8245a873a7e6bce0d555d1f5bcc614e00e1beab4aa21ab2c"
+    },
+    {
+      "speaker": "3",
+      "text": "МЫ НЕ МОРГАЕМ, ПОТОМУ ЧТО В ЭТОМ ПРОТОКОЛЕ КАЖДОЕ ДВИЖЕНИЕ ДОЛЖНО БЫТЬ ЗАФИКСИРОВАНО.",
+      "file": "authored_03722ad0033e4e31.opus",
+      "signature": "8e56dd7ac548c929842b68b5885f2a7c30b26b8dbe91b96068590bd4f0fb4f97"
+    },
+    {
+      "speaker": "3",
+      "text": "В АУДИТОРИИ НЕТ СКВОЗНЯКА, НО ЛИСТЫ НА НАШЕМ СТОЛЕ ШЕЛЕСТЯТ САМИ СОБОЙ.",
+      "file": "authored_fffe62267dc1453e.opus",
+      "signature": "a74342e718ef24bb35029db2c227a4e4f2756d42f3c986c7db60fda048c72147"
+    },
+    {
+      "speaker": "3",
+      "text": "ЧЕТВЁРТЫЙ ГОЛОС ЗА НАШИМИ СПИНАМИ ПОКА МОЛЧИТ. ЛУЧШЕ НЕ ЗАСТАВЛЯЙТЕ ЕГО ВЫСКАЗЫВАТЬСЯ.",
+      "file": "authored_ddaa5336fbe8675f.opus",
+      "signature": "a5d4a0554d80e3957bc678e7fc5bf8df2a2e08114e35441cf635b345625da42d"
+    },
+    {
+      "speaker": "3",
+      "text": "Протокол переписан начисто. Черновик сожжён в печке — на случай, если кто-нибудь спросит.",
+      "file": "authored_ab03710cf26bd396.opus",
+      "signature": "0d1d283b331a2bfade9c96a18abdd61c56122f55276a28c6e1c6d9db17eebb95"
+    },
+    {
+      "speaker": "3",
+      "text": "Стулья стоят в ряд, как на любом экзамене. Кто на каком сидит, записано в регламенте.",
+      "file": "authored_557318df3a261eaa.opus",
+      "signature": "1979c332243676eb42eea91a4886f2edc2870f922aa144b4e5871702a9b6b086"
+    },
+    {
+      "speaker": "3",
+      "text": "Печать на вашей зачётке ещё тёплая. Не трогайте её, пока не высохнет.",
+      "file": "authored_cac4706fe52ebb3b.opus",
+      "signature": "3edd388cacffb71289f58ffdcb172027d0223f256b37139424e43cf9613cef3a"
+    }
+  ],
+  "fragments": [
+    {
+      "speaker": "0",
+      "text": "ВОПРОС К ШАГУ",
+      "file": "fragment_40d9a233310efdb8.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ОБОСНУЙТЕ, ЗАЧЕРКНИТЕ ШАГ ИЛИ СЫГРАЙТЕ ЛЕММУ. ЕСЛИ ПРОПУСТИТЬ: ПОТЕРЯЕТЕ ДО ",
+      "file": "fragment_35a99fbec6669cfd.opus"
+    },
+    {
+      "speaker": "0",
+      "text": " ПРОГРЕССА И ",
+      "file": "fragment_df68bc6e46c88c28.opus"
+    },
+    {
+      "speaker": "0",
+      "text": " ВЫДЕРЖКИ.",
+      "file": "fragment_f8f1f02449ccadf2.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ДО КОНЦА ХОДА ",
+      "file": "fragment_a625cf2265053a0c.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ОБОСНУЙТЕ ОТМЕЧЕННЫЙ ШАГ ДО КОНЦА ХОДА.",
+      "file": "fragment_f9b643686f838be0.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ХОРОШО. ДОВОД ОСТАЁТСЯ НА ЛИСТЕ.",
+      "file": "fragment_7265c0516bac1c7e.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ШАГ ЗАЧЁРКНУТ. КАРТА ОТЛОЖЕНА ДО КОНЦА ЭКЗАМЕНА.",
+      "file": "fragment_f6921f7df276eb98.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ЛЕММА ОБОСНОВЫВАЕТ ЭТОТ ШАГ. ПРОДОЛЖАЙТЕ.",
+      "file": "fragment_a12161805429a32c.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ШАГ ВЫЧЕРКНУТ. ЭКЗАМЕН ПРОДОЛЖАЕТСЯ.",
+      "file": "fragment_486842e242d8da9e.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ВОЗРАЖЕНИЕ СНЯТО.",
+      "file": "fragment_cfc57d17387bd225.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "НА ПОЛЯХ ЗАПИСАНО",
+      "file": "fragment_5ff4c2f724cd0f82.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ПРОСИТЕ. НИЖЕ ПЯТОГО НЕ БУДЕТ.",
+      "file": "fragment_0727d8f99fd46c46.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ЭКЗАМЕНАТОР:",
+      "file": "fragment_edb1f450066ac3fa.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ВЫ:",
+      "file": "fragment_5a73cbf43b62f334.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ОЦЕНКА",
+      "file": "fragment_e41ac46f8ea80304.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "НАГРАДА ВЗЯТА:",
+      "file": "fragment_d5d80348c5b88ecf.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ОТ НАГРАДЫ ОТКАЗАЛИСЬ.",
+      "file": "fragment_99b7f3d98f53c7aa.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ВОПРОС РЕШЁН. ЗАПИСАНО.",
+      "file": "fragment_8882d05223f504ea.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ПРИДИРКИ",
+      "file": "fragment_a0698201d7af3fa0.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ЗАЩИТА ДЕРЖИТ",
+      "file": "fragment_1982fea2f49346b7.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ДАВЛЕНИЕ:",
+      "file": "fragment_30bf124badd89c01.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ОСТАЛОСЬ",
+      "file": "fragment_f38ff118f3c561e3.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ПРОГРЕССА",
+      "file": "fragment_1f7e953e1ccfb86b.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ПОДСТРАХОВКА",
+      "file": "fragment_c275222b76354441.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ЗАЩИТА",
+      "file": "fragment_8311fa21d4679deb.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ЛЕММА УСТАНОВЛЕНА",
+      "file": "fragment_3113a26b45882a8c.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ПОСЫЛКА",
+      "file": "fragment_ab45256f457f4d92.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "В ПРОТОКОЛЕ.",
+      "file": "fragment_4dbc98226ec53ad4.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ХОД",
+      "file": "fragment_85db32a46abe76ea.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ПРОДОЛЖАЕМ.",
+      "file": "fragment_620ed0f6a848325f.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ВЫД",
+      "file": "fragment_d5a813be0d91c683.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ДВА ВОПРОСА ЗАКРЫТЫ. ПОСЛЕДНИЙ Я СПРОШУ САМ.",
+      "file": "fragment_4e2643ae0717635e.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "БОЛЬШЕ ДОБАВИТЬ НЕЧЕГО.",
+      "file": "fragment_4763027bd21d60cd.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ПРОШУ ПРИНЯТЬ ОТВЕТ.",
+      "file": "fragment_53d0a62448e65ade.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Прямое доказательство",
+      "file": "fragment_7b83b87bb21cc9cb.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Рассмотрим прямо: из условия следует вот это.",
+      "file": "fragment_79147733e32d098e.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Уточнить формулировку",
+      "file": "fragment_d122be0b04cad4a9.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Позвольте уточнить формулировку. Ничего не меняет, но занимает минуту.",
+      "file": "fragment_a5e1196b4e99478b.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Аксиома",
+      "file": "fragment_26ff318f9cdfab07.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Примем как очевидное. Аксиоме моя подпись не нужна.",
+      "file": "fragment_90f9466dd22029fa.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Лемма",
+      "file": "fragment_f4a51e013ed9bde1.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Вспомогательное утверждение. Протокол короток, а доска велика.",
+      "file": "fragment_82c82d6e4b5b98fe.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Контрпример",
+      "file": "fragment_bfcaa839d2e0a7f5.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "А вот вам контрпример, чтобы не расслаблялись.",
+      "file": "fragment_0b7f8d8b3043d018.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Теорема",
+      "file": "fragment_eae9d1f4db5d2358.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Итак, теорема. Доказательство под рукой.",
+      "file": "fragment_26f3bf3d133e7257.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Индукция, ещё раз",
+      "file": "fragment_f24ba0d9bd6fd6ef.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Тем же способом, ещё раз. По индукции.",
+      "file": "fragment_834791a73b617a45.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Доказательство от противного",
+      "file": "fragment_208488c90ac465e7.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Допустим противное. Дальше всё само развалится.",
+      "file": "fragment_878b0a1d96e927a1.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Следствие",
+      "file": "fragment_712002b5f7ff30d7.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Отсюда, как следствие, видно и это.",
+      "file": "fragment_467694b1a606c512.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Вычисление на бумажке",
+      "file": "fragment_a390eabb45894573.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Минуту, прикину на бумажке. В формуле калькулятор не положен.",
+      "file": "fragment_b0346060a1da4c3c.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Неравенство",
+      "file": "fragment_ee56f454c82d2553.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Оценим сверху. Запас у нас есть.",
+      "file": "fragment_9cf29b5f330b1799.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Диагональный аргумент",
+      "file": "fragment_ae47966bcda16988.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Рассмотрим диагональ. Она никому не мешает.",
+      "file": "fragment_3ca7bfc87fddc2b6.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Принцип Дирихле",
+      "file": "fragment_b7a32943749f9926.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Клеток меньше, чем голубей. Кто-то да окажется вдвоём.",
+      "file": "fragment_db4e76003592be54.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Предел",
+      "file": "fragment_019d4a89e87c9316.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Устремим к пределу и посмотрим, что останется.",
+      "file": "fragment_cc495348f6b69882.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Эпсилон-дельта",
+      "file": "fragment_a8a58c9c639bd8f2.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Пусть эпсилон положителен. Найдём подходящую дельту.",
+      "file": "fragment_2b81c5c71fbe8a08.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Метод Гаусса",
+      "file": "fragment_259969c882bf2ad1.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Приведём к ступенчатому виду. Строчка за строчкой.",
+      "file": "fragment_52d2e5488bf464e3.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Конспект лекций",
+      "file": "fragment_40ec59ca06e710d4.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "У меня это было в конспекте. В поля не смотрите.",
+      "file": "fragment_12be17d4e4adef7d.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Шпаргалка в рукаве",
+      "file": "fragment_426b1b1e39acfe15.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Один взгляд в рукав — и формула встаёт на место. Лишь бы не заметили.",
+      "file": "fragment_4b63ab744613703c.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Пятак под пяткой",
+      "file": "fragment_466897985882ff05.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Медный советский пятак под правой пяткой. Старая примета физтеха.",
+      "file": "fragment_c39652d5bfa0f835.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Консультация старшекурсника",
+      "file": "fragment_5bd980a4def42efc.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Старшекурсник в коридоре объяснил идею на пальцах: этот — в лоб, остальные подтянутся.",
+      "file": "fragment_7e99bc5e3284d735.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Профессорская монография",
+      "file": "fragment_a4d737496aa9d093.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Тяжёлый синий том 1974 года. Цитата из предисловия снимает половину вопросов.",
+      "file": "fragment_97fea82d70abdbc5.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Парадокс Рассела",
+      "file": "fragment_288a5cc92b84f137.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Множество всех множеств, не содержащих себя в качестве элемента... Экзаменатор замирает у доски.",
+      "file": "fragment_158ee889fd53cbf5.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Сходимость рядов",
+      "file": "fragment_c81f05b8ee07780e.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Анализ",
+      "file": "fragment_9b075d3e058b8430.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Линейная независимость",
+      "file": "fragment_bf07a16426c3dd10.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Алгебра",
+      "file": "fragment_2b8d9aa0d296953f.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Универсальные высказывания в логике",
+      "file": "fragment_d29d3b56650f0214.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Логика",
+      "file": "fragment_d12dc8ee577ff467.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Тавтологии",
+      "file": "fragment_6db222ccf67ebc86.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Логика высказываний",
+      "file": "fragment_96391f3809eaa94a.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Кванторы",
+      "file": "fragment_d275561b208ef4c1.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Предикаты",
+      "file": "fragment_b93f58ad06ead846.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Логическая полнота",
+      "file": "fragment_cf29de7feef1962a.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Теория доказательств",
+      "file": "fragment_389d0f26f9d8bd6b.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Непрерывные отображения",
+      "file": "fragment_7f2409c47a9d01ed.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Пределы",
+      "file": "fragment_7af245ac35dac8e2.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Дифференцирование",
+      "file": "fragment_3c532f05a3ebb518.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Производные",
+      "file": "fragment_29debe712744f15a.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Интегралы Римана",
+      "file": "fragment_9044c2053530959f.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Интегрирование",
+      "file": "fragment_a60e441d3f054f19.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Гомоморфизмы групп",
+      "file": "fragment_dbd354f1761cf278.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Группы",
+      "file": "fragment_d8fa32b75dc2bb6e.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Кольца и идеалы",
+      "file": "fragment_03a35ea9e046f0be.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Кольца",
+      "file": "fragment_d1fbfe6d29b81bae.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Группы Галуа",
+      "file": "fragment_ee16029ffa8301bf.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Поля",
+      "file": "fragment_ea2f3ab98b03888a.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "СТРОГОСТИ",
+      "file": "fragment_52a844a5b9e44517.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "ВЫДЕРЖКИ",
+      "file": "fragment_1cea141951348b45.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Принесите ведомость из деканата. Экзамен подождёт.",
+      "file": "fragment_c772c2be2e436267.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Ведомость принята. Ваша подпись датирована завтрашним днём.",
+      "file": "fragment_bc97f9cb99441655.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Ваша подпись датирована завтрашним днём. Нужна ведомость завтрашнего экзамена.",
+      "file": "fragment_b5c256a542a06c1e.opus"
+    },
+    {
+      "speaker": "0",
+      "text": " ДА, ТЕПЕРЬ Я ВИЖУ. ВОЗРАЖЕНИЕ СНИМАЕТСЯ.",
+      "file": "fragment_22bf065dfde383ae.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "А это откуда следует? Объясните этот переход.",
+      "file": "fragment_dfce1733b869ab6a.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "0",
+      "file": "fragment_2de0878f8c1a3d11.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "1",
+      "file": "fragment_83ffca91ac1891ae.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "2",
+      "file": "fragment_7b015ecdebf74554.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "3",
+      "file": "fragment_1cf559d24a368b39.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "4",
+      "file": "fragment_3c110bbd54e44caf.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "5",
+      "file": "fragment_4ee7c0e15e091a00.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "6",
+      "file": "fragment_3e895efcc3331152.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "7",
+      "file": "fragment_0dfd1ec8f0149e95.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "8",
+      "file": "fragment_f55ba67210c8d5ed.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "9",
+      "file": "fragment_6484150696fcdc2c.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "10",
+      "file": "fragment_4a6713e2aaf2b21d.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "11",
+      "file": "fragment_24e63bc1c5a38906.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "12",
+      "file": "fragment_508118fa6c9920a0.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "13",
+      "file": "fragment_267e3917b301c5e3.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "14",
+      "file": "fragment_e220daaff2d7f558.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "15",
+      "file": "fragment_c4e9f0ba2e36d806.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "16",
+      "file": "fragment_d50b6b43fe07d283.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "17",
+      "file": "fragment_7bc877e07bbc2cce.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "18",
+      "file": "fragment_74bcae09cf49e22c.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "19",
+      "file": "fragment_b0678893eca1301e.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "20",
+      "file": "fragment_5277547941da456d.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "21",
+      "file": "fragment_3776e41f52731c50.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "22",
+      "file": "fragment_83914557e09963bb.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "23",
+      "file": "fragment_acab4a621f5ff9a9.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "24",
+      "file": "fragment_50e682363373faf4.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "25",
+      "file": "fragment_0a6a358af648a2a3.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "26",
+      "file": "fragment_272ff81508782de0.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "27",
+      "file": "fragment_31b395fbf582f20b.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "28",
+      "file": "fragment_990a1245928654e0.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "29",
+      "file": "fragment_5ee843509dfa72b6.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "30",
+      "file": "fragment_43a345f8edd503ba.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "31",
+      "file": "fragment_19255f6adcce80b5.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "32",
+      "file": "fragment_5e9d4d8b0e8a13e9.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "33",
+      "file": "fragment_dc9756a6b0b1cc21.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "34",
+      "file": "fragment_1400f83071435f8e.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "35",
+      "file": "fragment_2fa4f511ef534dc0.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "Q",
+      "file": "fragment_bcd90baf03c3893c.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "W",
+      "file": "fragment_5f90055445fac01d.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "E",
+      "file": "fragment_6223921a35df1e9b.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "+",
+      "file": "fragment_c5b0ebcca2f64be7.opus"
+    },
+    {
+      "speaker": "0",
+      "text": "-",
+      "file": "fragment_98700fc6cb617096.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ВОПРОС К ШАГУ",
+      "file": "fragment_7abcd3f769eae042.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ОБОСНУЙТЕ, ЗАЧЕРКНИТЕ ШАГ ИЛИ СЫГРАЙТЕ ЛЕММУ. ЕСЛИ ПРОПУСТИТЬ: ПОТЕРЯЕТЕ ДО ",
+      "file": "fragment_47d9c332fe8c7f11.opus"
+    },
+    {
+      "speaker": "1",
+      "text": " ПРОГРЕССА И ",
+      "file": "fragment_e1a56562864fdb7d.opus"
+    },
+    {
+      "speaker": "1",
+      "text": " ВЫДЕРЖКИ.",
+      "file": "fragment_58565540b59e56c8.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ДО КОНЦА ХОДА ",
+      "file": "fragment_d6c0871769725673.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ОБОСНУЙТЕ ОТМЕЧЕННЫЙ ШАГ ДО КОНЦА ХОДА.",
+      "file": "fragment_68ab8d7c9fddaf8c.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ХОРОШО. ДОВОД ОСТАЁТСЯ НА ЛИСТЕ.",
+      "file": "fragment_c97842912eee0743.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ШАГ ЗАЧЁРКНУТ. КАРТА ОТЛОЖЕНА ДО КОНЦА ЭКЗАМЕНА.",
+      "file": "fragment_8da7578b6a605958.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ЛЕММА ОБОСНОВЫВАЕТ ЭТОТ ШАГ. ПРОДОЛЖАЙТЕ.",
+      "file": "fragment_95e174d7b6181186.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ШАГ ВЫЧЕРКНУТ. ЭКЗАМЕН ПРОДОЛЖАЕТСЯ.",
+      "file": "fragment_78fabc2311743a07.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ВОЗРАЖЕНИЕ СНЯТО.",
+      "file": "fragment_6ba52179b7a31bef.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "НА ПОЛЯХ ЗАПИСАНО",
+      "file": "fragment_03e954a522605ed9.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ПРОСИТЕ. НИЖЕ ПЯТОГО НЕ БУДЕТ.",
+      "file": "fragment_d3bd42e53b7b1b5f.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ЭКЗАМЕНАТОР:",
+      "file": "fragment_0f7562665b335939.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ВЫ:",
+      "file": "fragment_a82de40404d7937e.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ОЦЕНКА",
+      "file": "fragment_1f54dfb8bff2b67d.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "НАГРАДА ВЗЯТА:",
+      "file": "fragment_9b61561f39298230.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ОТ НАГРАДЫ ОТКАЗАЛИСЬ.",
+      "file": "fragment_7157da184d6ea5bb.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ВОПРОС РЕШЁН. ЗАПИСАНО.",
+      "file": "fragment_ccff34e77524b545.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ПРИДИРКИ",
+      "file": "fragment_6802160e55d42d2a.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ЗАЩИТА ДЕРЖИТ",
+      "file": "fragment_2f5859d2bb6f58ef.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ДАВЛЕНИЕ:",
+      "file": "fragment_fd4039fe6b558aef.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ОСТАЛОСЬ",
+      "file": "fragment_ee85db85bfa6bac2.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ПРОГРЕССА",
+      "file": "fragment_4944532aa2592f7a.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ПОДСТРАХОВКА",
+      "file": "fragment_239f0ee847c388a6.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ЗАЩИТА",
+      "file": "fragment_4adea6fae5bb592a.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ЛЕММА УСТАНОВЛЕНА",
+      "file": "fragment_71573e784b77c473.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ПОСЫЛКА",
+      "file": "fragment_a1a70f6a0bbac0e3.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "В ПРОТОКОЛЕ.",
+      "file": "fragment_d0246e899e56d559.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ХОД",
+      "file": "fragment_09db3eb808d4ab96.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ПРОДОЛЖАЕМ.",
+      "file": "fragment_ceb34631dd8e3a2c.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ВЫД",
+      "file": "fragment_e09b21289b9e62a5.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ДВА ВОПРОСА ЗАКРЫТЫ. ПОСЛЕДНИЙ Я СПРОШУ САМ.",
+      "file": "fragment_7aa85506cfe7ccbd.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "БОЛЬШЕ ДОБАВИТЬ НЕЧЕГО.",
+      "file": "fragment_19bbae12ec49f89e.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ПРОШУ ПРИНЯТЬ ОТВЕТ.",
+      "file": "fragment_64a19253ab10bd96.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Прямое доказательство",
+      "file": "fragment_2871a54c05b63180.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Рассмотрим прямо: из условия следует вот это.",
+      "file": "fragment_80f27a4151005d2d.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Уточнить формулировку",
+      "file": "fragment_84d7909388b8ff56.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Позвольте уточнить формулировку. Ничего не меняет, но занимает минуту.",
+      "file": "fragment_32c5ebab268dc962.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Аксиома",
+      "file": "fragment_47a98aa2ad5c2e49.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Примем как очевидное. Аксиоме моя подпись не нужна.",
+      "file": "fragment_b8c2089a722d9528.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Лемма",
+      "file": "fragment_718f88fae1070842.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Вспомогательное утверждение. Протокол короток, а доска велика.",
+      "file": "fragment_e408a46a122c7f33.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Контрпример",
+      "file": "fragment_7759ec93d355b1c2.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "А вот вам контрпример, чтобы не расслаблялись.",
+      "file": "fragment_e35212696f76757b.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Теорема",
+      "file": "fragment_c267a56498ad5dcd.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Итак, теорема. Доказательство под рукой.",
+      "file": "fragment_58d22f26230913cf.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Индукция, ещё раз",
+      "file": "fragment_8eec5e7eaa42b28c.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Тем же способом, ещё раз. По индукции.",
+      "file": "fragment_456c26271987c5ab.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Доказательство от противного",
+      "file": "fragment_5b9f36bdcd1644d3.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Допустим противное. Дальше всё само развалится.",
+      "file": "fragment_3ce0096ac38e0386.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Следствие",
+      "file": "fragment_387bfbf7e384f4b5.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Отсюда, как следствие, видно и это.",
+      "file": "fragment_4ceefacc1b0efb99.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Вычисление на бумажке",
+      "file": "fragment_a5829c94b1565937.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Минуту, прикину на бумажке. В формуле калькулятор не положен.",
+      "file": "fragment_d65cddc681945141.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Неравенство",
+      "file": "fragment_a010ee8a3b563d61.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Оценим сверху. Запас у нас есть.",
+      "file": "fragment_3b88f3d23da817bc.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Диагональный аргумент",
+      "file": "fragment_b74b8cf043714663.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Рассмотрим диагональ. Она никому не мешает.",
+      "file": "fragment_e79def359b4c9157.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Принцип Дирихле",
+      "file": "fragment_f9b7f82828aa5dbe.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Клеток меньше, чем голубей. Кто-то да окажется вдвоём.",
+      "file": "fragment_21824175dbd3d789.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Предел",
+      "file": "fragment_6371f3fbf248a6f9.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Устремим к пределу и посмотрим, что останется.",
+      "file": "fragment_4404260b97179e7e.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Эпсилон-дельта",
+      "file": "fragment_a26110e028a5a9e6.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Пусть эпсилон положителен. Найдём подходящую дельту.",
+      "file": "fragment_fc7ab4c215e86a97.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Метод Гаусса",
+      "file": "fragment_1f631a0982d691ba.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Приведём к ступенчатому виду. Строчка за строчкой.",
+      "file": "fragment_57247013e691c280.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Конспект лекций",
+      "file": "fragment_47381c6c7ab3f615.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "У меня это было в конспекте. В поля не смотрите.",
+      "file": "fragment_bd4838ea86070c1c.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Шпаргалка в рукаве",
+      "file": "fragment_2b6bd5f4999ba7d8.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Один взгляд в рукав — и формула встаёт на место. Лишь бы не заметили.",
+      "file": "fragment_50242aeafe531959.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Пятак под пяткой",
+      "file": "fragment_24a0f4520ffaca9f.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Медный советский пятак под правой пяткой. Старая примета физтеха.",
+      "file": "fragment_d422e5076164f567.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Консультация старшекурсника",
+      "file": "fragment_edc079afabd58a23.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Старшекурсник в коридоре объяснил идею на пальцах: этот — в лоб, остальные подтянутся.",
+      "file": "fragment_8bad2ca6a35cba53.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Профессорская монография",
+      "file": "fragment_4d3e1cf6e0a516b9.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Тяжёлый синий том 1974 года. Цитата из предисловия снимает половину вопросов.",
+      "file": "fragment_ad0710539d66f81b.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Парадокс Рассела",
+      "file": "fragment_5b4b48403217e399.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Множество всех множеств, не содержащих себя в качестве элемента... Экзаменатор замирает у доски.",
+      "file": "fragment_104a6ef2c26a1407.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Сходимость рядов",
+      "file": "fragment_a6217d64dd0eff37.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Анализ",
+      "file": "fragment_5593fad1a7ba22e9.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Линейная независимость",
+      "file": "fragment_89e615405ffc1588.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Алгебра",
+      "file": "fragment_e138e1b36d59d0d2.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Универсальные высказывания в логике",
+      "file": "fragment_df031325f7edcaeb.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Логика",
+      "file": "fragment_e4c03faf87e9b4f8.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Тавтологии",
+      "file": "fragment_bfabeb1513e1b359.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Логика высказываний",
+      "file": "fragment_84c504caf6d1286f.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Кванторы",
+      "file": "fragment_46a3d0e9090c11da.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Предикаты",
+      "file": "fragment_969dc1ceb003e29f.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Логическая полнота",
+      "file": "fragment_2b8f5c936ba64f3d.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Теория доказательств",
+      "file": "fragment_00f860622c7575d0.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Непрерывные отображения",
+      "file": "fragment_b7119da59695c30b.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Пределы",
+      "file": "fragment_1c70ea472b9a570c.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Дифференцирование",
+      "file": "fragment_bafda4638b4bf069.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Производные",
+      "file": "fragment_65f658110021ef53.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Интегралы Римана",
+      "file": "fragment_3997133fc2563b32.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Интегрирование",
+      "file": "fragment_782f1432455d528e.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Гомоморфизмы групп",
+      "file": "fragment_bebdac0beafb593c.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Группы",
+      "file": "fragment_a56b8989b3a08469.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Кольца и идеалы",
+      "file": "fragment_598c902515917d25.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Кольца",
+      "file": "fragment_d085c2eda2a752e5.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Группы Галуа",
+      "file": "fragment_f94c9e79fe93cebe.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Поля",
+      "file": "fragment_ddd60d2d4f8e423b.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "СТРОГОСТИ",
+      "file": "fragment_6c77e6e00ff5a554.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ВЫДЕРЖКИ",
+      "file": "fragment_743dd394e08410b6.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Принесите ведомость из деканата. Экзамен подождёт.",
+      "file": "fragment_e06d4be6ae39c252.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Ведомость принята. Ваша подпись датирована завтрашним днём.",
+      "file": "fragment_8fde23b1ddaa1b82.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Ваша подпись датирована завтрашним днём. Нужна ведомость завтрашнего экзамена.",
+      "file": "fragment_a7ca520a861384a3.opus"
+    },
+    {
+      "speaker": "1",
+      "text": " ДА, ТЕПЕРЬ Я ВИЖУ. ВОЗРАЖЕНИЕ СНИМАЕТСЯ.",
+      "file": "fragment_a974285bd6acdfe9.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "А это откуда следует? Объясните этот переход.",
+      "file": "fragment_394775164c92d68a.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "После первого довода принесите ведомость из деканата.",
+      "file": "fragment_158e5e4fc88c8677.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ВОЗРАЖЕНИЕ К «",
+      "file": "fragment_3c9ed3935004805b.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "»: ИМПЛИКАЦИЯ НЕ УСТАНОВЛЕНА.",
+      "file": "fragment_ea136622134b48ca.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "ТРЕБУЮ ОБОСНОВАНИЯ «",
+      "file": "fragment_1d074285abd4bf49.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "». ВЫ ЕГО НЕ ПРИВЕЛИ.",
+      "file": "fragment_2e98ebb5974b42bf.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "СЛАБОЕ МЕСТО В «",
+      "file": "fragment_b87460ad57d0826a.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "»: ПРЕДПОСЫЛКА ПРИНЯТА, НЕ ДОКАЗАНА.",
+      "file": "fragment_8289d5a2c88d61c6.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "0",
+      "file": "fragment_142f428cf9fc21e7.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "1",
+      "file": "fragment_242a85fbd8112249.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "2",
+      "file": "fragment_8d6939891995cb63.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "3",
+      "file": "fragment_b8cb7f8b61b20f41.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "4",
+      "file": "fragment_7e3e08ddd862a79e.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "5",
+      "file": "fragment_bfe2bbd7be23a575.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "6",
+      "file": "fragment_718208a6b2a63e54.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "7",
+      "file": "fragment_2b2a2138c24797e7.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "8",
+      "file": "fragment_b9d79a8ff663e80d.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "9",
+      "file": "fragment_757d343dc6ee6192.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "10",
+      "file": "fragment_0138ebb662f3f341.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "11",
+      "file": "fragment_bb941cbbe84b8df5.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "12",
+      "file": "fragment_448801ee2ec140d2.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "13",
+      "file": "fragment_bd1cc10c8217c000.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "14",
+      "file": "fragment_000ed3f822759669.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "15",
+      "file": "fragment_63ff3307b10d1100.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "16",
+      "file": "fragment_73639b464f0c22d5.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "17",
+      "file": "fragment_99395eda959a45d5.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "18",
+      "file": "fragment_be0d34c8730d74dc.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "19",
+      "file": "fragment_a05a9cc1b700f95e.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "20",
+      "file": "fragment_8a63a86100b73a95.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "21",
+      "file": "fragment_6f85ea1d34218e14.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "22",
+      "file": "fragment_a91ff74615f063c5.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "23",
+      "file": "fragment_35dc19de0dffc527.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "24",
+      "file": "fragment_92826fe27e2cb50e.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "25",
+      "file": "fragment_089dcea33f5a069a.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "26",
+      "file": "fragment_973c69f024219cf8.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "27",
+      "file": "fragment_7e1c7c2c245f7828.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "28",
+      "file": "fragment_bc45f9b8fe3fca28.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "29",
+      "file": "fragment_1249846e10b8ee98.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "30",
+      "file": "fragment_631e985d60b16ba5.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "31",
+      "file": "fragment_c2a41a207963b771.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "32",
+      "file": "fragment_21dd5825465086ad.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "33",
+      "file": "fragment_7c3122b8b3fd0aee.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "34",
+      "file": "fragment_34dcff5264d71cd0.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "35",
+      "file": "fragment_56c9f44a0e7b9803.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "Q",
+      "file": "fragment_ecd034ac79a982c6.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "W",
+      "file": "fragment_dfb3e280fa2c5184.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "E",
+      "file": "fragment_4f38fafb5fe13e6a.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "+",
+      "file": "fragment_312099397e60f496.opus"
+    },
+    {
+      "speaker": "1",
+      "text": "-",
+      "file": "fragment_3d58b8913a0ebe7a.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ВОПРОС К ШАГУ",
+      "file": "fragment_9a09b1bdb151991a.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ОБОСНУЙТЕ, ЗАЧЕРКНИТЕ ШАГ ИЛИ СЫГРАЙТЕ ЛЕММУ. ЕСЛИ ПРОПУСТИТЬ: ПОТЕРЯЕТЕ ДО ",
+      "file": "fragment_b7e0c50e91b4c111.opus"
+    },
+    {
+      "speaker": "2",
+      "text": " ПРОГРЕССА И ",
+      "file": "fragment_6706e719d1e362b6.opus"
+    },
+    {
+      "speaker": "2",
+      "text": " ВЫДЕРЖКИ.",
+      "file": "fragment_53df9dc770520cc1.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ДО КОНЦА ХОДА ",
+      "file": "fragment_2790e779cc6f2987.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ОБОСНУЙТЕ ОТМЕЧЕННЫЙ ШАГ ДО КОНЦА ХОДА.",
+      "file": "fragment_27abe5ca982e57e4.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ХОРОШО. ДОВОД ОСТАЁТСЯ НА ЛИСТЕ.",
+      "file": "fragment_740fed9d75121b19.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ШАГ ЗАЧЁРКНУТ. КАРТА ОТЛОЖЕНА ДО КОНЦА ЭКЗАМЕНА.",
+      "file": "fragment_e4f5423d4a956ec2.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ЛЕММА ОБОСНОВЫВАЕТ ЭТОТ ШАГ. ПРОДОЛЖАЙТЕ.",
+      "file": "fragment_6ff59f332d25994c.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ШАГ ВЫЧЕРКНУТ. ЭКЗАМЕН ПРОДОЛЖАЕТСЯ.",
+      "file": "fragment_48b5e7375d704d80.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ВОЗРАЖЕНИЕ СНЯТО.",
+      "file": "fragment_a9ce1710a6d3b6d9.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "НА ПОЛЯХ ЗАПИСАНО",
+      "file": "fragment_15fecab8c29b7095.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ПРОСИТЕ. НИЖЕ ПЯТОГО НЕ БУДЕТ.",
+      "file": "fragment_1425f1fe0bd8e79f.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ЭКЗАМЕНАТОР:",
+      "file": "fragment_86fcfdb3ef8b9ab3.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ВЫ:",
+      "file": "fragment_d2dad17a88fc76ee.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ОЦЕНКА",
+      "file": "fragment_973d784ee8cef8cc.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "НАГРАДА ВЗЯТА:",
+      "file": "fragment_076642e63dc7c199.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ОТ НАГРАДЫ ОТКАЗАЛИСЬ.",
+      "file": "fragment_5b8a95df8b22caf0.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ВОПРОС РЕШЁН. ЗАПИСАНО.",
+      "file": "fragment_1d417f69eb062ad5.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ПРИДИРКИ",
+      "file": "fragment_ac4bd842d3e6a733.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ЗАЩИТА ДЕРЖИТ",
+      "file": "fragment_de934fd0d4e19273.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ДАВЛЕНИЕ:",
+      "file": "fragment_0617c0098bcb7336.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ОСТАЛОСЬ",
+      "file": "fragment_c59f043c93f9ef78.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ПРОГРЕССА",
+      "file": "fragment_5351d7be60c6c1a7.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ПОДСТРАХОВКА",
+      "file": "fragment_342d9832418ca995.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ЗАЩИТА",
+      "file": "fragment_65433636802ac81b.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ЛЕММА УСТАНОВЛЕНА",
+      "file": "fragment_df6faf0d3f6cf178.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ПОСЫЛКА",
+      "file": "fragment_e90f24e6ce9e3346.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "В ПРОТОКОЛЕ.",
+      "file": "fragment_e6c80ba54f900c1a.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ХОД",
+      "file": "fragment_4ec9905c73ad0424.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ПРОДОЛЖАЕМ.",
+      "file": "fragment_b5ece6f857fb1b3e.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ВЫД",
+      "file": "fragment_0257d1bff2e7369a.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ДВА ВОПРОСА ЗАКРЫТЫ. ПОСЛЕДНИЙ Я СПРОШУ САМ.",
+      "file": "fragment_db7fd61c33f027b0.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "БОЛЬШЕ ДОБАВИТЬ НЕЧЕГО.",
+      "file": "fragment_bf4ee2f282700a98.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ПРОШУ ПРИНЯТЬ ОТВЕТ.",
+      "file": "fragment_bf53f58f2dd8cae2.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Прямое доказательство",
+      "file": "fragment_625c4f4ae40a7b10.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Рассмотрим прямо: из условия следует вот это.",
+      "file": "fragment_06d4fbe8eb4d5914.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Уточнить формулировку",
+      "file": "fragment_79ee1b239db5ed4f.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Позвольте уточнить формулировку. Ничего не меняет, но занимает минуту.",
+      "file": "fragment_4d774a8eaa276554.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Аксиома",
+      "file": "fragment_dc363a3787f3a0da.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Примем как очевидное. Аксиоме моя подпись не нужна.",
+      "file": "fragment_8255a1b28caad5be.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Лемма",
+      "file": "fragment_fd687d2b439f8333.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Вспомогательное утверждение. Протокол короток, а доска велика.",
+      "file": "fragment_06d9359630f45128.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Контрпример",
+      "file": "fragment_4aab0c19077b0b18.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "А вот вам контрпример, чтобы не расслаблялись.",
+      "file": "fragment_0df2627f69d55673.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Теорема",
+      "file": "fragment_b48cfa51facadb4d.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Итак, теорема. Доказательство под рукой.",
+      "file": "fragment_af4f13070b72540b.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Индукция, ещё раз",
+      "file": "fragment_6997ade139a2e484.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Тем же способом, ещё раз. По индукции.",
+      "file": "fragment_c5fd950f92497cf8.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Доказательство от противного",
+      "file": "fragment_b0a836b2198671a6.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Допустим противное. Дальше всё само развалится.",
+      "file": "fragment_f88a9331c8e237cc.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Следствие",
+      "file": "fragment_0c8dd1855aad019c.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Отсюда, как следствие, видно и это.",
+      "file": "fragment_c9766c7b654d4bbb.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Вычисление на бумажке",
+      "file": "fragment_a0295e28c8ba3d4b.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Минуту, прикину на бумажке. В формуле калькулятор не положен.",
+      "file": "fragment_52b4ddfe10e4a4d6.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Неравенство",
+      "file": "fragment_069188499998fa9a.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Оценим сверху. Запас у нас есть.",
+      "file": "fragment_2b2a4724bb847f71.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Диагональный аргумент",
+      "file": "fragment_362186de222b100e.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Рассмотрим диагональ. Она никому не мешает.",
+      "file": "fragment_5bab32d27fbdb67c.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Принцип Дирихле",
+      "file": "fragment_13fa77a9045194f6.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Клеток меньше, чем голубей. Кто-то да окажется вдвоём.",
+      "file": "fragment_82192736a2f1dcb9.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Предел",
+      "file": "fragment_e131ea0572e8c157.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Устремим к пределу и посмотрим, что останется.",
+      "file": "fragment_83e0624749b7dc02.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Эпсилон-дельта",
+      "file": "fragment_6c3706b154adcd5b.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Пусть эпсилон положителен. Найдём подходящую дельту.",
+      "file": "fragment_2ca902692fa545f8.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Метод Гаусса",
+      "file": "fragment_7320b69695eede87.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Приведём к ступенчатому виду. Строчка за строчкой.",
+      "file": "fragment_bf1d785be2801f56.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Конспект лекций",
+      "file": "fragment_b6b7726c96e36503.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "У меня это было в конспекте. В поля не смотрите.",
+      "file": "fragment_084503f51e55501c.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Шпаргалка в рукаве",
+      "file": "fragment_645ef3f425c5a814.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Один взгляд в рукав — и формула встаёт на место. Лишь бы не заметили.",
+      "file": "fragment_b355d29da814e4d8.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Пятак под пяткой",
+      "file": "fragment_004db74d66188db4.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Медный советский пятак под правой пяткой. Старая примета физтеха.",
+      "file": "fragment_4cfa478e23f4dcb4.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Консультация старшекурсника",
+      "file": "fragment_9cde213747c91565.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Старшекурсник в коридоре объяснил идею на пальцах: этот — в лоб, остальные подтянутся.",
+      "file": "fragment_16b461e0ea84651d.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Профессорская монография",
+      "file": "fragment_36faace574739170.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Тяжёлый синий том 1974 года. Цитата из предисловия снимает половину вопросов.",
+      "file": "fragment_06d9a3ead469d4a1.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Парадокс Рассела",
+      "file": "fragment_931bf0f5ff90c549.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Множество всех множеств, не содержащих себя в качестве элемента... Экзаменатор замирает у доски.",
+      "file": "fragment_12b239f6e6d98ed8.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Сходимость рядов",
+      "file": "fragment_f288b673a506eb87.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Анализ",
+      "file": "fragment_8899118f08c4786f.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Линейная независимость",
+      "file": "fragment_ffdad9cfabcbd93a.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Алгебра",
+      "file": "fragment_533ac827425328c7.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Универсальные высказывания в логике",
+      "file": "fragment_0b445d2cbf6554ef.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Логика",
+      "file": "fragment_33992d0ef20cdb27.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Тавтологии",
+      "file": "fragment_e28d13f8cee7940f.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Логика высказываний",
+      "file": "fragment_ebb9a88b351a6c38.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Кванторы",
+      "file": "fragment_29dcfb4dde3901c0.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Предикаты",
+      "file": "fragment_a45509f21aa7df68.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Логическая полнота",
+      "file": "fragment_b1889c59f02c6eec.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Теория доказательств",
+      "file": "fragment_0d4db1ad4aaad00f.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Непрерывные отображения",
+      "file": "fragment_56bb112bbb4e6373.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Пределы",
+      "file": "fragment_b839c77f46d6a2ae.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Дифференцирование",
+      "file": "fragment_b5adcb4bc2a8a211.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Производные",
+      "file": "fragment_4f39907bebb4db9c.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Интегралы Римана",
+      "file": "fragment_b7a69fade95a16a8.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Интегрирование",
+      "file": "fragment_1bb2d7c0746b1d27.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Гомоморфизмы групп",
+      "file": "fragment_9fefd571815d953c.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Группы",
+      "file": "fragment_de1c9485c0892e36.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Кольца и идеалы",
+      "file": "fragment_4fe78e20f509db65.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Кольца",
+      "file": "fragment_c9c55dbe35c01952.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Группы Галуа",
+      "file": "fragment_6e09e475f5f3cb5d.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Поля",
+      "file": "fragment_c23fb338ec4858bc.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "СТРОГОСТИ",
+      "file": "fragment_f8ea7d2ea8acde84.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ВЫДЕРЖКИ",
+      "file": "fragment_8efef48264581350.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Принесите ведомость из деканата. Экзамен подождёт.",
+      "file": "fragment_d7544199e76b0fb3.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Ведомость принята. Ваша подпись датирована завтрашним днём.",
+      "file": "fragment_4fc979c8f3b7c041.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Ваша подпись датирована завтрашним днём. Нужна ведомость завтрашнего экзамена.",
+      "file": "fragment_a46d9a7a25ce046d.opus"
+    },
+    {
+      "speaker": "2",
+      "text": " ДА, ТЕПЕРЬ Я ВИЖУ. ВОЗРАЖЕНИЕ СНИМАЕТСЯ.",
+      "file": "fragment_a3af3024be01a36a.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "А это откуда следует? Объясните этот переход.",
+      "file": "fragment_3c2fb7e9afbb306a.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "ВАША ОЦЕНКА ДЛЯ «",
+      "file": "fragment_f4257e64abacca7c.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "» ПРОТЕКАЕТ В ПУСТОТУ.",
+      "file": "fragment_79ca0ced00001e4e.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "В «",
+      "file": "fragment_5f8371c433ca5b1e.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "» ОТКРЫЛАСЬ ЩЕЛЬ. ОТТУДА ТЯНЕТ СКВОЗНЯКОМ.",
+      "file": "fragment_c2874a4b83c3bf30.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "» НЕ СОЙДЁТСЯ. ПРЕДЕЛ СЛИШКОМ БЛИЗОК К ТЕМНОТЕ.",
+      "file": "fragment_dbed90b0097c4d53.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "0",
+      "file": "fragment_30b17e0988d1c6bc.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "1",
+      "file": "fragment_4181203120b82ba9.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "2",
+      "file": "fragment_7149b3c78396f7ea.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "3",
+      "file": "fragment_e778c1fbcc1f1488.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "4",
+      "file": "fragment_d2afa20e7391490a.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "5",
+      "file": "fragment_2bdd93aa429914fe.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "6",
+      "file": "fragment_2ea7104de99b1514.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "7",
+      "file": "fragment_9f8fe14104420f4f.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "8",
+      "file": "fragment_c600699544f730bf.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "9",
+      "file": "fragment_e608dc7305f6cdc0.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "10",
+      "file": "fragment_6cc7be03da01c82a.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "11",
+      "file": "fragment_d337216577602df4.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "12",
+      "file": "fragment_f93e55c0647ade41.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "13",
+      "file": "fragment_c449f8062ae6e2c9.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "14",
+      "file": "fragment_0c22c94e972e4b34.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "15",
+      "file": "fragment_6fccfb853952f156.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "16",
+      "file": "fragment_5e564d60ea3ea950.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "17",
+      "file": "fragment_fd18f8c136f7c8b5.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "18",
+      "file": "fragment_4bdbe3547832650c.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "19",
+      "file": "fragment_8d989d0eb92d024d.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "20",
+      "file": "fragment_ba50db446066e858.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "21",
+      "file": "fragment_937fc1fe45922406.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "22",
+      "file": "fragment_73ef43d65ec8072c.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "23",
+      "file": "fragment_9a1b4cf3ccc5af0e.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "24",
+      "file": "fragment_6c16cf20e06e29c2.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "25",
+      "file": "fragment_481c5e7d14ad1e95.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "26",
+      "file": "fragment_027377e7f3a89f7c.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "27",
+      "file": "fragment_8c2dd70a09a8eb03.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "28",
+      "file": "fragment_4797fd1f5ae322e0.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "29",
+      "file": "fragment_840fcd5d54d75d4b.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "30",
+      "file": "fragment_be2403b040762c3e.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "31",
+      "file": "fragment_7c6eafe882e2717c.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "32",
+      "file": "fragment_60657933e004358f.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "33",
+      "file": "fragment_26372287056669ea.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "34",
+      "file": "fragment_4b1418537b7247b9.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "35",
+      "file": "fragment_7b2e4d5bfcb7278b.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "Q",
+      "file": "fragment_32641ddd3c81ffe2.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "W",
+      "file": "fragment_158cb2864b9ccf17.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "E",
+      "file": "fragment_2d9fcb508ba4c707.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "+",
+      "file": "fragment_dfcb1dbf2432da1c.opus"
+    },
+    {
+      "speaker": "2",
+      "text": "-",
+      "file": "fragment_e8defbb9809e9e89.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ВОПРОС К ШАГУ",
+      "file": "fragment_9a09b1bdb151991a.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ОБОСНУЙТЕ, ЗАЧЕРКНИТЕ ШАГ ИЛИ СЫГРАЙТЕ ЛЕММУ. ЕСЛИ ПРОПУСТИТЬ: ПОТЕРЯЕТЕ ДО ",
+      "file": "fragment_b7e0c50e91b4c111.opus"
+    },
+    {
+      "speaker": "3",
+      "text": " ПРОГРЕССА И ",
+      "file": "fragment_6706e719d1e362b6.opus"
+    },
+    {
+      "speaker": "3",
+      "text": " ВЫДЕРЖКИ.",
+      "file": "fragment_53df9dc770520cc1.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ДО КОНЦА ХОДА ",
+      "file": "fragment_2790e779cc6f2987.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ОБОСНУЙТЕ ОТМЕЧЕННЫЙ ШАГ ДО КОНЦА ХОДА.",
+      "file": "fragment_27abe5ca982e57e4.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ХОРОШО. ДОВОД ОСТАЁТСЯ НА ЛИСТЕ.",
+      "file": "fragment_740fed9d75121b19.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ШАГ ЗАЧЁРКНУТ. КАРТА ОТЛОЖЕНА ДО КОНЦА ЭКЗАМЕНА.",
+      "file": "fragment_e4f5423d4a956ec2.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ЛЕММА ОБОСНОВЫВАЕТ ЭТОТ ШАГ. ПРОДОЛЖАЙТЕ.",
+      "file": "fragment_6ff59f332d25994c.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ШАГ ВЫЧЕРКНУТ. ЭКЗАМЕН ПРОДОЛЖАЕТСЯ.",
+      "file": "fragment_48b5e7375d704d80.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ВОЗРАЖЕНИЕ СНЯТО.",
+      "file": "fragment_a9ce1710a6d3b6d9.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "НА ПОЛЯХ ЗАПИСАНО",
+      "file": "fragment_15fecab8c29b7095.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ПРОСИТЕ. НИЖЕ ПЯТОГО НЕ БУДЕТ.",
+      "file": "fragment_1425f1fe0bd8e79f.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ЭКЗАМЕНАТОР:",
+      "file": "fragment_86fcfdb3ef8b9ab3.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ВЫ:",
+      "file": "fragment_d2dad17a88fc76ee.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ОЦЕНКА",
+      "file": "fragment_973d784ee8cef8cc.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "НАГРАДА ВЗЯТА:",
+      "file": "fragment_076642e63dc7c199.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ОТ НАГРАДЫ ОТКАЗАЛИСЬ.",
+      "file": "fragment_5b8a95df8b22caf0.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ВОПРОС РЕШЁН. ЗАПИСАНО.",
+      "file": "fragment_1d417f69eb062ad5.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ПРИДИРКИ",
+      "file": "fragment_ac4bd842d3e6a733.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ЗАЩИТА ДЕРЖИТ",
+      "file": "fragment_de934fd0d4e19273.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ДАВЛЕНИЕ:",
+      "file": "fragment_0617c0098bcb7336.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ОСТАЛОСЬ",
+      "file": "fragment_c59f043c93f9ef78.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ПРОГРЕССА",
+      "file": "fragment_5351d7be60c6c1a7.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ПОДСТРАХОВКА",
+      "file": "fragment_342d9832418ca995.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ЗАЩИТА",
+      "file": "fragment_65433636802ac81b.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ЛЕММА УСТАНОВЛЕНА",
+      "file": "fragment_df6faf0d3f6cf178.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ПОСЫЛКА",
+      "file": "fragment_e90f24e6ce9e3346.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "В ПРОТОКОЛЕ.",
+      "file": "fragment_e6c80ba54f900c1a.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ХОД",
+      "file": "fragment_4ec9905c73ad0424.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ПРОДОЛЖАЕМ.",
+      "file": "fragment_b5ece6f857fb1b3e.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ВЫД",
+      "file": "fragment_0257d1bff2e7369a.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ДВА ВОПРОСА ЗАКРЫТЫ. ПОСЛЕДНИЙ Я СПРОШУ САМ.",
+      "file": "fragment_db7fd61c33f027b0.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "БОЛЬШЕ ДОБАВИТЬ НЕЧЕГО.",
+      "file": "fragment_bf4ee2f282700a98.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ПРОШУ ПРИНЯТЬ ОТВЕТ.",
+      "file": "fragment_bf53f58f2dd8cae2.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Прямое доказательство",
+      "file": "fragment_625c4f4ae40a7b10.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Рассмотрим прямо: из условия следует вот это.",
+      "file": "fragment_06d4fbe8eb4d5914.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Уточнить формулировку",
+      "file": "fragment_79ee1b239db5ed4f.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Позвольте уточнить формулировку. Ничего не меняет, но занимает минуту.",
+      "file": "fragment_4d774a8eaa276554.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Аксиома",
+      "file": "fragment_dc363a3787f3a0da.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Примем как очевидное. Аксиоме моя подпись не нужна.",
+      "file": "fragment_8255a1b28caad5be.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Лемма",
+      "file": "fragment_fd687d2b439f8333.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Вспомогательное утверждение. Протокол короток, а доска велика.",
+      "file": "fragment_06d9359630f45128.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Контрпример",
+      "file": "fragment_4aab0c19077b0b18.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "А вот вам контрпример, чтобы не расслаблялись.",
+      "file": "fragment_0df2627f69d55673.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Теорема",
+      "file": "fragment_b48cfa51facadb4d.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Итак, теорема. Доказательство под рукой.",
+      "file": "fragment_af4f13070b72540b.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Индукция, ещё раз",
+      "file": "fragment_6997ade139a2e484.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Тем же способом, ещё раз. По индукции.",
+      "file": "fragment_c5fd950f92497cf8.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Доказательство от противного",
+      "file": "fragment_b0a836b2198671a6.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Допустим противное. Дальше всё само развалится.",
+      "file": "fragment_f88a9331c8e237cc.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Следствие",
+      "file": "fragment_0c8dd1855aad019c.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Отсюда, как следствие, видно и это.",
+      "file": "fragment_c9766c7b654d4bbb.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Вычисление на бумажке",
+      "file": "fragment_a0295e28c8ba3d4b.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Минуту, прикину на бумажке. В формуле калькулятор не положен.",
+      "file": "fragment_52b4ddfe10e4a4d6.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Неравенство",
+      "file": "fragment_069188499998fa9a.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Оценим сверху. Запас у нас есть.",
+      "file": "fragment_2b2a4724bb847f71.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Диагональный аргумент",
+      "file": "fragment_362186de222b100e.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Рассмотрим диагональ. Она никому не мешает.",
+      "file": "fragment_5bab32d27fbdb67c.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Принцип Дирихле",
+      "file": "fragment_13fa77a9045194f6.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Клеток меньше, чем голубей. Кто-то да окажется вдвоём.",
+      "file": "fragment_82192736a2f1dcb9.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Предел",
+      "file": "fragment_e131ea0572e8c157.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Устремим к пределу и посмотрим, что останется.",
+      "file": "fragment_83e0624749b7dc02.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Эпсилон-дельта",
+      "file": "fragment_6c3706b154adcd5b.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Пусть эпсилон положителен. Найдём подходящую дельту.",
+      "file": "fragment_2ca902692fa545f8.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Метод Гаусса",
+      "file": "fragment_7320b69695eede87.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Приведём к ступенчатому виду. Строчка за строчкой.",
+      "file": "fragment_bf1d785be2801f56.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Конспект лекций",
+      "file": "fragment_b6b7726c96e36503.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "У меня это было в конспекте. В поля не смотрите.",
+      "file": "fragment_084503f51e55501c.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Шпаргалка в рукаве",
+      "file": "fragment_645ef3f425c5a814.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Один взгляд в рукав — и формула встаёт на место. Лишь бы не заметили.",
+      "file": "fragment_b355d29da814e4d8.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Пятак под пяткой",
+      "file": "fragment_004db74d66188db4.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Медный советский пятак под правой пяткой. Старая примета физтеха.",
+      "file": "fragment_4cfa478e23f4dcb4.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Консультация старшекурсника",
+      "file": "fragment_9cde213747c91565.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Старшекурсник в коридоре объяснил идею на пальцах: этот — в лоб, остальные подтянутся.",
+      "file": "fragment_16b461e0ea84651d.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Профессорская монография",
+      "file": "fragment_36faace574739170.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Тяжёлый синий том 1974 года. Цитата из предисловия снимает половину вопросов.",
+      "file": "fragment_06d9a3ead469d4a1.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Парадокс Рассела",
+      "file": "fragment_931bf0f5ff90c549.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Множество всех множеств, не содержащих себя в качестве элемента... Экзаменатор замирает у доски.",
+      "file": "fragment_12b239f6e6d98ed8.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Сходимость рядов",
+      "file": "fragment_f288b673a506eb87.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Анализ",
+      "file": "fragment_8899118f08c4786f.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Линейная независимость",
+      "file": "fragment_ffdad9cfabcbd93a.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Алгебра",
+      "file": "fragment_533ac827425328c7.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Универсальные высказывания в логике",
+      "file": "fragment_0b445d2cbf6554ef.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Логика",
+      "file": "fragment_33992d0ef20cdb27.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Тавтологии",
+      "file": "fragment_e28d13f8cee7940f.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Логика высказываний",
+      "file": "fragment_ebb9a88b351a6c38.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Кванторы",
+      "file": "fragment_29dcfb4dde3901c0.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Предикаты",
+      "file": "fragment_a45509f21aa7df68.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Логическая полнота",
+      "file": "fragment_b1889c59f02c6eec.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Теория доказательств",
+      "file": "fragment_0d4db1ad4aaad00f.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Непрерывные отображения",
+      "file": "fragment_56bb112bbb4e6373.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Пределы",
+      "file": "fragment_b839c77f46d6a2ae.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Дифференцирование",
+      "file": "fragment_b5adcb4bc2a8a211.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Производные",
+      "file": "fragment_4f39907bebb4db9c.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Интегралы Римана",
+      "file": "fragment_b7a69fade95a16a8.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Интегрирование",
+      "file": "fragment_1bb2d7c0746b1d27.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Гомоморфизмы групп",
+      "file": "fragment_9fefd571815d953c.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Группы",
+      "file": "fragment_de1c9485c0892e36.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Кольца и идеалы",
+      "file": "fragment_4fe78e20f509db65.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Кольца",
+      "file": "fragment_c9c55dbe35c01952.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Группы Галуа",
+      "file": "fragment_6e09e475f5f3cb5d.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Поля",
+      "file": "fragment_c23fb338ec4858bc.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "СТРОГОСТИ",
+      "file": "fragment_f8ea7d2ea8acde84.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ВЫДЕРЖКИ",
+      "file": "fragment_8efef48264581350.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Принесите ведомость из деканата. Экзамен подождёт.",
+      "file": "fragment_d7544199e76b0fb3.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Ведомость принята. Ваша подпись датирована завтрашним днём.",
+      "file": "fragment_4fc979c8f3b7c041.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Ваша подпись датирована завтрашним днём. Нужна ведомость завтрашнего экзамена.",
+      "file": "fragment_a46d9a7a25ce046d.opus"
+    },
+    {
+      "speaker": "3",
+      "text": " ДА, ТЕПЕРЬ Я ВИЖУ. ВОЗРАЖЕНИЕ СНИМАЕТСЯ.",
+      "file": "fragment_a3af3024be01a36a.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "А это откуда следует? Объясните этот переход.",
+      "file": "fragment_3c2fb7e9afbb306a.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "«ВЫПУЩЕН И НЕ ЗАЧИСЛЯЛСЯ» — редкая аномалия. Закройте вопрос, чтобы протокол сошёлся.",
+      "file": "fragment_724ba6e7fa333d6c.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "В зачётке уже стоит «отлично». Но отличная оценка не даёт права выйти: институт выпускает не тех, кто сдал экзамен, а тех, чьё личное дело закрыто.",
+      "file": "fragment_c8c4ccfcee2b5fc7.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Орлов тоже считал, что зачётка защитит его от третьего этажа. Где теперь его доводы?",
+      "file": "fragment_8f48c7991a1225d0.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Председатель смотрит мимо вас на пустой стул секретаря. Низкий голос за вашей спиной шуршит бумагой: «Продолжайте защиту».",
+      "file": "fragment_12c09967b51eacbe.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Четвёртый член комиссии не задаёт вопросов вслух. Он лишь считает ошибки в отображениях.",
+      "file": "fragment_f7ff9068a6220401.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Председатель кивает пустому стулу у стены: «Секретарь фиксирует каждый ваш шаг». Холодный шёпот за вашей спиной подтверждает: «Зафиксировано».",
+      "file": "fragment_bb548dd15577cb6a.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Бечёвка на зачётке удерживает лишь бумагу. Перед комиссией держите выдержку, а не тесёмку.",
+      "file": "fragment_01f20d1bfcddb744.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "КОМИССИЯ НАХОДИТ ИЗЪЯН В «",
+      "file": "fragment_a2a084172644a1b1.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "». ВСЕ ТРИ ПЕРА СИНХРОННО СТАВЯТ ОТМЕТКУ.",
+      "file": "fragment_f5bce3782b6859de.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "ВАШЕ ОТОБРАЖЕНИЕ «",
+      "file": "fragment_687b1f3b44de6f34.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "» НЕ ОПРЕДЕЛЕНО. В ПРИКАЗЕ ОБ ОТЧИСЛЕНИИ ОСТАВЛЕНО МЕСТО.",
+      "file": "fragment_0674228ae069cd77.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "В «",
+      "file": "fragment_5f8371c433ca5b1e.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "» НЕ ХВАТАЕТ КОСЕТА. ПЯТЫЙ ВОПРОС УЖЕ ЗАГОТОВЛЕН.",
+      "file": "fragment_0f24fe69c35196d7.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "0",
+      "file": "fragment_30b17e0988d1c6bc.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "1",
+      "file": "fragment_4181203120b82ba9.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "2",
+      "file": "fragment_7149b3c78396f7ea.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "3",
+      "file": "fragment_e778c1fbcc1f1488.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "4",
+      "file": "fragment_d2afa20e7391490a.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "5",
+      "file": "fragment_2bdd93aa429914fe.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "6",
+      "file": "fragment_2ea7104de99b1514.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "7",
+      "file": "fragment_9f8fe14104420f4f.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "8",
+      "file": "fragment_c600699544f730bf.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "9",
+      "file": "fragment_e608dc7305f6cdc0.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "10",
+      "file": "fragment_6cc7be03da01c82a.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "11",
+      "file": "fragment_d337216577602df4.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "12",
+      "file": "fragment_f93e55c0647ade41.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "13",
+      "file": "fragment_c449f8062ae6e2c9.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "14",
+      "file": "fragment_0c22c94e972e4b34.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "15",
+      "file": "fragment_6fccfb853952f156.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "16",
+      "file": "fragment_5e564d60ea3ea950.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "17",
+      "file": "fragment_fd18f8c136f7c8b5.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "18",
+      "file": "fragment_4bdbe3547832650c.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "19",
+      "file": "fragment_8d989d0eb92d024d.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "20",
+      "file": "fragment_ba50db446066e858.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "21",
+      "file": "fragment_937fc1fe45922406.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "22",
+      "file": "fragment_73ef43d65ec8072c.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "23",
+      "file": "fragment_9a1b4cf3ccc5af0e.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "24",
+      "file": "fragment_6c16cf20e06e29c2.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "25",
+      "file": "fragment_481c5e7d14ad1e95.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "26",
+      "file": "fragment_027377e7f3a89f7c.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "27",
+      "file": "fragment_8c2dd70a09a8eb03.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "28",
+      "file": "fragment_4797fd1f5ae322e0.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "29",
+      "file": "fragment_840fcd5d54d75d4b.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "30",
+      "file": "fragment_be2403b040762c3e.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "31",
+      "file": "fragment_7c6eafe882e2717c.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "32",
+      "file": "fragment_60657933e004358f.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "33",
+      "file": "fragment_26372287056669ea.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "34",
+      "file": "fragment_4b1418537b7247b9.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "35",
+      "file": "fragment_7b2e4d5bfcb7278b.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "Q",
+      "file": "fragment_32641ddd3c81ffe2.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "W",
+      "file": "fragment_158cb2864b9ccf17.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "E",
+      "file": "fragment_2d9fcb508ba4c707.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "+",
+      "file": "fragment_dfcb1dbf2432da1c.opus"
+    },
+    {
+      "speaker": "3",
+      "text": "-",
+      "file": "fragment_e8defbb9809e9e89.opus"
+    }
+  ]
+}

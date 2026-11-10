@@ -1,0 +1,158 @@
+@font-face {
+  font-family: "Ludus Mono";
+  src: url("graphics/fonts/ludus-mono.woff") format("woff");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --desk: #11150f;
+  --error-paper: #e8dfc5;
+  --error-red: #8c3027;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body, #app {
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--desk);
+}
+
+body { color: var(--error-paper); }
+
+#graphics-view {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #0b100d;
+  cursor: default;
+  touch-action: none;
+  user-select: none;
+}
+
+@media (pointer: coarse) {
+  #graphics-view {
+    inset: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+}
+
+#graphics-view.is-looking { cursor: grabbing; }
+
+#graphics-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#scene {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  overflow: hidden;
+  color: #bdc9ad;
+  font: 14px/14px "Ludus Mono", monospace;
+  white-space: pre;
+  pointer-events: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+#status.graphics-error {
+  position: fixed;
+  z-index: 5;
+  inset: auto 16px 16px;
+  width: auto;
+  height: auto;
+  padding: 12px 16px;
+  margin: 0;
+  overflow: auto;
+  clip: auto;
+  border: 1px solid #746447;
+  background: #11150f;
+  color: var(--error-paper);
+  font: 14px/1.5 "Ludus Mono", monospace;
+  white-space: normal;
+  box-shadow: 0 8px 28px #000a;
+}
+
+#boot {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--desk);
+  color: var(--error-paper);
+  font: 16px/1.5 "Ludus Mono", monospace;
+}
+
+#boot.is-done { display: none; }
+
+.boot-card {
+  width: min(420px, calc(100vw - 32px));
+  padding: 32px 16px 28px;
+  border: 1px solid #3a3524;
+  text-align: center;
+}
+
+.boot-card h1 {
+  margin: 0 0 28px;
+  color: #b49b62;
+  font-size: clamp(22px, 5vw, 34px);
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-indent: 0.32em;
+}
+
+.boot-card h1::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 1px;
+  margin: 18px auto 0;
+  background: #746447;
+}
+
+.boot-card p {
+  margin: 0 0 22px;
+  color: #8d8670;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+#boot-fill {
+  margin: 0;
+  color: #b49b62;
+  font: inherit;
+  letter-spacing: 0.04em;
+}
+
+#boot-error { color: #e0705e; margin-top: 16px; white-space: pre-wrap; text-align: left; }
+
+#boot-version {
+  margin: -14px 0 22px;
+  color: #746447;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+}
