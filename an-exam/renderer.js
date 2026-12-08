@@ -7,14 +7,19 @@ const TILE_WIDTH = 192;
 const TILE_HEIGHT = 128;
 const ATLAS_COLUMNS = 11;
 const LANES = ['Left', 'Center', 'Right'];
-const RESOLUTION_FONT = [1.4, 0.85, 0.65];
+const RESOLUTION_FONT = [1.4, 0.85, 0.65, 0.5];
 
-// The compact Rust HUD reserves its bottom three rows of touch buttons, even
-// when some slots have no action. Keep scene picks out of those empty slots.
-export function touchStripContains(column, row, columns, rows) {
+// Match the compact HUD's hand grid and two action rows so empty slots do not
+// fall through to scene picks. Larger hands use additional hand rows.
+export function touchStripContains(column, row, columns, rows, cardCount = 5) {
   if (columns < 8 || rows < 6 || column < 0 || column >= columns || row < 0 || row >= rows) return false;
-  const height = Math.max(1, Math.min(5, Math.floor(rows / 6), Math.trunc((rows - 9) / 3)));
-  return row >= rows - height * 3;
+  const count = Math.max(1, cardCount);
+  const maxCardRows = Math.max(1, rows - 3);
+  const slots = Math.min(columns, Math.max(5, Math.ceil(count / maxCardRows)));
+  const cardRows = Math.max(1, Math.ceil(count / slots));
+  const baseHeight = Math.max(1, Math.min(5, Math.floor(rows / 6), Math.trunc((rows - 9) / 3)));
+  const height = Math.min(baseHeight, Math.max(1, Math.trunc((rows - 9) / (cardRows + 2))));
+  return row >= rows - height * (cardRows + 2);
 }
 const COLORS = {
   ink: '#28251d',
@@ -50,13 +55,13 @@ export function responsiveFontSize(width, height, touch = false, configuredFont 
 
 export function renderedFontSize(width, height, touch = false, resolution = 1, configuredFont = null) {
   if (!Number.isInteger(resolution) || resolution < 0 || resolution >= RESOLUTION_FONT.length) {
-    throw Error('Resolution level must be 0..2');
+    throw Error('Resolution level must be 0..3');
   }
   const base = responsiveFontSize(width, height, touch, configuredFont);
   if (configuredFont != null) return base;
   const scaled = Math.max(5, Math.min(24, Math.round(base * RESOLUTION_FONT[resolution])));
   // Dense scenes still need readable text, especially on small screens.
-  return Math.max(touch ? 12 : resolution === 2 ? 11 : 12, scaled);
+  return Math.max(touch ? (resolution === 3 ? 10 : 12) : resolution === 3 ? 9 : resolution === 2 ? 11 : 12, scaled);
 }
 
 // Slow handheld drift. A slight camera translation creates depth parallax while
@@ -367,23 +372,47 @@ function drawHandCard(ctx, card, index, label, selected, reward, paper) {
   finish();
 }
 
-function drawAction(ctx, index, key, label, color) {
+function drawAction(ctx, index, key, label, detail, color, enabled) {
   const finish = tile(ctx, 8 + index);
   ctx.fillStyle = color;
   ctx.fillRect(7, 8, TILE_WIDTH - 14, TILE_HEIGHT - 16);
-  ctx.strokeStyle = COLORS.paper;
+  ctx.strokeStyle = enabled ? COLORS.paper : COLORS.muted;
   ctx.lineWidth = 2;
   ctx.strokeRect(11, 12, TILE_WIDTH - 22, TILE_HEIGHT - 24);
-  ctx.fillStyle = COLORS.paper;
+  ctx.fillStyle = enabled ? COLORS.paper : COLORS.muted;
   ctx.font = 'bold 11px "Ludus Mono", monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(key, TILE_WIDTH / 2, 52);
+  ctx.fillText(key, TILE_WIDTH / 2, detail.length ? 40 : 52);
   ctx.font = 'bold 14px "Ludus Mono", monospace';
-  ctx.fillText(label, TILE_WIDTH / 2, 80);
+  ctx.fillText(label, TILE_WIDTH / 2, detail.length ? 65 : 80, TILE_WIDTH - 24);
+  ctx.font = 'bold 10px "Ludus Mono", monospace';
+  detail.forEach((line, row) => ctx.fillText(line, TILE_WIDTH / 2, 88 + row * 15, TILE_WIDTH - 24));
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   finish();
+}
+
+// Presentation mapping for the three physical buttons. Availability comes
+// from the core's legal actions; app.js uses the same mapping for clicks.
+export function examSceneButtons(view, label) {
+  const legal = view.legal ?? [];
+  const has = (name) => legal.includes(name);
+  const end = has('AskForFifth')
+    ? { kind: 'end', key: 'SPACE', text: label.ask_fifth, enabled: true }
+    : { kind: 'end', key: 'SPACE', text: view.phase === 'Reward' ? label.skip : label.end,
+      enabled: view.phase === 'Reward' ? legal.some(action => action?.TakeReward?.card_def_id === null) : has('EndTurn') };
+  const submit = { kind: 'submit', key: 'S', text: label.submit, enabled: has('SubmitTicket') };
+  const cancel = { kind: 'cancel', key: 'ESC', text: label.cancel, enabled: true };
+  const justify = { kind: 'justify', key: 'J', text: label.touch_justify,
+    detail: [label.touch_justify_cost], enabled: has('JustifyObjection') };
+  const retract = { kind: 'retract', key: 'R', text: label.touch_retract,
+    detail: [label.touch_retract_loss, label.touch_retract_cost],
+    enabled: legal.some(action => action && typeof action === 'object' && action.RetractObjection) };
+  if (view.phase === 'Play' && view.pending_objection) return [justify, retract, end];
+  const formalist = view.phase === 'Play' && view.formalist_response_enabled && view.ticket_index === 1 && view.objection
+    && view.questions.some(question => question.lane === view.objection.lane && !question.solved);
+  return formalist ? [justify, end, submit] : [end, submit, cancel];
 }
 
 function makeAtlas(renderer, view, selectedUid, label) {
@@ -420,9 +449,10 @@ function makeAtlas(renderer, view, selectedUid, label) {
     }
   }
 
-  drawAction(ctx, 0, 'SPACE', reward ? label.skip : label.end, '#68552f');
-  drawAction(ctx, 1, 'S', label.submit, '#71332c');
-  drawAction(ctx, 2, 'ESC', label.cancel, '#43483c');
+  const colors = { end: '#68552f', submit: '#71332c', cancel: '#43483c', justify: '#45523a', retract: '#805438' };
+  examSceneButtons(view, label).forEach((button, index) => {
+    drawAction(ctx, index, button.key, button.text, button.detail ?? [], button.enabled ? colors[button.kind] : '#292b27', button.enabled);
+  });
   return ctx.getImageData(0, 0, width, height).data;
 }
 
@@ -474,6 +504,18 @@ export function applyPoses(renderer, poses) {
     }
     updates.push({ id: poses[at], ...update });
   }
+  // Poses are presentation-only. A cue left over from another ticket must not
+  // disable the renderer: skip objects the installed scene does not contain,
+  // and say so once instead of throwing on the first missing id.
+  if (typeof renderer.hasObject === 'function') {
+    const missing = updates.filter(({ id }) => !renderer.hasObject(id)).length;
+    if (missing) {
+      console.warn(`applyPoses: skipped ${missing} update(s) for objects absent from the installed scene`);
+      for (let i = updates.length - 1; i >= 0; i--) {
+        if (!renderer.hasObject(updates[i].id)) updates.splice(i, 1);
+      }
+    }
+  }
   if (typeof renderer.updateObjects === 'function') renderer.updateObjects(updates);
   else for (const { id, ...update } of updates) renderer.updateObject(id, update);
   return poses[0];
@@ -485,7 +527,7 @@ export function animateWaitingStudent(renderer, time, reducedMotion) {
   if (!renderer.waitingStudentBase) {
     renderer.waitingStudentBase = [];
     for (const id of [9400, 9401, 9402, 9408, 9409, 9410, 9411,
-      9420, 9421, 9422, 9423, 9424, 9425, 9426, 9427, 9428, 9429, 9430, 9431]) {
+      9420, 9421, 9422, 9423, 9424, 9425, 9426, 9427, 9428, 9429, 9430, 9431, 9442, 9443, 9444, 9445, 9446]) {
       const index = renderer.objectIndices.get(id);
       if (index === undefined) continue;
       const at = index * 24, data = renderer.objectData;
@@ -499,7 +541,7 @@ export function animateWaitingStudent(renderer, time, reducedMotion) {
   const phase = ((t % 7.0) + 7.0) % 7.0;
   const blink = reducedMotion ? 1 : Math.max(0.08, Math.min(1, Math.abs(phase - 3.5) / 0.12));
   const updates = renderer.waitingStudentBase.map(({ id, center, halfSize }) => {
-    const head = id === 9400 || id === 9401 || id === 9408 || id === 9409 || (id >= 9420 && id <= 9428);
+    const head = id === 9400 || id === 9401 || id === 9408 || id === 9409 || (id >= 9420 && id <= 9428) || (id >= 9442 && id <= 9446);
     const eye = id === 9408 || id === 9409 || id === 9420 || id === 9421;
     return { id, center: [center[0], center[1] + breath, center[2] + (head ? headSway : 0)],
       ...(eye ? { halfSize: [halfSize[0], halfSize[1] * blink, halfSize[2]] } : {}) };

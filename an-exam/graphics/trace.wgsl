@@ -3,6 +3,7 @@ struct Frame {
     fog: vec4f, ambient: vec4f, size: vec4f, options: vec4f,
     // renderer.js DAMAGE_BOXES pairs (lo, hi); [0].w = reuse mode, [1].w = boxes.
     damage: array<vec4f,8>,
+    band: array<vec4f,5>,
 }
 struct Object {
     center: vec4f, right: vec4f, up: vec4f, forward: vec4f,
@@ -23,34 +24,9 @@ struct Primary { hit: Hit, veil: Hit }
 @group(0) @binding(7) var<storage, read_write> radiance: array<vec4f>;
 @group(0) @binding(8) var atlas_filter: sampler;
 const MISS: u32 = 0xffffffffu;
-
-// Only authored character heads use this bounded field. Other objects retain
-// the engine's analytic intersections and BVH. Pavel faces +X; the examiners
-// face +Z in their local coordinates.
-fn character_head(id:f32)->bool {
-    return id==9400.0 || id==1000.0 || id==1020.0 || id==1040.0;
-}
-fn smooth_union(a:f32,b:f32,k:f32)->f32 {
-    let h=clamp(0.5+0.5*(b-a)/k,0.0,1.0);
-    return mix(b,a,h)-k*h*(1.0-h);
-}
-fn head_field(p:vec3f,size:vec3f,pavel:bool,detail:f32)->f32 {
-    let n=p/size;
-    let q=select(n,vec3f(n.z,n.y,n.x),pavel);
-    let jaw=mix(0.78,1.0,smoothstep(-0.8,0.18,q.y));
-    var d=length(vec3f(q.x/jaw,q.y,q.z))-0.91;
-    // Cheeks merge into the skull instead of meeting at hard seams.
-    let cheek=length((vec3f(abs(q.x),q.y,q.z)-vec3f(0.38,-0.20,0.65))/vec3f(0.35,0.30,0.22))-1.0;
-    d=smooth_union(d,cheek*0.22,0.10);
-    let nose=length((q-vec3f(0.0,-0.06,0.88))/vec3f(0.11,0.21,0.11))-1.0;
-    d=smooth_union(d,nose*0.11,0.07);
-    // Eye sockets are shallow depressions; the authored eyes remain separate.
-    let socket=length((vec3f(abs(q.x),q.y,q.z)-vec3f(0.42,0.22,0.88))/vec3f(0.19,0.13,0.12))-1.0;
-    d=max(d,-socket*0.12);
-    let mouth=length((q-vec3f(0.0,-0.43,0.84))/vec3f(0.25,0.035,0.09))-1.0;
-    d=max(d,-mouth*0.04);
-    return mix(length(n)-1.0,d,detail)*min(size.x,min(size.y,size.z));
-}
+override HAS_FACE:bool=false;
+override HAS_BAND:bool=false;
+override HAS_FACE_LOD:bool=false;
 
 fn bounds_hit(o:vec3f, inverse:vec3f, parallel:vec3<bool>, lo:vec3f, hi:vec3f, far:f32)->bool {
     if any(parallel & ((o<lo)|(o>hi))) {return false;}
@@ -104,7 +80,32 @@ fn footprint_coverage(x:f32,h:f32,r:f32)->f32 {
     return clamp((min(x+r,h)-max(x-r,-h))/(2.0*r),0.0,1.0);
 }
 
-fn intersect(index:u32, origin:vec3f, direction:vec3f, far:f32, any_hit:bool) -> Hit {
+// Bounded local-space face field; mirrors scene/face.rs.
+fn face_union(a:f32,b:f32,k:f32)->f32 {
+    let h=clamp(0.5+0.5*(b-a)/k,0.0,1.0);
+    return b*(1.0-h)+a*h-k*h*(1.0-h);
+}
+fn face_proxy_size(size:vec3f,shape:f32)->vec3f {
+    return size*select(vec3f(0.86,0.91,0.91),vec3f(0.91,0.91,0.86),shape==6.0);
+}
+fn face_field(p:vec3f,size:vec3f,shape:f32,detail:f32)->f32 {
+    let n=p/size;let q=select(n,vec3f(n.z,n.y,n.x),shape==6.0);
+    let jaw_base=select(select(select(0.69,0.90,shape==3.0),0.61,shape==4.0),0.82,shape==5.0);
+    let nose_width=select(select(0.10,0.14,shape==3.0),0.08,shape==4.0);
+    let jaw=jaw_base+(1.0-jaw_base)*smoothstep(-0.8,0.18,q.y);
+    let skull=length(vec3f(q.x/jaw,q.y,q.z))-0.91;
+    let cheek=length((vec3f(abs(q.x),q.y,q.z)-vec3f(0.38,-0.20,0.65))/vec3f(0.35,0.30,0.22))-1.0;
+    let nose=length((q-vec3f(0.0,-0.06,0.88))/vec3f(nose_width,0.21,0.11))-1.0;
+    let socket=length((vec3f(abs(q.x),q.y,q.z)-vec3f(0.42,0.22,0.88))/vec3f(0.19,0.13,0.12))-1.0;
+    let mouth=length((q-vec3f(0.0,-0.43,0.84))/vec3f(0.25,0.035,0.09))-1.0;
+    let d=face_union(face_union(skull,cheek*0.22,0.10),nose*0.11,0.07);
+    let scale=min(size.x,min(size.y,size.z));
+    let detailed=max(max(d,-socket*0.12),-mouth*0.04)*scale;
+    if HAS_FACE_LOD && detail<1.0 {return (length(p/face_proxy_size(size,shape))-1.0)*scale*(1.0-detail)+detailed*detail;}
+    return detailed;
+}
+
+fn intersect(index:u32, origin:vec3f, direction:vec3f, far:f32, any_hit:bool, shadow:bool) -> Hit {
     let object=objects[index];
     var result=Hit(far,MISS,vec3f(0),vec3f(0),1.0);
     if object.tag.w>0.5 {return result;}
@@ -112,40 +113,35 @@ fn intersect(index:u32, origin:vec3f, direction:vec3f, far:f32, any_hit:bool) ->
     let o=vec3f(dot(delta,object.right.xyz),dot(delta,object.up.xyz),dot(delta,object.forward.xyz));
     let d=vec3f(dot(direction,object.right.xyz),dot(direction,object.up.xyz),dot(direction,object.forward.xyz));
     let size=vec3f(object.right.w,object.up.w,object.forward.w);
-    // Fade into the detailed field as its projected size grows; distant
-    // heads use the normal ellipsoid to protect small screens and performance.
-    var detail=0.0;
-    if frame.damage[2].w>0.5 && character_head(object.tag.z) && !any_hit {
-        let projected=max(size.x,max(size.y,size.z))*frame.size.y/(max(length(delta),0.01)*max(frame.eye.w,0.01)*2.0);
-        detail=smoothstep(20.0,32.0,projected);
-    }
-    let detailed=detail>0.0;
-    var distance=far;
-    // Shadow rays use the enclosing ellipsoid. This conservative silhouette
-    // avoids repeating the face march for every light and nearby surface.
-    if detailed && !any_hit {
-        var near=-1e30; var end=1e30;
-        for(var axis=0u;axis<3u;axis++) {
-            if abs(d[axis])<1e-8 {
-                if abs(o[axis])>size[axis] {return result;}
-            } else {
-                let a=(-size[axis]-o[axis])/d[axis];let b=(size[axis]-o[axis])/d[axis];
-                near=max(near,min(a,b));end=min(end,max(a,b));
-            }
+    var detail=1.0;
+    if HAS_FACE_LOD&&object.center.w>1.5 {
+        let face_mode=u32(round(fract(frame.options.z)*8.0))&3u;
+        if face_mode==2u||(face_mode==1u&&shadow) {detail=0.0;}
+        else if face_mode==1u {
+            let projected=max(size.x,max(size.y,size.z))/(2.0*(frame.eye.w/frame.size.y)*max(length(delta),0.01));
+            detail=smoothstep(20.0,32.0,projected);
         }
-        if end<max(near,0.0001) {return result;}
-        distance=max(near,0.0001);
+    }
+    var distance=far;
+    if HAS_FACE && object.center.w>1.5 && detail>0.0 {
+        var near=-1e30;var end=far;
+        for(var axis=0u;axis<3u;axis++) {
+            if abs(d[axis])<1e-8 {if abs(o[axis])>size[axis] {return result;}}
+            else {let a=(-size[axis]-o[axis])/d[axis];let b=(size[axis]-o[axis])/d[axis];near=max(near,min(a,b));end=min(end,max(a,b));}
+        }
         let epsilon=max(min(size.x,min(size.y,size.z))*0.003,0.0001);
-        var found=false;
-        for(var step=0u;step<40u;step++) {
-            if distance>end || distance>=far {break;}
-            let field=head_field(o+d*distance,size,object.tag.z==9400.0,detail);
-            if field<epsilon {found=true;break;}
-            distance+=max(field*0.8,epsilon*0.5);
+        distance=max(near,0.0002);var found=false;
+        for(var step=0u;step<64u;step++) {
+            if distance>end||distance>=far {break;}
+            let value=face_field(o+d*distance,size,object.center.w,detail);
+            if abs(value)<epsilon {found=true;break;}
+            distance+=max(abs(value)*0.8,epsilon*0.5);
         }
         if !found {return result;}
     } else if object.center.w>0.5 {
-        let ro=o/size; let rd=d/size;
+        var proxy=size;
+        if object.center.w>1.5 {proxy=face_proxy_size(size,object.center.w);}
+        let ro=o/proxy; let rd=d/proxy;
         let a=dot(rd,rd); let b=dot(ro,rd); let c=dot(ro,ro)-1.0;
         let h=b*b-a*c;
         if h<0.0 {return result;}
@@ -169,15 +165,16 @@ fn intersect(index:u32, origin:vec3f, direction:vec3f, far:f32, any_hit:bool) ->
     if any_hit {return Hit(distance,index,vec3f(0),vec3f(0),1.0);}
     let point=o+d*distance;
     var normal=vec3f(0);
-    if detailed {
+    if HAS_FACE && object.center.w>1.5 && detail>0.0 {
         let e=max(min(size.x,min(size.y,size.z))*0.003,0.0002);
-        let pavel=object.tag.z==9400.0;
         normal=normalize(vec3f(
-            head_field(point+vec3f(e,0,0),size,pavel,detail)-head_field(point-vec3f(e,0,0),size,pavel,detail),
-            head_field(point+vec3f(0,e,0),size,pavel,detail)-head_field(point-vec3f(0,e,0),size,pavel,detail),
-            head_field(point+vec3f(0,0,e),size,pavel,detail)-head_field(point-vec3f(0,0,e),size,pavel,detail)));
+            face_field(point+vec3f(e,0,0),size,object.center.w,detail)-face_field(point-vec3f(e,0,0),size,object.center.w,detail),
+            face_field(point+vec3f(0,e,0),size,object.center.w,detail)-face_field(point-vec3f(0,e,0),size,object.center.w,detail),
+            face_field(point+vec3f(0,0,e),size,object.center.w,detail)-face_field(point-vec3f(0,0,e),size,object.center.w,detail)));
     } else if object.center.w>0.5 {
-        normal=normalize(point/(size*size));
+        var proxy=size;
+        if object.center.w>1.5 {proxy=face_proxy_size(size,object.center.w);}
+        normal=normalize(point/(proxy*proxy));
     } else {
         let ratio=abs(point)/size;
         if ratio.x>=ratio.y && ratio.x>=ratio.z {normal.x=sign(point.x);}
@@ -234,7 +231,7 @@ fn veil_hit(index:u32, direction:vec3f, distance:f32, coverage:f32) -> Hit {
 }
 
 // Shadow rays: any hit before far.
-fn occluded(origin:vec3f, direction:vec3f, far:f32, skip:u32) -> bool {
+fn occluded(origin:vec3f, direction:vec3f, far:f32, ignore:u32) -> bool {
     let parallel=abs(direction)<vec3f(1e-8);
     let inverse=vec3f(1)/select(direction,vec3f(1),parallel);
     var index=0u;
@@ -242,7 +239,7 @@ fn occluded(origin:vec3f, direction:vec3f, far:f32, skip:u32) -> bool {
         if index>=u32(frame.size.w) {break;}
         let node=nodes[index];
         if !bounds_hit(origin,inverse,parallel,node.lo.xyz,node.hi.xyz,far) {index=u32(node.hi.w);continue;}
-        if node.lo.w>0.0 && u32(node.lo.w)-1u!=skip && intersect(u32(node.lo.w)-1u,origin,direction,far,true).object!=MISS {return true;}
+        if node.lo.w>0.0 && u32(node.lo.w)-1u!=ignore && intersect(u32(node.lo.w)-1u,origin,direction,far,true,true).object!=MISS {return true;}
         index++;
     }
     return false;
@@ -271,17 +268,14 @@ fn trace_primary(direction:vec3f, far:f32, cone:f32) -> Primary {
             if thin.y<1.0 {
                 if thin.y>0.0&&thin.x<veil_t {veil_t=thin.x;veil_object=object;veil_coverage=thin.y;}
             } else {
-                // The exam's detailed heads can sit inside their ellipsoid.
-                // Their coarse shadow hit is too near to bound the later face
-                // march, so find the actual face distance during traversal.
-                let hit=intersect(object,origin,direction,best_t,!character_head(objects[object].tag.z));
+                let hit=intersect(object,origin,direction,best_t,true,false);
                 if hit.object!=MISS {best_t=hit.distance;best_object=object;}
             }
         }
         index++;
     }
     var primary=Primary(Hit(far,MISS,vec3f(0),vec3f(0),1.0),Hit(far,MISS,vec3f(0),vec3f(0),1.0));
-    if best_object!=MISS {primary.hit=intersect(best_object,origin,direction,best_t*1.001+0.001,false);}
+    if best_object!=MISS {primary.hit=intersect(best_object,origin,direction,best_t*1.001+0.001,false,false);}
     if veil_object!=MISS&&veil_t<best_t {primary.veil=veil_hit(veil_object,direction,veil_t,veil_coverage);}
     return primary;
 }
@@ -337,6 +331,15 @@ fn albedo(object:Object,p:vec3f,footprint:f32) -> vec3f {
         }
         case 4u: {return object.color.rgb*(0.65+filtered_grain(p,footprint)*0.4);}
         case 5u: {return object.color.rgb*(0.65+filtered_grain(p,footprint)*0.5);}
+        case 6u: {
+            let q=p/size;
+            let side=select(q.x,q.z,object.center.w==6.0);
+            let cheek=exp(-((abs(side)-0.43)*(abs(side)-0.43)*12.0+(q.y+0.2)*(q.y+0.2)*10.0));
+            let beard=1.0-smoothstep(-0.70,-0.15,q.y);
+            var color=object.color.rgb*(0.97+0.06*filtered_grain(p,footprint));
+            color=mix(color,color*vec3f(1.13,0.94,0.91),cheek*0.27);
+            return mix(color,color*vec3f(0.80,0.84,0.84),beard*0.16);
+        }
         default: {return object.color.rgb;}
     }
 }
@@ -365,23 +368,10 @@ fn shadow_set(point:vec3f)->u32 {
     return chosen;
 }
 
-// A restrained window-frame shadow, limited to the table and answer sheets.
-// The broad smooth edge keeps the bands legible without reducing paper text
-// contrast; world coordinates make the pattern follow the surface in camera.
-fn window_shadow(point:vec3f,normal:vec3f)->f32 {
-    if normal.y<0.92 || point.y<0.38 || point.y>0.84
-        || abs(point.x)>3.0 || point.z< -3.25 || point.z>2.45 {
-        return 0.0;
-    }
-    let drift=point.z+point.x*0.16+frame.up.w*0.075;
-    let distance=abs(fract(drift/1.4+0.5)-0.5)*1.4;
-    return 1.0-smoothstep(0.055,0.24,distance);
-}
-
 // Bit i set when light i reaches the point: the budgeted lights cast
 // visibility rays, the rest are unshadowed. Lights behind the surface keep
 // their bit; they add nothing there.
-fn visibility(point:vec3f,normal:vec3f,skip:u32)->u32 {
+fn visibility(point:vec3f,normal:vec3f,ignore:u32)->u32 {
     let shadows=shadow_set(point);
     var visible=0xffffffffu;
     for(var index=0u;index<u32(frame.options.x);index++) {
@@ -389,7 +379,7 @@ fn visibility(point:vec3f,normal:vec3f,skip:u32)->u32 {
         let delta=lights[index].position.xyz-point;let distance=length(delta);
         let to_light=delta/max(distance,0.0001);
         if dot(normal,to_light)<=0.0 {continue;}
-        if occluded(point+normal*0.002,to_light,max(distance-0.004,0.001),skip) {visible&=~(1u<<index);}
+        if occluded(point+normal*0.002,to_light,max(distance-0.004,0.001),ignore) {visible&=~(1u<<index);}
     }
     return visible;
 }
@@ -400,18 +390,7 @@ fn shade(direction:vec3f,hit:Hit,visible:u32) -> vec3f {
     let object=objects[hit.object];
     let point=frame.eye.xyz+direction*hit.distance;
     let footprint=hit.distance*(2.0*frame.eye.w/frame.size.y)/max(abs(dot(hit.normal,direction)),0.2);
-    var color=albedo(object,hit.local,footprint);
-    let head=character_head(object.tag.z);
-    if head {
-        let size=vec3f(object.right.w,object.up.w,object.forward.w);
-        let q=hit.local/size;
-        let side=select(q.x,q.z,object.tag.z==9400.0);
-        let cheek=exp(-((abs(side)-0.43)*(abs(side)-0.43)*12.0+(q.y+0.2)*(q.y+0.2)*10.0));
-        let beard=1.0-smoothstep(-0.70,-0.15,q.y);
-        color=object.color.rgb*(0.97+0.06*filtered_grain(hit.local,footprint));
-        color=mix(color,color*vec3f(1.13,0.94,0.91),cheek*0.27);
-        color=mix(color,color*vec3f(0.80,0.84,0.84),beard*0.16);
-    }
+    let color=albedo(object,hit.local,footprint);
     var lighting=frame.ambient.rgb*(0.35+0.65*max(0.0,hit.normal.y));
     let reflected=reflect(direction,hit.normal);let sheen=select(0.015,0.08,object.tag.x==0.0);
     var highlights=vec3f(0);
@@ -421,16 +400,24 @@ fn shade(direction:vec3f,hit:Hit,visible:u32) -> vec3f {
         let square=dot(delta,delta);let distance=sqrt(square);
         let to_light=delta/max(distance,0.0001);
         let ndotl=dot(hit.normal,to_light);
-        let diffuse=select(max(ndotl,0.0),max((ndotl+0.22)/1.22,0.0),head);
+        let diffuse=select(max(ndotl,0.0),max((ndotl+0.22)/1.22,0.0),HAS_FACE&&object.center.w>1.5);
         if diffuse<=0.0 {continue;}
-        let attenuation=light.color.w/(square+light.position.w*light.position.w);
+        let flicker=select(1.0,1.0+0.025*sin(frame.up.w*1.7)*(1.0-f32(index)/max(frame.options.x,1.0)),(u32(round(fract(frame.options.z)*8.0))&4u)==0u);
+        let attenuation=light.color.w*flicker/(square+light.position.w*light.position.w);
         lighting+=light.color.rgb*(diffuse*attenuation);
         var specular=max(dot(reflected,to_light),0.0);
         specular*=specular;specular*=specular;specular*=specular;specular*=specular;
         highlights+=light.color.rgb*(specular*sheen*attenuation);
     }
     var surface=color*lighting+color*object.color.w+highlights;
-    surface*=1.0-window_shadow(point,hit.normal)*0.18;
+    if HAS_BAND {
+        let lo=frame.band[0];let hi=frame.band[1];let axis=frame.band[2];let normal=frame.band[3];let params=frame.band[4];
+        if all(point>=lo.xyz)&&all(point<=hi.xyz)&&dot(hit.normal,normal.xyz)>=hi.w {
+            let projected=dot(point,axis.xyz)+params.x+frame.up.w*normal.w;
+            let distance=abs(fract(projected/axis.w+0.5)-0.5)*axis.w;
+            surface*=1.0-lo.w*(1.0-smoothstep(params.y,params.z,distance));
+        }
+    }
     if frame.options.y==object.tag.z {surface+=color*0.2;}
     let fog=1.0-exp(-frame.fog.w*hit.distance);
     return mix(surface,frame.fog.rgb,fog);
@@ -502,7 +489,7 @@ fn main(@builtin(global_invocation_id) invocation:vec3u) {
     // cannot resolve on its own. Over sky it is unshadowed, and the blend is
     // exposed as a hit (exposure applies to both colors).
     var visible=0xffffffffu;
-    if hit.object!=MISS {visible=visibility(frame.eye.xyz+direction*hit.distance,hit.normal,select(MISS,hit.object,character_head(objects[hit.object].tag.z)));color=shade(direction,hit,visible);}
+    if hit.object!=MISS {visible=visibility(frame.eye.xyz+direction*hit.distance,hit.normal,select(MISS,hit.object,HAS_FACE&&objects[hit.object].center.w>1.5));color=shade(direction,hit,visible);}
     if primary.veil.object!=MISS {color=mix(color,shade(direction,primary.veil,visible),primary.veil.coverage);kind=2.0;}
     let linear=vec4f(color,kind);
     radiance[at]=linear;

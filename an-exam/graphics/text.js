@@ -41,7 +41,8 @@ export class TextPresenter {
   configureGlyphs(renderer,view,sharpness=1) {
     if(!renderer.glyphs)throw Error('GPU glyph presenter is not installed');
     const {font,cellWidth,lineHeight,spaceWidth}=this.fontMetrics(),rect=view.getBoundingClientRect();
-    renderer.glyphs.configure(renderer.canvas,{columns:this.columns,rows:this.rows,cellWidth,lineHeight,font,width:rect.width,height:rect.height,pixelRatio:devicePixelRatio,sharpness});
+    const advance=cellWidth*devicePixelRatio,snapAdvance=Math.abs(advance-Math.round(advance))<0.01;
+    renderer.glyphs.configure(renderer.canvas,{columns:this.columns,rows:this.rows,cellWidth,lineHeight,font,width:rect.width,height:rect.height,pixelRatio:devicePixelRatio,sharpness,snapAdvance});
     this.element.style.width=`${this.columns*cellWidth}px`;this.element.style.height=`${this.rows*lineHeight}px`;
     // A browser may choose a wider fallback font for Braille than for spaces.
     this.element.style.wordSpacing=`${cellWidth-spaceWidth}px`;

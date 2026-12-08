@@ -22,7 +22,7 @@ export class GpuGlyphPresenter {
     // their strokes on that grid instead of softening them at low resolution.
     this.sampler=device.createSampler({magFilter:'nearest',minFilter:'nearest'});
   }
-  configure(canvas,{columns,rows,cellWidth,lineHeight,font,width,height,pixelRatio=1,sharpness=1,background=[11/255,16/255,13/255],foreground=[189/255,201/255,173/255]}) {
+  configure(canvas,{columns,rows,cellWidth,lineHeight,font,width,height,pixelRatio=1,sharpness=1,snapAdvance=false,background=[11/255,16/255,13/255],foreground=[189/255,201/255,173/255]}) {
     if(!Number.isInteger(columns)||!Number.isInteger(rows)||columns<1||rows<1||columns>1024||rows>512)throw Error('Invalid glyph grid');
     if(![cellWidth,lineHeight,width,height,pixelRatio].every(v=>Number.isFinite(v)&&v>0)||typeof font!=='string'||!font)throw Error('Invalid glyph font or dimensions');
     if(![background,foreground].every(c=>c?.length===3&&c.every(v=>Number.isFinite(v)&&v>=0&&v<=1)))throw Error('Invalid glyph colors');
@@ -32,8 +32,12 @@ export class GpuGlyphPresenter {
     const key=JSON.stringify([font,cellWidth,lineHeight,scale]);
     if(key!==this.fontKey){this.buildAtlas(font,cellWidth,lineHeight,scale);this.fontKey=key;}
     this.effectivePixelRatio=scale;
-    const sx=w/width,sy=h/height;
-    this.grid=new Float32Array([w,h,(width-columns*cellWidth)*sx/2,(height-rows*lineHeight)*sy/2,cellWidth*sx,lineHeight*sy,this.tileWidth,this.tileHeight,columns,rows,this.padding,sharpness,...background,1,...foreground,1]);
+    const sx=w/width,sy=h/height,advance=cellWidth*scale,rounded=Math.round(advance);
+    // A clamped display uses a different scale from the one measured by the
+    // text presenter. Do not snap based on the original device pixel ratio.
+    const snap=snapAdvance&&scale===pixelRatio&&rounded>=1&&Math.abs(advance-rounded)<0.01;
+    const cellPixels=snap?rounded:cellWidth*sx;
+    this.grid=new Float32Array([w,h,(w-columns*cellPixels)/2,(height-rows*lineHeight)*sy/2,cellPixels,lineHeight*sy,this.tileWidth,this.tileHeight,columns,rows,this.padding,sharpness,...background,1,...foreground,1]);
     this.columns=columns;this.rows=rows;
     this.device.queue.writeBuffer(this.uniform,0,this.grid);
     if(canvas.width!==w)canvas.width=w;if(canvas.height!==h)canvas.height=h;

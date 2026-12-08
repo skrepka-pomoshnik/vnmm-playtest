@@ -19,6 +19,13 @@ export function textGrid(width,height,cellWidth,lineHeight) {
   return {columns:Math.max(1,Math.min(1024,Math.floor(width/cellWidth))),rows:Math.max(1,Math.min(512,Math.floor(height/lineHeight)))};
 }
 
+export function physicalDisplaySize(width,height,pixelRatio) {
+  if(![width,height,pixelRatio].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid display dimensions or pixel ratio');
+  const w=Math.round(width*pixelRatio),h=Math.round(height*pixelRatio);
+  if(!Number.isSafeInteger(w)||!Number.isSafeInteger(h)||w<1||h<1)throw Error('Invalid physical display size');
+  return {width:w,height:h};
+}
+
 export class DisplayCalibration {
   constructor(pre,mode,gpuGlyphs,onChange) {
     this.pre=pre;this.mode=mode;this.gpuGlyphs=gpuGlyphs;this.revision=0;
@@ -33,10 +40,44 @@ export class DisplayCalibration {
     document.querySelector('#dither').onchange=event=>{this.settings.dither=event.target.value;this.apply();onChange();};
     document.querySelector('#reset-display').onclick=()=>{this.settings=displaySettings();this.apply();onChange(true);};
     this.apply();
+    let pixelRatio=window.devicePixelRatio;
+    const updatePixelRatio=()=>{
+      if(pixelRatio===window.devicePixelRatio)return;
+      pixelRatio=window.devicePixelRatio;this.prepareFont();onChange();
+    };
+    window.addEventListener('resize',updatePixelRatio);
+    const watchPixelRatio=()=>{
+      const query=window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+      query.addEventListener('change',()=>{updatePixelRatio();watchPixelRatio();},{once:true});
+    };
+    watchPixelRatio();
   }
   open(open){this.panel.hidden=!open;this.toggle.setAttribute('aria-expanded',String(open));if(open)document.querySelector('#font').focus();}
+  prepareFont() {
+    let size=this.settings.font;
+    this.pre.style.fontSize=`${size}px`;
+    if(this.gpuGlyphs&&this.mode.value!=='rgb'){
+      const style=getComputedStyle(this.pre),ctx=document.createElement('canvas').getContext('2d');
+      if(!ctx)throw Error('Font measurement is unavailable');
+      ctx.font=`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const width=ctx.measureText(this.mode.value==='braille'?'\u28ff':'M').width,ratio=window.devicePixelRatio;
+      if(!Number.isFinite(width)||width<=0||!Number.isFinite(ratio)||ratio<=0)throw Error('Invalid display font or pixel ratio');
+      const target=Math.max(1,Math.round(width*ratio));
+      const estimate=size*target/(width*ratio);let bestError=Infinity;
+      for(let offset=-16;offset<=16;offset++){
+        const candidate=estimate+offset/128;
+        this.pre.style.fontSize=`${candidate}px`;
+        const measured=getComputedStyle(this.pre);
+        ctx.font=`${measured.fontStyle} ${measured.fontWeight} ${measured.fontSize} ${measured.fontFamily}`;
+        const error=Math.abs(ctx.measureText(this.mode.value==='braille'?'\u28ff':'M').width*ratio-target);
+        if(error<bestError){bestError=error;size=candidate;}
+      }
+      this.pre.style.fontSize=`${size}px`;
+    }
+    this.pre.style.lineHeight=`${size}px`;
+  }
   apply() {
-    this.pre.style.fontSize=`${this.settings.font}px`;this.pre.style.lineHeight=`${this.settings.font}px`;
+    this.prepareFont();
     for(const name of Object.keys(LIMITS)){const value=this.settings[name];
       document.querySelector(`#${name}`).value=value;
       document.querySelector(`#${name}-value`).value=name==='font'?`${value} px`:`${value.toFixed(2)}x`;

@@ -1,9 +1,10 @@
 // Browser WebGPU host for the dependency-free Rust scene packet ABI.
 import {GpuTextEncoder} from './gpu_text.js';
 import {GpuGlyphPresenter} from './gpu_glyphs.js';
-const WINDOW_SHADOW_BOUNDS = [-3.0, 0.38, -3.25, 3.0, 0.84, 2.45];
 // Damage boxes per frame; trace.wgsl's Frame.damage holds 2 vec4f per box.
 export const DAMAGE_BOXES=4;
+// RGB study can use a native 4K grid; radiance consumes 16 bytes per pixel.
+const MAX_RENDER_PIXELS=8388608;
 // Half surface area of the union of two damage boxes (a===b: one box's own).
 function unionArea(boxes,a,b){
   const x=Math.max(boxes[a*8+4],boxes[b*8+4])-Math.min(boxes[a*8],boxes[b*8]);
@@ -11,6 +12,14 @@ function unionArea(boxes,a,b){
   const z=Math.max(boxes[a*8+6],boxes[b*8+6])-Math.min(boxes[a*8+2],boxes[b*8+2]);
   return x*y+y*z+z*x;
 }
+function refitNode(tree,node){
+  const left=node+1,right=tree[left*8+7];
+  for(let axis=0;axis<3;axis++){
+    tree[node*8+axis]=Math.min(tree[left*8+axis],tree[right*8+axis]);
+    tree[node*8+4+axis]=Math.max(tree[left*8+4+axis],tree[right*8+4+axis]);
+  }
+}
+const descending=(a,b)=>b-a;
 // Unit axes, mutually perpendicular within float32 pose tolerance: the trace
 // derives local coordinates by dot products, so a skewed frame would shear.
 export function orthonormalBasis(basis) {
@@ -23,7 +32,8 @@ export function orthonormalBasis(basis) {
 export function decodeScene(packet) {
   if (!(packet instanceof ArrayBuffer) || packet.byteLength < 160) throw Error('Truncated scene packet');
   const header = new DataView(packet, 0, 32);
-  if (header.getUint32(0, true) !== 0x3152474c || header.getUint32(4, true) !== 2) throw Error('Unsupported scene ABI');
+  const version=header.getUint32(4,true);
+  if (header.getUint32(0, true) !== 0x3152474c || ![2,3].includes(version)) throw Error('Unsupported scene ABI');
   const [objects, nodes, lights, width, height, columns] = [8,12,16,20,24,28].map(i => header.getUint32(i, true));
   // Static objects own a 2s-1 node tree; each dynamic object adds one leaf.
   if (!objects || objects > 65535 || nodes < objects || nodes > objects * 2 - 1 || lights > 16 || !width || !height || width > 8192 || height > 8192 || !columns || width % columns) throw Error('Invalid scene dimensions or counts');
@@ -32,23 +42,49 @@ export function decodeScene(packet) {
   // sRGB atlas levels halve each tile while both tile dimensions stay even.
   const levels=[];for(let tile=width/columns,h=height,w=width,offset=atlasOffset;;tile/=2,h/=2,w/=2){levels.push({width:w,height:h,offset});offset+=w*h*4;if(tile%2||h%2)break;}
   const last=levels.at(-1);
-  if (packet.byteLength !== last.offset + last.width * last.height * 4) throw Error('Scene packet length mismatch');
+  const bandOffset=last.offset+last.width*last.height*4;
+  if (packet.byteLength !== bandOffset+(version===3?80:0)) throw Error('Scene packet length mismatch');
+  let band=null;
+  if(version===3){
+    band=new Float32Array(packet,bandOffset,20);
+    const normalLength=band[12]**2+band[13]**2+band[14]**2,axisLength=band[8]**2+band[9]**2+band[10]**2;
+    if(!band.every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6)||[0,1,2].some(i=>band[i]>band[i+4])||Math.abs(normalLength-1)>0.001||axisLength<1e-8
+      ||band[7]<-1||band[7]>1||band[11]<Math.fround(1e-6)||band[17]<0||band[18]<=band[17]||band[18]>band[11]*0.5||band[3]<0||band[3]>1||band[19]!==0)throw Error('Invalid light band');
+  }
   const words = new Float32Array(packet, 32, (atlasOffset - 32) / 4);
   if (!words.every(Number.isFinite)) throw Error('Scene contains non-finite data');
+  const detailFlags=(words[30]-Math.floor(words[30]))*8;
+  if(!Number.isInteger(detailFlags)||(detailFlags&3)>2)throw Error('Invalid face detail flags');
   const objectData = new Float32Array(packet, objectsOffset, objects * 24);
   const ids = new Set();
   for (let i=0;i<objects;i++) {
     const at = i*24, id = objectData[at+22];
-    if (!Number.isInteger(id) || id < 1 || id > 0xffffff || ids.has(id) || ![0,1].includes(objectData[at+3])
+    if (!Number.isInteger(id) || id < 1 || id > 0xffffff || ids.has(id) || ![0,1,2,3,4,5,6].includes(objectData[at+3])
         || [7,11,15].some(j=>objectData[at+j]<=0.00001) || ![0,1].includes(objectData[at+23])) throw Error('Invalid scene object');
     ids.add(id);
   }
   const tree = new Float32Array(packet,nodesOffset,nodes*8);
+  const seen = new Uint8Array(objects), ancestors = [];
   for(let i=0;i<nodes;i++) {
     const leaf=tree[i*8+3], escape=tree[i*8+7];
     if (!Number.isInteger(leaf)||leaf<0||leaf>objects||!Number.isInteger(escape)||escape<=i||escape>nodes) throw Error('Invalid BVH escape link or leaf');
+    while(ancestors.length && ancestors.at(-1).escape===i) {
+      if(ancestors.pop().children!==2)throw Error('Invalid BVH topology');
+    }
+    const parent=ancestors.at(-1);
+    if(parent) {
+      if(escape>parent.escape || ++parent.children>2)throw Error('Invalid BVH topology');
+      for(let axis=0;axis<3;axis++)if(tree[i*8+axis]<tree[parent.index*8+axis] || tree[i*8+4+axis]>tree[parent.index*8+4+axis])throw Error('BVH child outside parent');
+    }
+    for(let axis=0;axis<3;axis++)if(tree[i*8+axis]>tree[i*8+4+axis])throw Error('Invalid BVH bounds');
+    if(leaf) {
+      if(escape!==i+1 || seen[leaf-1])throw Error('Invalid BVH leaf');
+      seen[leaf-1]=1;
+    } else ancestors.push({index:i,escape,children:0});
   }
-  return {packet,objects,nodes,lights,width,height,columns,levels,objectsOffset,nodesOffset,lightsOffset,atlasOffset};
+  while(ancestors.length && ancestors.at(-1).escape===nodes)if(ancestors.pop().children!==2)throw Error('Invalid BVH topology');
+  if(ancestors.length || seen.some(v=>!v))throw Error('Invalid BVH topology or missing leaf');
+  return {packet,objects,nodes,lights,width,height,columns,levels,objectsOffset,nodesOffset,lightsOffset,atlasOffset,band};
 }
 
 export class WebGpuRenderer {
@@ -57,14 +93,26 @@ export class WebGpuRenderer {
     const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
     if (!adapter) throw Error('No WebGPU adapter is available');
     const device=await adapter.requestDevice({requiredFeatures:timestamps&&adapter.features.has('timestamp-query')?['timestamp-query']:[]});
-    const renderer=new WebGpuRenderer(canvas,adapter,device);
+    let renderer;
     try {
+    renderer=new WebGpuRenderer(canvas,adapter,device);
     device.pushErrorScope('validation');
     const module=device.createShaderModule({code:shader,label:'ludus analytic trace'});
     const info=await module.getCompilationInfo();
     const errors=info.messages.filter(m=>m.type==='error');
     if(errors.length) throw Error(errors.map(m=>`${m.lineNum}:${m.linePos} ${m.message}`).join('\n'));
-    renderer.compute=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});
+    if(/\boverride\s+HAS_FACE\s*:/.test(shader)&&/\boverride\s+HAS_BAND\s*:/.test(shader)&&/\boverride\s+HAS_FACE_LOD\s*:/.test(shader)) {
+      [renderer.analyticCompute,renderer.faceCompute,renderer.bandCompute,renderer.faceBandCompute,renderer.faceLodCompute,renderer.faceBandLodCompute]=await Promise.all(
+        [[false,false,false],[true,false,false],[false,true,false],[true,true,false],[true,false,true],[true,true,true]].map(([HAS_FACE,HAS_BAND,HAS_FACE_LOD])=>
+          device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main',constants:{HAS_FACE,HAS_BAND,HAS_FACE_LOD}}})));
+    } else if(/\boverride\s+HAS_FACE\s*:/.test(shader)&&/\boverride\s+HAS_BAND\s*:/.test(shader)) {
+      [renderer.analyticCompute,renderer.faceCompute,renderer.bandCompute,renderer.faceBandCompute]=await Promise.all([[false,false],[true,false],[false,true],[true,true]].map(([HAS_FACE,HAS_BAND])=>
+        device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main',constants:{HAS_FACE,HAS_BAND}}})));
+    } else if(/\boverride\s+HAS_FACE\s*:/.test(shader)) {
+      [renderer.analyticCompute,renderer.faceCompute]=await Promise.all([false,true].map(HAS_FACE=>
+        device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main',constants:{HAS_FACE}}})));
+    } else renderer.analyticCompute=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main'}});
+    renderer.compute=renderer.analyticCompute;
     const presentation=device.createShaderModule({code:`
       @group(0) @binding(0) var source:texture_2d<f32>;
       @vertex fn vertex(@builtin(vertex_index) index:u32)->@builtin(position) vec4f {
@@ -80,10 +128,10 @@ export class WebGpuRenderer {
     if(validation) throw Error(validation.message);
     if(textShader)renderer.textEncoder=await GpuTextEncoder.create(device,textShader,nativeTextShader);
     if(glyphShader)renderer.glyphs=await GpuGlyphPresenter.create(device,renderer.format,glyphShader);
-    device.lost.then(info=>{if(info.reason==='destroyed')return;renderer.lost=info.message; renderer.onError?.(Error(`WebGPU device lost: ${info.message}`));});
+    device.lost.then(info=>{if(info.reason==='destroyed')return;renderer.lost=info.message||info.reason||'unknown reason'; renderer.onError?.(Error(`WebGPU device lost: ${renderer.lost}`));});
     device.addEventListener('uncapturederror',event=>{renderer.onError?.(event.error);});
     return renderer;
-    } catch(error) {renderer.destroy();throw error;}
+    } catch(error) {if(renderer)renderer.destroy();else device.destroy();throw error;}
   }
 
   constructor(canvas,adapter,device) {
@@ -108,15 +156,25 @@ export class WebGpuRenderer {
   setScene(packet) {
     const scene=decodeScene(packet.slice(0)), d=this.device;packet=scene.packet;
     if(scene.width>d.limits.maxTextureDimension2D || scene.height>d.limits.maxTextureDimension2D) throw Error('Atlas exceeds adapter limits');
+    if(this.readingPixels)throw Error('Cannot replace scene during pixel readback');
+    const incomingObjects=new Float32Array(packet,scene.objectsOffset,scene.objects*24);
+    let hasFace=false;for(let i=3;i<incomingObjects.length;i+=24)if(incomingObjects[i]>=2){hasFace=true;break;}
+    const flags=Math.round((new Float32Array(packet,32,32)[30]%1)*8),mode=flags&3;
+    if(hasFace&&!this.faceCompute)throw Error('Shader does not support face objects');
+    if(scene.band&&!(hasFace?this.faceBandCompute:this.bandCompute))throw Error('Shader does not support light bands');
+    if(hasFace&&mode!==0&&!(scene.band?this.faceBandLodCompute:this.faceLodCompute))throw Error('Shader does not support adaptive face detail');
     for(const resource of this.resources) resource.destroy();
     this.resources=[]; this.scene=scene;this.sceneRevision=(this.sceneRevision??0)+1;
-    this.objectData=new Float32Array(packet,scene.objectsOffset,scene.objects*24);
+    this.objectData=incomingObjects;
+    this.hasFace=hasFace;
+    this.compute=this.computeFor(hasFace,!!scene.band,mode);
     this.nodeData=new Float32Array(packet,scene.nodesOffset,scene.nodes*8);
     this.historyValid=false;this.damageCount=0;
     // Extreme coordinates retain full tracing, not approximate cache rejection.
     this.reuseSupported=this.nodeData.every(v=>Math.abs(v)<=1e6)
       &&new Float32Array(packet,scene.lightsOffset,scene.lights*8).every(v=>Math.abs(v)<=1e6);
     this.objectIndices=new Map();this.leaves=new Int32Array(scene.objects).fill(-1);this.parents=new Int32Array(scene.nodes).fill(-1);
+    this.dirtyAncestors=new Uint8Array(scene.nodes);this.dirtyAncestorList=[];
     for(let i=0;i<scene.objects;i++)this.objectIndices.set(this.objectData[i*24+22],i);
     const ancestors=[];
     for(let i=0;i<scene.nodes;i++){
@@ -125,8 +183,10 @@ export class WebGpuRenderer {
       const leaf=this.nodeData[i*8+3];if(leaf)this.leaves[leaf-1]=i;else ancestors.push(i);
     }
     if(this.leaves.some(leaf=>leaf<0))throw Error('Every scene object needs one BVH leaf');
-    this.frameUpload=new Float32Array(32+DAMAGE_BOXES*8);this.frame=this.frameUpload.subarray(0,32);
+    this.frameUpload=new Float32Array(32+DAMAGE_BOXES*8+20);this.frame=this.frameUpload.subarray(0,32);
+    if(scene.band)this.frameUpload.set(scene.band,32+DAMAGE_BOXES*8);
     this.frame.set(new Float32Array(packet,32,32));this.sceneExposure=this.frame[7];
+    this.lightFlicker=(flags&4)===0;this.faceDetail=flags&3;
     const buffer=(offset,length,usage,capacity=length)=>{
       const result=d.createBuffer({size:Math.max(capacity,32),usage:usage|GPUBufferUsage.COPY_DST});
       if(length)d.queue.writeBuffer(result,0,packet,offset,length);
@@ -144,8 +204,10 @@ export class WebGpuRenderer {
   }
 
   resize(width,height,force=false) {
-    if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width*height>4194304
-      ||width>this.device.limits.maxTextureDimension2D||height>this.device.limits.maxTextureDimension2D) throw Error('Render size exceeds the 4194304-pixel or adapter limit');
+    const limits=this.device.limits;
+    const maxPixels=Math.min(MAX_RENDER_PIXELS,Math.floor(limits.maxBufferSize/16),Math.floor(limits.maxStorageBufferBindingSize/16));
+    if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width*height>maxPixels
+      ||width>limits.maxTextureDimension2D||height>limits.maxTextureDimension2D) throw Error(`Render size exceeds the ${maxPixels}-pixel or adapter limit`);
     if(!this.scene) throw Error('Set a scene before resizing');
     if(!force&&this.bind&&width===this.width&&height===this.height)return;
     if(this.readingPixels)throw Error('Cannot resize during pixel readback');
@@ -157,34 +219,50 @@ export class WebGpuRenderer {
     this.output=d.createTexture({size:[width,height],format:'rgba8unorm',usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_SRC});
     this.geometry=d.createBuffer({size:width*height*8,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
     this.radiance=d.createBuffer({size:width*height*16,usage:GPUBufferUsage.STORAGE});
-    this.bind=d.createBindGroup({layout:this.compute.getBindGroupLayout(0),entries:[
-      {binding:0,resource:{buffer:this.uniform}},{binding:1,resource:{buffer:this.objects}},
-      {binding:2,resource:{buffer:this.nodes}},{binding:3,resource:{buffer:this.lights}},
-      {binding:4,resource:this.atlas.createView()},{binding:5,resource:this.output.createView()},
-      {binding:6,resource:{buffer:this.geometry}},{binding:7,resource:{buffer:this.radiance}},{binding:8,resource:this.atlasFilter}]});
+    this.bindCache=new Map();this.bind=this.bindFor(this.compute);
     this.presentBind=d.createBindGroup({layout:this.present.getBindGroupLayout(0),entries:[{binding:0,resource:this.output.createView()}]});
     this.frame[11]=width/height;this.frame[24]=width;this.frame[25]=height;
   }
 
-  render({time=0,selected=0,shadowLights=2,present=true,text,reuse=true,deferred,profile=true,characterDetail=true}={}) {
+  computeFor(hasFace,hasBand,mode) {
+    if(hasFace&&mode!==0)return hasBand?this.faceBandLodCompute:this.faceLodCompute;
+    return hasBand?(hasFace?this.faceBandCompute:this.bandCompute):(hasFace?this.faceCompute:this.analyticCompute);
+  }
+
+  bindFor(pipeline) {
+    if(this.bindCache.has(pipeline))return this.bindCache.get(pipeline);
+    const bind=this.device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[
+      {binding:0,resource:{buffer:this.uniform}},{binding:1,resource:{buffer:this.objects}},
+      {binding:2,resource:{buffer:this.nodes}},{binding:3,resource:{buffer:this.lights}},
+      {binding:4,resource:this.atlas.createView()},{binding:5,resource:this.output.createView()},
+      {binding:6,resource:{buffer:this.geometry}},{binding:7,resource:{buffer:this.radiance}},{binding:8,resource:this.atlasFilter}]});
+    this.bindCache.set(pipeline,bind);return bind;
+  }
+
+  render({time=0,selected=0,shadowLights=2,present=true,text,reuse=true,deferred,profile=true,faceDetail}={}) {
     if(this.lost) throw Error(this.lost);
     if(!this.bind) throw Error('Set scene and render size before rendering');
     if(!Number.isFinite(time)||!Number.isInteger(selected)||selected<0||selected>0xffffff
-      ||!Number.isInteger(shadowLights)||shadowLights<0||shadowLights>16||typeof reuse!=='boolean'||typeof characterDetail!=='boolean') throw Error('Invalid frame options');
-    if(this.characterDetail!==undefined&&this.characterDetail!==characterDetail)this.historyValid=false;
-    this.characterDetail=characterDetail;
-    // The second damage box's unused W component carries the game-specific
-    // character detail setting; the packet ABI and box coordinates are unchanged.
-    this.damage[11]=characterDetail?1:0;
+      ||!Number.isInteger(shadowLights)||shadowLights<0||shadowLights>16||typeof reuse!=='boolean'
+      ||faceDetail!==undefined&&!['full','adaptive','ellipsoid'].includes(faceDetail)) throw Error('Invalid frame options');
+    const mode=faceDetail===undefined?this.faceDetail:['full','adaptive','ellipsoid'].indexOf(faceDetail);
+    const pipeline=this.computeFor(this.hasFace,!!this.scene.band,mode);
+    if(!pipeline)throw Error('Shader does not support adaptive face detail');
+    const time32=Math.fround(time);
+    if(this.scene.band){const drift=Math.fround(time32*this.scene.band[15]);if(!Number.isFinite(drift)||!Number.isFinite(Math.fround(drift/this.scene.band[11])))throw Error('Render time exceeds light-band numeric range');}
+    if(pipeline!==this.compute){this.compute=pipeline;this.bind=this.bindFor(pipeline);}
     // A selection change only re-shades the two objects' pixels: damage them.
+    if(this.historyValid&&!this.lightFlicker&&this.scene.band&&this.scene.band[15]!==0&&time32!==this.previousFrame[15]){
+      const b=this.scene.band,bounds=this.boundsScratch;
+      for(let i=0;i<3;i++){bounds[i]=b[i];bounds[i+3]=b[i+4];}this.includeBounds(bounds);
+    }
     if(this.historyValid&&selected!==this.previousFrame[29])for(const id of [this.previousFrame[29],selected]){
       const index=this.objectIndices.get(id);
       if(index!==undefined&&!this.objectData[index*24+23]){this.objectBounds(this.objectData,index*24,this.boundsScratch);this.includeBounds(this.boundsScratch);}
     }
-    if (time !== this.previousFrame[15]) this.includeBounds(WINDOW_SHADOW_BOUNDS);
-    this.frame[15]=time;this.frame[29]=selected;this.frame[30]=shadowLights;
+    this.frame[15]=time;this.frame[29]=selected;this.frame[30]=shadowLights+(this.lightFlicker?0:0.5)+mode*0.125;
     const start=performance.now(),d=this.device;
-    const same=this.historyValid&&this.previousFrame.every((v,i)=>i===7||i===15||i===29||v===this.frame[i]);
+    const same=this.historyValid&&this.previousFrame.every((v,i)=>i===7||i===29||(i===15&&!this.lightFlicker)||v===this.frame[i]);
     const retone=this.previousFrame[7]!==this.frame[7];
     const bounded=this.reuseSupported&&[0,1,2,23].every(i=>Math.abs(this.frame[i])<=1e6);
     const rayReuse=reuse&&same&&bounded;
@@ -267,7 +345,7 @@ export class WebGpuRenderer {
   objectBounds(data,at,out) {
     for(let axis=0;axis<3;axis++){
       const a=data[at+4+axis]*data[at+7],b=data[at+8+axis]*data[at+11],c=data[at+12+axis]*data[at+15];
-      const radius=data[at+3]===0?Math.abs(a)+Math.abs(b)+Math.abs(c):Math.hypot(a,b,c);
+      const radius=data[at+3]===1?Math.hypot(a,b,c):Math.abs(a)+Math.abs(b)+Math.abs(c);
       out[axis]=data[at+axis]-radius;out[3+axis]=data[at+axis]+radius;
     }
     return out;
@@ -285,13 +363,18 @@ export class WebGpuRenderer {
     this.frame.set(eye,0);this.frame[3]=Math.tan(fovY/2);this.frame.set(forward,4);this.frame.set(right,8);this.frame.set(vertical,12);
   }
 
+  // Includes hidden objects; returns false before a scene is loaded or after destruction.
+  hasObject(id) {
+    return this.objectIndices?.has(id)??false;
+  }
+
   // basis {right,up,forward}: an explicit orthonormal frame (e.g. a pose
   // solved elsewhere); exclusive with Euler `rotation`.
   updateObject(id,{center,halfSize,rotation,basis,art,pattern,color,visible}={}) {
     const index=this.objectIndices.get(id);if(index===undefined)throw Error(`Unknown object ${id}`);
     if(basis!==undefined&&(rotation!==undefined||!orthonormalBasis(basis)))throw Error('Invalid object basis');
     for(const value of [center,halfSize,rotation,color])if(value!==undefined&&(!Array.isArray(value)||value.length!==3||!value.every(Number.isFinite)))throw Error('Invalid object transform or color');
-    if(halfSize?.some(v=>v<=0.00001)||color?.some(v=>v<0)||art!==undefined&&(!Number.isInteger(art)||art<0||art>=this.scene.columns)||pattern!==undefined&&(!Number.isInteger(pattern)||pattern<0||pattern>5)||visible!==undefined&&typeof visible!=='boolean')throw Error('Invalid object material, size or visibility');
+    if(halfSize?.some(v=>v<=0.00001)||color?.some(v=>v<0)||art!==undefined&&(!Number.isInteger(art)||art<0||art>=this.scene.columns)||pattern!==undefined&&(!Number.isInteger(pattern)||pattern<0||pattern>6)||visible!==undefined&&typeof visible!=='boolean')throw Error('Invalid object material, size or visibility');
     const at=index*24,data=this.objectData,next=this.objectScratch;
     for(let i=0;i<24;i++)next[i]=data[at+i];
     if(center)next.set(center,0);
@@ -324,10 +407,14 @@ export class WebGpuRenderer {
       else this.device.queue.writeBuffer(this.nodes,leaf*32,tree,leaf*8,8);
     }
     else {
-      // Refit a static leaf's ancestors (always a prefix); dynamic leaves have none.
-      while(this.parents[node]>=0){node=this.parents[node];const left=node+1,right=tree[left*8+7];for(let axis=0;axis<3;axis++){tree[node*8+axis]=Math.min(tree[left*8+axis],tree[right*8+axis]);tree[node*8+4+axis]=Math.max(tree[left*8+4+axis],tree[right*8+4+axis]);}}
-      if(this.objectBatch){this.objectBatch.nodeStart=0;this.objectBatch.nodeEnd=Math.max(this.objectBatch.nodeEnd,leaf+1);}
-      else this.device.queue.writeBuffer(this.nodes,0,tree,0,(leaf+1)*8);
+      if(this.objectBatch){
+        // The already-marked parent implies its ancestors are marked too.
+        while(this.parents[node]>=0){node=this.parents[node];if(this.dirtyAncestors[node])break;this.dirtyAncestors[node]=1;this.dirtyAncestorList.push(node);}
+        this.objectBatch.nodeStart=0;this.objectBatch.nodeEnd=Math.max(this.objectBatch.nodeEnd,leaf+1);
+      } else {
+        while(this.parents[node]>=0){node=this.parents[node];refitNode(tree,node);}
+        this.device.queue.writeBuffer(this.nodes,0,tree,0,(leaf+1)*8);
+      }
     }
     if(this.objectBatch){this.objectBatch.objectStart=Math.min(this.objectBatch.objectStart,index);this.objectBatch.objectEnd=Math.max(this.objectBatch.objectEnd,index+1);}
     else this.device.queue.writeBuffer(this.objects,index*96,data,at,24);
@@ -335,7 +422,8 @@ export class WebGpuRenderer {
     return true;
   }
 
-  // Preserve ordered updates while combining the GPU uploads.
+  // Apply the same ordered updates as updateObject, coalescing GPU uploads.
+  // If an update fails, earlier successful edits are still uploaded.
   updateObjects(updates) {
     if(!Array.isArray(updates))throw Error('Object updates must be an array');
     if(this.objectBatch)throw Error('Object update batches cannot be nested');
@@ -350,6 +438,14 @@ export class WebGpuRenderer {
       }
     }finally{
       this.objectBatch=null;
+      // Preorder indices put every parent before its children.
+      if(this.dirtyAncestorList.length*16<batch.nodeEnd){
+        this.dirtyAncestorList.sort(descending);
+        for(const node of this.dirtyAncestorList){refitNode(this.nodeData,node);this.dirtyAncestors[node]=0;}
+      } else {
+        for(let node=batch.nodeEnd-1;node>=0;node--)if(this.dirtyAncestors[node]){refitNode(this.nodeData,node);this.dirtyAncestors[node]=0;}
+      }
+      this.dirtyAncestorList.length=0;
       if(batch.nodeEnd>batch.nodeStart)this.device.queue.writeBuffer(this.nodes,batch.nodeStart*32,this.nodeData,batch.nodeStart*8,(batch.nodeEnd-batch.nodeStart)*8);
       if(batch.objectEnd>batch.objectStart)this.device.queue.writeBuffer(this.objects,batch.objectStart*96,this.objectData,batch.objectStart*24,(batch.objectEnd-batch.objectStart)*24);
     }
@@ -369,13 +465,14 @@ export class WebGpuRenderer {
     if(this.readingTimings)throw Error('Timing readback already in flight');
     this.readingTimings=true;
     const stages=this.timingStages,d=this.device;
-    const read=this.timingRead??=d.createBuffer({size:48,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    let read;
     try {
+      read=this.timingRead??=d.createBuffer({size:48,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
       const encoder=d.createCommandEncoder();encoder.copyBufferToBuffer(this.timingBuffer,0,read,0,48);
       d.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
       const values=new BigUint64Array(read.getMappedRange());
       return {computeMs:Number(values[1]-values[0])/1e6,presentationMs:stages?.presentation?Number(values[3]-values[2])/1e6:null,encodeMs:stages?.encode?Number(values[5]-values[4])/1e6:null};
-    } finally {read.unmap();this.readingTimings=false;}
+    } finally {try{read?.unmap();}finally{this.readingTimings=false;}}
   }
 
   async readPixels() {
@@ -387,10 +484,11 @@ export class WebGpuRenderer {
     if(geometry!==undefined&&(!(geometry instanceof Float32Array)||geometry.length!==this.width*this.height*2))throw Error('Geometry readback destination has wrong size');
     if(this.readingPixels)throw Error('Pixel readback already in flight');
     this.readingPixels=true;
-    const stride=Math.ceil(this.width*4/256)*256,d=this.device;
-    const read=this.pixelRead??=d.createBuffer({size:stride*this.height,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
-    const geometryRead=geometry?(this.geometryRead??=d.createBuffer({size:geometry.byteLength,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ})):null;
+    let read,geometryRead;
     try {
+    const stride=Math.ceil(this.width*4/256)*256,d=this.device;
+    read=this.pixelRead??=d.createBuffer({size:stride*this.height,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+    geometryRead=geometry?(this.geometryRead??=d.createBuffer({size:geometry.byteLength,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ})):null;
     const encoder=d.createCommandEncoder();
     encoder.copyTextureToBuffer({texture:this.output},{buffer:read,bytesPerRow:stride},[this.width,this.height]);
     if(geometryRead)encoder.copyBufferToBuffer(this.geometry,0,geometryRead,0,geometry.byteLength);
@@ -399,7 +497,7 @@ export class WebGpuRenderer {
     for(let y=0;y<this.height;y++)data.set(mapped.subarray(y*stride,y*stride+this.width*4),y*this.width*4);
     if(geometryRead)geometry.set(new Float32Array(geometryRead.getMappedRange()));
     return data;
-    } finally {read.unmap();geometryRead?.unmap();this.readingPixels=false;}
+    } finally {try{read?.unmap();geometryRead?.unmap();}finally{this.readingPixels=false;}}
   }
 
   async presentSurfaceCells(cells,columns,rows) {
@@ -422,6 +520,7 @@ export class WebGpuRenderer {
   }
 
   destroy() {
+    this.objectIndices=null;
     for(const resource of this.resources) resource.destroy();
     this.output?.destroy();this.geometry?.destroy();this.radiance?.destroy();this.context.unconfigure();
     this.timingBuffer?.destroy();this.timingQueries?.destroy();

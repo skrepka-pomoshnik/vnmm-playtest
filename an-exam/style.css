@@ -77,6 +77,25 @@ body { color: var(--error-paper); }
   border: 0;
 }
 
+#status.notebook-error {
+  position: fixed;
+  z-index: 5;
+  left: 50%;
+  bottom: 2rem;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 90vw;
+  height: auto;
+  padding: 0.5rem 0.8rem;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+  color: #f5ecd4;
+  background: #713a31;
+  border: 1px solid #d1bf98;
+}
+
 #status.graphics-error {
   position: fixed;
   z-index: 5;

@@ -148,6 +148,48 @@ const ART = {
     path(ctx, [[cx + 12, cy - 12], [cx - 12, cy + 12]]);
     ctx.strokeRect(cx - 14, cy - 14, 28, 28);
   },
+  worked_example(ctx) {
+    ctx.strokeRect(cx - 14, cy - 16, 28, 32);
+    path(ctx, [[cx - 9, cy - 7], [cx + 9, cy - 7]]);
+    path(ctx, [[cx - 9, cy], [cx + 3, cy]]);
+    path(ctx, [[cx - 9, cy + 7], [cx + 9, cy + 7]]);
+  },
+  connect_answers(ctx) {
+    ctx.strokeRect(cx - 23, cy - 10, 15, 20);
+    ctx.strokeRect(cx + 8, cy - 10, 15, 20);
+    path(ctx, [[cx - 6, cy], [cx + 6, cy]]);
+    path(ctx, [[cx + 2, cy - 4], [cx + 6, cy], [cx + 2, cy + 4]]);
+  },
+  case_analysis(ctx) {
+    path(ctx, [[cx - 22, cy], [cx - 5, cy], [cx + 12, cy - 13]]);
+    path(ctx, [[cx - 5, cy], [cx + 12, cy + 13]]);
+    dot(ctx, cx + 15, cy - 13, 3);
+    dot(ctx, cx + 15, cy + 13, 3);
+  },
+  construct_example(ctx) {
+    ctx.strokeRect(cx - 18, cy - 14, 36, 28);
+    dot(ctx, cx - 7, cy, 4);
+    path(ctx, [[cx + 1, cy + 1], [cx + 7, cy + 7], [cx + 16, cy - 7]]);
+  },
+};
+
+// New pages reuse the existing mathematical emblems for their role; their
+// individual formula and paper accent remain part of the card definition.
+const ART_ALIAS = {
+  first_principles: 'axiom', logical_refutation: 'counterexample',
+  uniform_estimate: 'inequality', algebraic_reduction: 'gauss',
+  formal_definition: 'axiom', substitution: 'calculation',
+  explain_aloud: 'defense', careful_step: 'direct_proof',
+  pause_at_board: 'defense', compare_questions: 'connect_answers',
+  read_margin: 'notes', check_edge_case: 'counterexample',
+  contrapositive: 'contradiction', bounded_argument: 'inequality',
+  study_group: 'consultation', intermediate_claim: 'lemma',
+  common_method: 'connect_answers', quick_consultation: 'consultation',
+  borrowed_time: 'cheat_sheet', complete_the_cases: 'case_analysis',
+  compact_proof: 'direct_proof', master_estimate: 'inequality',
+  cross_discipline: 'diagonal', thesis_outline: 'theorem',
+  pavels_notes: 'monograph', window_answer: 'limit',
+  remembered_answer: 'worked_example', already_seen: 'induction',
 };
 
 const ACCENT = {
@@ -158,6 +200,8 @@ const ACCENT = {
   notes: '#55503f',
   cheat_sheet: '#8b3a52', lucky_coin: '#b08d32', consultation: '#2d6b4f', monograph: '#2f456b',
   russell_paradox: '#632f6b',
+  worked_example: '#70553b', connect_answers: '#655337',
+  case_analysis: '#476341', construct_example: '#866041',
 };
 
 export function cardAccent(defId, accent) {
@@ -171,7 +215,7 @@ export function drawCardDesign(ctx, card, width, height, playable) {
   ctx.fillStyle = accent;
   ctx.fillRect(6, 6, 5, height - 12);
   pen(ctx, accent);
-  const art = ART[card.def_id];
+  const art = ART[card.def_id] ?? ART[ART_ALIAS[card.def_id]];
   if (art) art(ctx);
   ctx.restore();
   if (card.formula) {

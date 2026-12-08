@@ -239,6 +239,68 @@ export class MenuSession {
 if (Symbol.dispose) MenuSession.prototype[Symbol.dispose] = MenuSession.prototype.free;
 
 /**
+ * Holds presentation reactions while accepted game actions continue normally.
+ */
+export class ReactionSession {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        ReactionSessionFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_reactionsession_free(ptr, 0);
+    }
+    advance() {
+        wasm.reactionsession_advance(this.__wbg_ptr);
+    }
+    clear() {
+        wasm.reactionsession_clear(this.__wbg_ptr);
+    }
+    /**
+     * @returns {string}
+     */
+    current() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.reactionsession_current(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+     * @returns {number}
+     */
+    len() {
+        const ret = wasm.reactionsession_len(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+    constructor() {
+        const ret = wasm.reactionsession_new();
+        this.__wbg_ptr = ret;
+        ReactionSessionFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * @param {string} events_json
+     * @param {number} ticket
+     * @returns {boolean}
+     */
+    push(events_json, ticket) {
+        const ptr0 = passStringToWasm0(events_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.reactionsession_push(this.__wbg_ptr, ptr0, len0, ticket);
+        return ret !== 0;
+    }
+}
+if (Symbol.dispose) ReactionSession.prototype[Symbol.dispose] = ReactionSession.prototype.free;
+
+/**
  * Parsed once by the host; native and browser use the same Rust voice plan.
  */
 export class VoiceCatalog {
@@ -599,6 +661,130 @@ export function commission_shadow_poses(age) {
 }
 
 /**
+ * Lower the existing seated camera as the floor drops away.
+ * @param {Float32Array} camera
+ * @param {number} progress
+ * @returns {Float32Array}
+ */
+export function defeat_camera(camera, progress) {
+    const ptr0 = passArrayF32ToWasm0(camera, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.defeat_camera(ptr0, len0, progress);
+    var v2 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v2;
+}
+
+/**
+ * During the formalist's defeat the falling view turns toward the repeated doorway.
+ * @param {Float32Array} camera
+ * @param {number} progress
+ * @param {number} ticket
+ * @returns {Float32Array}
+ */
+export function defeat_camera_for_ticket(camera, progress, ticket) {
+    const ptr0 = passArrayF32ToWasm0(camera, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.defeat_camera_for_ticket(ptr0, len0, progress, ticket);
+    var v2 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v2;
+}
+
+/**
+ * Examiner idle motion and stamp gesture poses (`t` seconds, `stamp` 0..=1).
+ * Floor pieces in the presentation-only defeat sequence.
+ * @param {number} progress
+ * @returns {Float32Array}
+ */
+export function defeat_floor_poses(progress) {
+    const ret = wasm.defeat_floor_poses(progress);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
+}
+
+/**
+ * @param {number} progress
+ * @returns {Float32Array}
+ */
+export function defeat_furniture_poses(progress) {
+    const ret = wasm.defeat_furniture_poses(progress);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
+}
+
+/**
+ * The player's silent final appeal, before the defeat presentation.
+ * @param {string} save_json
+ * @param {string} lang
+ * @param {number} columns
+ * @param {number} rows
+ * @returns {Uint32Array}
+ */
+export function defeat_hud(save_json, lang, columns, rows) {
+    const ptr0 = passStringToWasm0(save_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passStringToWasm0(lang, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len1 = WASM_VECTOR_LEN;
+    const ret = wasm.defeat_hud(ptr0, len0, ptr1, len1, columns, rows);
+    var v3 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v3;
+}
+
+/**
+ * @param {number} ticket
+ * @param {number} progress
+ * @returns {Float32Array}
+ */
+export function defeat_scene_poses(ticket, progress) {
+    const ret = wasm.defeat_scene_poses(ticket, progress);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
+}
+
+/**
+ * @param {Float32Array} poses
+ * @param {number} progress
+ * @returns {Float32Array}
+ */
+export function defeat_shift_poses(poses, progress) {
+    const ptr0 = passArrayF32ToWasm0(poses, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.defeat_shift_poses(ptr0, len0, progress);
+    var v2 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v2;
+}
+
+/**
+ * @param {number} ticket
+ * @param {number} progress
+ * @returns {Float32Array}
+ */
+export function defeat_table_poses(ticket, progress) {
+    const ret = wasm.defeat_table_poses(ticket, progress);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
+}
+
+/**
+ * @param {number} ticket
+ * @param {number} progress
+ * @returns {Float32Array}
+ */
+export function defeat_trace_poses(ticket, progress) {
+    const ret = wasm.defeat_trace_poses(ticket, progress);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
+}
+
+/**
  * @param {string} save_json
  * @param {string} action_json
  * @returns {string}
@@ -618,6 +804,18 @@ export function dispatch(save_json, action_json) {
     } finally {
         wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
     }
+}
+
+/**
+ * Display-only increase in fatigue; the underlying game keeps its exact units.
+ * @param {number} before
+ * @param {number} after
+ * @param {number} maximum
+ * @returns {number}
+ */
+export function displayed_fatigue_increase(before, after, maximum) {
+    const ret = wasm.displayed_fatigue_increase(before, after, maximum);
+    return ret;
 }
 
 /**
@@ -696,6 +894,18 @@ export function dust_poses(progress, lane) {
 }
 
 /**
+ * The glazed entrance leaves swung open by `angle` radians.
+ * @param {number} angle
+ * @returns {Float32Array}
+ */
+export function entrance_door_poses(angle) {
+    const ret = wasm.entrance_door_poses(angle);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
+}
+
+/**
  * @returns {Uint8Array}
  */
 export function entrance_scene_packet() {
@@ -705,6 +915,19 @@ export function entrance_scene_packet() {
     }
     var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    return v1;
+}
+
+/**
+ * Presentation poses for the breeze over the entrance: swaying foliage and drifting leaves.
+ * @param {number} seconds
+ * @param {boolean} reduced_motion
+ * @returns {Float32Array}
+ */
+export function entrance_wind_poses(seconds, reduced_motion) {
+    const ret = wasm.entrance_wind_poses(seconds, reduced_motion);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v1;
 }
 
@@ -781,6 +1004,23 @@ export function exam_poses(view_json, input_json) {
 }
 
 /**
+ * Subtle room changes derived from saved state, without advancing game RNG.
+ * @param {string} save_json
+ * @returns {Float32Array}
+ */
+export function exam_reality_poses(save_json) {
+    const ptr0 = passStringToWasm0(save_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.exam_reality_poses(ptr0, len0);
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v2 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v2;
+}
+
+/**
  * What HUD cell `(column, row)` is over: `{kind, index|id}` or `null`.
  * @param {string} view_json
  * @param {string} input_json
@@ -803,6 +1043,22 @@ export function exam_target(view_json, input_json, column, row) {
     } finally {
         wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
     }
+}
+
+/**
+ * Animate existing examiner forearms over a previously computed pose packet.
+ * @param {Float32Array} base
+ * @param {number} ticket
+ * @param {number} progress
+ * @returns {Float32Array}
+ */
+export function examiner_intervention_poses(base, ticket, progress) {
+    const ptr0 = passArrayF32ToWasm0(base, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.examiner_intervention_poses(ptr0, len0, ticket, progress);
+    var v2 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v2;
 }
 
 /**
@@ -839,7 +1095,6 @@ export function examiner_line(view_json, input_json) {
 }
 
 /**
- * Examiner idle motion and stamp gesture poses (`t` seconds, `stamp` 0..=1).
  * `turn` runs 0..=1 as the examiner turns from the board to the candidate;
  * `glance` runs 0..=1 as they check the clock; `write` runs 0..=1 as their
  * hand writes the answer into the record.
@@ -857,6 +1112,23 @@ export function examiner_poses(t, stamp, kindness, ticket, turn, glance, write) 
     var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v1;
+}
+
+/**
+ * Examiner pose including speech articulation. `controls` contains stamp,
+ * kindness, turn, glance, writing and speech intensity, in that order.
+ * @param {number} t
+ * @param {number} ticket
+ * @param {Float32Array} controls
+ * @returns {Float32Array}
+ */
+export function examiner_talking_poses(t, ticket, controls) {
+    const ptr0 = passArrayF32ToWasm0(controls, wasm.__wbindgen_malloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.examiner_talking_poses(t, ticket, ptr0, len0);
+    var v2 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v2;
 }
 
 /**
@@ -1042,6 +1314,31 @@ export function hallway_conversation(kind, stage, lang, touch) {
 }
 
 /**
+ * @param {string} kind
+ * @param {number} stage
+ * @param {string} lang
+ * @param {boolean} touch
+ * @param {number} prior_failures
+ * @returns {string}
+ */
+export function hallway_conversation_for_attempt(kind, stage, lang, touch, prior_failures) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(kind, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(lang, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.hallway_conversation_for_attempt(ptr0, len0, stage, ptr1, len1, touch, prior_failures);
+        deferred3_0 = ret[0];
+        deferred3_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
+}
+
+/**
  * Hallway HUD cells.
  * @param {string} input_json
  * @returns {Uint32Array}
@@ -1080,6 +1377,20 @@ export function hallway_object_target(id) {
  */
 export function hallway_passerby_poses(age) {
     const ret = wasm.hallway_passerby_poses(age);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
+}
+
+/**
+ * @param {number} x
+ * @param {number} z
+ * @param {number} heading
+ * @param {number} progress
+ * @returns {Float32Array}
+ */
+export function hallway_reveal_poses(x, z, heading, progress) {
+    const ret = wasm.hallway_reveal_poses(x, z, heading, progress);
     var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v1;
@@ -1202,6 +1513,18 @@ export function interior_camera_at(seconds, reduced_motion) {
 }
 
 /**
+ * The corridor door at the top of the foyer swung open by `angle` radians.
+ * @param {number} angle
+ * @returns {Float32Array}
+ */
+export function interior_door_poses(angle) {
+    const ret = wasm.interior_door_poses(angle);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
+}
+
+/**
  * @param {string} lang
  * @param {number} columns
  * @param {number} rows
@@ -1247,6 +1570,18 @@ export function interior_scene_packet() {
     }
     var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+    return v1;
+}
+
+/**
+ * @param {number} lane
+ * @param {number} progress
+ * @returns {Float32Array}
+ */
+export function intervention_sleeve_poses(lane, progress) {
+    const ret = wasm.intervention_sleeve_poses(lane, progress);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v1;
 }
 
@@ -1431,6 +1766,16 @@ export function near_helper_door(x, z) {
 }
 
 /**
+ * @param {number} x
+ * @param {number} z
+ * @returns {boolean}
+ */
+export function near_honour_board(x, z) {
+    const ret = wasm.near_honour_board(x, z);
+    return ret !== 0;
+}
+
+/**
  * Whether the walker can reach the chalk beside the register cabinet.
  * @param {number} x
  * @param {number} z
@@ -1438,6 +1783,16 @@ export function near_helper_door(x, z) {
  */
 export function near_night_chalk(x, z) {
     const ret = wasm.near_night_chalk(x, z);
+    return ret !== 0;
+}
+
+/**
+ * @param {number} x
+ * @param {number} z
+ * @returns {boolean}
+ */
+export function near_reading_notebook(x, z) {
+    const ret = wasm.near_reading_notebook(x, z);
     return ret !== 0;
 }
 
@@ -1517,6 +1872,32 @@ export function night_circle_center_x() {
 }
 
 /**
+ * Current readable instruction for the night examination approach.
+ * @param {string} lang
+ * @param {boolean} touch
+ * @param {number} bell
+ * @param {boolean} inside
+ * @param {boolean} lowered
+ * @param {boolean} at_door
+ * @param {boolean} ward_available
+ * @returns {string}
+ */
+export function night_exam_instruction(lang, touch, bell, inside, lowered, at_door, ward_available) {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        const ptr0 = passStringToWasm0(lang, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.night_exam_instruction(ptr0, len0, touch, bell, inside, lowered, at_door, ward_available);
+        deferred2_0 = ret[0];
+        deferred2_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
  * Presentation-only occupancy cue; `seen` is local to this corridor visit.
  * @param {number} ticket
  * @param {number} x
@@ -1590,6 +1971,39 @@ export function night_scraping_level_at(x, z, approached) {
 }
 
 /**
+ * Returns the selected card and move, -2 for empty notebook space, or -1 outside.
+ * @param {number} columns
+ * @param {number} rows
+ * @param {string} cards_json
+ * @param {number} selected
+ * @param {boolean} editable
+ * @param {number} column
+ * @param {number} row
+ * @returns {number}
+ */
+export function notebook_card_target(columns, rows, cards_json, selected, editable, column, row) {
+    const ptr0 = passStringToWasm0(cards_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.notebook_card_target(columns, rows, ptr0, len0, selected, editable, column, row);
+    return ret;
+}
+
+/**
+ * Returns index * 3 + direction + 1, or -1 for empty space.
+ * @param {number} columns
+ * @param {number} rows
+ * @param {number} count
+ * @param {number} selected
+ * @param {number} column
+ * @param {number} row
+ * @returns {number}
+ */
+export function notebook_target(columns, rows, count, selected, column, row) {
+    const ret = wasm.notebook_target(columns, rows, count, selected, column, row);
+    return ret;
+}
+
+/**
  * Stable paper material, generated once and cached by the browser adapter.
  * @returns {Uint8Array}
  */
@@ -1635,12 +2049,14 @@ export function pavel_speech_step(stage) {
 }
 
 /**
- * Red-pencil strike after a rejected exam action (`progress` 0..=1).
+ * Red-pencil strike over answer sheet `lane` after a rejected exam action
+ * (`progress` 0..=1; lanes above 2 use the last sheet).
  * @param {number} progress
+ * @param {number} lane
  * @returns {Float32Array}
  */
-export function pencil_strike_poses(progress) {
-    const ret = wasm.pencil_strike_poses(progress);
+export function pencil_strike_poses(progress, lane) {
+    const ret = wasm.pencil_strike_poses(progress, lane);
     var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v1;
@@ -1670,6 +2086,21 @@ export function prep_page_poses(turn) {
  */
 export function prep_target(columns, rows, count, column, row) {
     const ret = wasm.prep_target(columns, rows, count, column, row);
+    return ret;
+}
+
+/**
+ * Hit-test the projected preparation book using the actual view aspect.
+ * @param {number} columns
+ * @param {number} rows
+ * @param {number} count
+ * @param {number} aspect
+ * @param {number} column
+ * @param {number} row
+ * @returns {number}
+ */
+export function prep_target_aspect(columns, rows, count, aspect, column, row) {
+    const ret = wasm.prep_target_aspect(columns, rows, count, aspect, column, row);
     return ret;
 }
 
@@ -1736,6 +2167,18 @@ export function reading_camera(base, aspect, surface, progress) {
     var v3 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v3;
+}
+
+/**
+ * @param {number} lane
+ * @param {number} progress
+ * @returns {Float32Array}
+ */
+export function red_ink_flecks(lane, progress) {
+    const ret = wasm.red_ink_flecks(lane, progress);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
 }
 
 /**
@@ -1875,6 +2318,42 @@ export function render_frame(save_json, width, height) {
 }
 
 /**
+ * A non-blocking ambient event selected from the saved retry context.
+ * @param {number} variation
+ * @param {number} failures
+ * @param {number} ticket
+ * @param {number} x
+ * @param {number} z
+ * @param {boolean} seen
+ * @returns {number}
+ */
+export function retry_ambient_cue(variation, failures, ticket, x, z, seen) {
+    const ret = wasm.retry_ambient_cue(variation, failures, ticket, x, z, seen);
+    return ret;
+}
+
+/**
+ * Start the next attempt from a saved failure, preserving only its history.
+ * @param {string} save_json
+ * @param {bigint} seed
+ * @returns {string}
+ */
+export function retry_failed_game(save_json, seed) {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        const ptr0 = passStringToWasm0(save_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.retry_failed_game(ptr0, len0, seed);
+        deferred2_0 = ret[0];
+        deferred2_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
  * Switch a save's display locale (`"en"`/`"ru"`). Presentation only.
  * @param {string} save_json
  * @param {string} code
@@ -1961,6 +2440,14 @@ export function view_json(save_json) {
         wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
     }
 }
+
+/**
+ * @returns {number}
+ */
+export function walk_pitch_limit() {
+    const ret = wasm.walk_pitch_limit();
+    return ret;
+}
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
@@ -1994,6 +2481,9 @@ const InteriorWalkFinalization = (typeof FinalizationRegistry === 'undefined')
 const MenuSessionFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_menusession_free(ptr, 1));
+const ReactionSessionFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_reactionsession_free(ptr, 1));
 const VoiceCatalogFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_voicecatalog_free(ptr, 1));

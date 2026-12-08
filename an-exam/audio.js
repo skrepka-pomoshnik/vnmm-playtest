@@ -17,7 +17,7 @@ const DEFEAT_TAILS = [
 ];
 
 // Loudness per scene: [exam music, hum, walking music], ducked in menus.
-const MIX = { intro: [0, 0, 0], menu: [0, 0, 0], hallway: [0, 0.12, 0], exam: [0.5, 0.07, 0], journey: [0, 0, 0.45] };
+const MIX = { intro: [0, 0, 0], menu: [0, 0, 0], hallway: [0, 0.12, 0], exam: [0.16, 0.07, 0], journey: [0, 0, 0.45] };
 const DUCK = 0.35;
 
 // Rust owns the room presets and send levels; this host only plays them.
@@ -56,6 +56,7 @@ export function setVoiceCatalogFactory(factory) {
 }
 let lastScene = null;
 let lastMenuOpen = false;
+let lastEffectsOnly = false;
 let tickTimer = 0;
 let room = null;
 let listenerPose = null;
@@ -164,6 +165,11 @@ export function cancelSpeech() {
     activeVoice.delete(osc);
   }
   speechOscillators.clear();
+}
+
+// Presentation may animate a speaker for the actual recorded-voice duration.
+export function speechPlaying() {
+  return !!speechClip || !!systemSpeech;
 }
 
 // Some lines contain live question names or numbers and cannot be prerecorded.
@@ -343,6 +349,7 @@ export function unlock() {
   }
   for (const [name, src] of Object.entries(LOOPS)) loops[name] = element(src, true);
   for (const name of SFX) samples[name] = element(`./audio/${name}.opus`, false);
+  if (lastScene !== null) scene(lastScene, lastMenuOpen, lastEffectsOnly);
 }
 
 export function setMuted(value) {
@@ -454,10 +461,16 @@ export function sfxBehind(name, volume = 0.3, rate = 1) {
 }
 
 export function scene(mode, menuOpen, effectsOnly = false) {
-  if (!unlocked) return;
+  if (!unlocked) {
+    lastScene = mode;
+    lastMenuOpen = menuOpen;
+    lastEffectsOnly = effectsOnly;
+    return;
+  }
   if (mode !== lastScene || (menuOpen && !lastMenuOpen)) cancelSpeech();
   lastScene = mode;
   lastMenuOpen = menuOpen;
+  lastEffectsOnly = effectsOnly;
   configureRoom();
   const [music, hum, walking] = MIX[mode] ?? [0, 0, 0];
   const duck = muted || effectsOnly ? 0 : menuOpen ? DUCK : 1;

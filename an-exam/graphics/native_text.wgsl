@@ -100,7 +100,9 @@ fn kernel(local:Frequency,c:u32)->Kernel {
   let contrast=(t(5u)*t(c+1u))*boost*clamp(pow(local.contrast,0.58),0.9,2.6)*clamp(pow(1.0/max(local.stretch,0.05),0.18),1.0,1.45)*(1.0-abs(fract(plain_level)-0.5)*0.06)*(0.68+local.texture*0.32)*0.1;
   let flatness=clamp((local.spacing-3.0)/9.0,0.0,1.0);
   let flat=clamp(pow(1.0-local.texture,1.18)*(0.66+flatness*0.46)*(1.0-span*0.18)*t(21u),0.0,0.95);
-  return Kernel(pattern_sampling(local.pattern,plain_level,lower),pattern_sampling(local.pattern,plain_level,upper),level-f32(lower),contrast,1.0-(1.0-local.texture)*0.12,flat,0.35+flatness*0.2);
+  let lower_pattern=pattern_sampling(local.pattern,plain_level,lower);var upper_pattern=lower_pattern;
+  if upper!=lower {upper_pattern=pattern_sampling(local.pattern,plain_level,upper);}
+  return Kernel(lower_pattern,upper_pattern,level-f32(lower),contrast,1.0-(1.0-local.texture)*0.12,flat,0.35+flatness*0.2);
 }
 fn threshold(level:u32,x:i32,y:i32)->f32 {
   if level==0u{return 0.5;}let order=array<u32,4>(0u,2u,3u,1u);let mask=(1u<<level)-1u;let px=u32(x)&mask;let py=u32(y)&mask;var rank=0u;
