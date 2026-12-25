@@ -8,11 +8,54 @@ import { animateWaitingStudent, applyPoses, examCameraSway, examDisplaySettings,
 import * as sound from './audio.js';
 
 const canvas = document.getElementById('graphics-canvas');
+
+// Fatigue dizziness (W097-W099): vision fidelity and involuntary head sway
+// driven by the authoritative fatigue percent (derived from Composure).
+// Presentation only — no core state, no rules change; reduced motion keeps
+// the static fidelity loss but never animates sway.
+let lastControlAt = performance.now();
+for (const controlEvent of ['keydown', 'pointerdown', 'pointermove']) {
+  globalThis.addEventListener?.(controlEvent, () => { lastControlAt = performance.now(); }, { passive: true });
+}
+function applyFatigueVision(view) {
+  if (!canvas) return;
+  // Keep the commission retry offer, verdict and pause menu legible at zero.
+  const fatigue = view?.phase === 'Play' && !menuOpen ? view.fatigue_percent : 0;
+  const now = performance.now();
+  if (fatigue < 60) {
+    if (canvas.style.filter) canvas.style.filter = '';
+    if (canvas.style.transition) canvas.style.transition = '';
+    if (canvas.style.transform) canvas.style.transform = '';
+    return;
+  }
+  // The vision curve is computed in Rust (view.fatigue_visual, W099);
+  // JS owns only the animation clock (pulse/sway phase) and application.
+  // Views without the Rust curve (tests) fall back to the same numbers.
+  const visual = !menuOpen ? view?.fatigue_visual : null;
+  const base = visual ? visual.blur_tenths / 24 : Math.min(1, (fatigue - 55) / 45);
+  const pulse = reducedMotion ? 0.7 : 0.65 + 0.35 * Math.sin(now / 900);
+  const blur = (base * 2.4 * pulse).toFixed(2);
+  const saturate = visual ? (visual.saturate_percent / 100).toFixed(2) : (1 - 0.3 * base).toFixed(2);
+  const contrast = visual ? (visual.contrast_percent / 100).toFixed(2) : (1 + 0.15 * base).toFixed(2);
+  const blackout = visual ? visual.blackout_percent / 100 : 0;
+  // W099: at 100% fatigue the view fades to black over ~1.4s (instant
+  // under reduced motion via the empty transition below).
+  canvas.style.transition = blackout > 0 && !reducedMotion ? 'filter 1400ms linear' : '';
+  canvas.style.filter = `blur(${blur}px) saturate(${saturate}) contrast(${contrast}) brightness(${(1 - blackout).toFixed(2)})`;
+  const idle = now - lastControlAt > 2500;
+  if (!reducedMotion && fatigue >= 70 && idle) {
+    const rot = (Math.sin(now / 1400) * 1.3 * base).toFixed(2);
+    const ty = (Math.cos(now / 1700) * 7 * base).toFixed(1);
+    canvas.style.transform = `scale(1.05) rotate(${rot}deg) translateY(${ty}px)`;
+  } else if (canvas.style.transform) {
+    canvas.style.transform = '';
+  }
+}
 const graphicsView = document.getElementById('graphics-view');
 const sceneText = document.getElementById('scene');
 const statusEl = document.getElementById('status');
 const SAVE_KEY = 'an-exam-save';
-const GAME_VERSION = '0.4.0';
+const GAME_VERSION = '0.6.0';
 const LANG_KEY = 'an-exam-lang';
 const SOUND_KEY = 'an-exam-sound';
 const REDUCED_MOTION_KEY = 'an-exam-reduced-motion';
@@ -91,12 +134,13 @@ let notebookSelected = 0;
 let notebookAtDesk = false;
 let walkSession = null;
 let interiorWalk = null;
-let interiorFromHallway = false;
 let openingJourney = false;
 let journeyHelpVisible = true;
 let interiorFrame = 0;
 let interiorLast = 0;
 let walkPose = [8.0, 1.5, Math.PI / 2];
+// Read-only pose readout for scripted walker playtests (T091/T024/T060).
+Object.defineProperty(window, '__anExamWalkPose', { get: () => walkPose.slice(), configurable: true });
 let walkCameraPitch = 0;
 let walkFrame = 0;
 let walkLastTime = 0;
@@ -106,6 +150,11 @@ let documentFocus = null;
 let noticeOpen = false;
 let baobabOpen = false;
 let honourBoardOpen = false;
+let chairTurnDone = false;
+let chairYawHeldMs = 0;
+let archiveDryingMs = 0;
+let archiveDryLast = 0;
+let archiveProcedureDone = false;
 let coinOpen = false;
 let coinStage = 0;
 let pavelOpen = false;
@@ -295,13 +344,18 @@ function newLocalizedGame(seed) {
 const PREP_ROUNDS = 3;
 let prepHover = null;
 
+function choosingElective(view) {
+  return view?.phase === 'Reward' && view.elective_offered && !view.elective_resolved;
+}
+
 function preparing() {
   const view = currentView();
-  return !!view && view.prep_left > 0 && view.phase === 'Reward';
+  return choosingElective(view) || (view?.prep_left > 0 && view.phase === 'Reward');
 }
 
 function prepInput(view) {
   return {
+    elective: choosingElective(view),
     left: view.prep_left,
     total: PREP_ROUNDS,
     hover: prepHover,
@@ -331,7 +385,7 @@ function deskBusy() {
 
 // The reading panel is usable once the camera has arrived and no page is turning.
 function prepReady() {
-  return preparing() && prepBlend >= 0.999 && prepTurnStart === null;
+  return choosingElective(currentView()) || (preparing() && prepBlend >= 0.999 && prepTurnStart === null);
 }
 
 function prepStep(time) {
@@ -353,8 +407,15 @@ function prepStep(time) {
 }
 
 function animatePrep() {
-  if (sceneMode !== 'hallway' || prepFrame) return;
+  if (sceneMode !== 'hallway' || prepFrame || choosingElective(currentView())) return;
   if (preparing() || (notebookOpen && notebookAtDesk) || prepBlend > 0 || prepTurnStart !== null) prepFrame = requestAnimationFrame(prepStep);
+}
+
+function pageTarget(view, cell) {
+  const { columns, rows } = textPresenter;
+  if (choosingElective(view)) return wasm.elective_target(columns, rows, cell.column, cell.row);
+  return wasm.prep_target_aspect(columns, rows, view.reward_choices.length,
+    graphicsView.clientWidth / Math.max(1, graphicsView.clientHeight), cell.column, cell.row);
 }
 
 // Takes page `index` of the reading, or skips it for the page count.
@@ -362,15 +423,24 @@ function takePage(index) {
   const view = currentView();
   if (!view || !prepReady()) return;
   const choice = view.reward_choices[index];
+  if (!choice && index !== -1) return;
+  prepHover = null;
   sound.sfx('page_turn', 0.6);
-  prepTurnStart = performance.now();
+  if (!choosingElective(view)) prepTurnStart = performance.now();
   dispatch({ TakeReward: { card_def_id: choice ? choice.def_id : null } });
   animatePrep();
 }
 
+let awayAnnounced = false;
 function show() {
   if (!wasm || !save) return;
   let view = currentView();
+  if (view?.away_exploring && !awayAnnounced) {
+    awayAnnounced = true;
+    setStatus(labels.msg_away_options);
+  } else if (!view?.away_exploring) {
+    awayAnnounced = false;
+  }
   if (!view) {
     try {
       localStorage.setItem(`${SAVE_KEY}-incompatible-${Date.now()}`, save);
@@ -386,11 +456,20 @@ function show() {
   }
 
   if (sceneMode === 'exam' && !entryAnimation && !gradebookDeparture && !registerStand && atFreshTicket(view) && hubEnteredTicket !== view.ticket_index) startHub();
+  updateDuelTimeline(view);
   void queueGraphics(presentedView());
   if (sceneMode === 'hallway') {
     startHallwayWalk();
     animatePrep();
   }
+}
+
+// Very slow bounded sun drift so window shadows creep (T065); disabled
+// under reduced motion. Amplitude exceeds one 5-minute bucket so the
+// cross-bucket rebuild happens regularly.
+function driftedHour() {
+  const drift = reducedMotion ? 0 : 0.09 * Math.sin(performance.now() * (Math.PI * 2 / 240000));
+  return examHour() + drift;
 }
 
 // Game hour of day for the exam room's window light; `?hour=` overrides it.
@@ -403,11 +482,12 @@ function examHour() {
 }
 
 function sceneKey() {
-  return sceneMode;
+  return ending.open && ending.classList.contains('graduated') ? 'graduation' : sceneMode;
 }
 
 function scenePacket(mode) {
-  const bytes = mode === 'entrance' ? wasm.entrance_scene_packet()
+  const bytes = mode === 'graduation' ? wasm.graduation_scene_packet()
+    : mode === 'entrance' ? wasm.entrance_scene_packet()
     : mode === 'interior' ? wasm.interior_scene_packet()
     : mode === 'menu' ? (params.get('interior') === '1' ? wasm.interior_scene_packet() : wasm.menu_scene_packet())
     : mode === 'intro' ? wasm.intro_scene_packet()
@@ -415,16 +495,17 @@ function scenePacket(mode) {
   return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
 }
 
-// The exam scene is rebuilt when the quarter-hour changes so the light follows the clock.
+// The exam scene is rebuilt when the 5-minute bucket (incl. sun drift, T065)
+// changes so the light follows the clock.
 function installScene(renderer, mode) {
-  const bucket = Math.floor(examHour() * 4);
+  const bucket = Math.floor(driftedHour() * 12);
   const ticket = mode === 'hallway' && presentedView()?.night_escape_pending ? 2 : presentedView()?.ticket_index ?? 0;
   if (mode === 'hallway' && variationSave !== save) {
     variationKey = wasm.hallway_variation_key(save);
     variationSave = save;
   }
-  if (graphicsSceneMode === mode && ((mode !== 'exam' && mode !== 'hallway') || (graphicsHour === bucket / 4 && graphicsTicket === ticket && (mode !== 'hallway' || graphicsVariation === variationKey)))) return;
-  graphicsHour = bucket / 4;
+  if (graphicsSceneMode === mode && ((mode !== 'exam' && mode !== 'hallway') || (graphicsHour === bucket / 12 && graphicsTicket === ticket && (mode !== 'hallway' || graphicsVariation === variationKey)))) return;
+  graphicsHour = bucket / 12;
   graphicsTicket = ticket;
   graphicsVariation = variationKey;
   renderer.setScene(scenePacket(mode));
@@ -455,7 +536,7 @@ async function ensureGraphicsRenderer() {
       const presenter = await TextPresenter.create(sceneText);
       const renderer = await WebGpuRenderer.create(canvas, shader, { textShader, nativeTextShader, glyphShader });
       try {
-        graphicsHour = Math.floor(examHour() * 4) / 4;
+        graphicsHour = Math.floor(driftedHour() * 12) / 12;
         renderer.setScene(scenePacket(sceneMode));
         graphicsSceneMode = sceneMode;
       } catch (error) {
@@ -484,7 +565,7 @@ async function readShader(response) {
 
 // Reading should remain legible even when the world uses a dense Braille grid.
 function readingMode() {
-  return sceneMode === 'hallway' && (noticeOpen || studentPaperOpen || registerOpen || archiveOpen
+  return sceneMode === 'hallway' && (choosingElective(currentView()) || noticeOpen || studentPaperOpen || registerOpen || archiveOpen
     || inventoryOpen || windowOpen || tieOpen);
 }
 
@@ -671,7 +752,7 @@ async function drawGraphics(renderer, view) {
   if (resizePending) resizeGraphics(renderer);
   // Whenever the HUD layer changes wholesale, drop the temporal history so
   // no cell of the previous screen (menu, language) lingers underneath.
-  const hudKey = `${sceneKey()}|${inventoryOpen}|${inventoryPage}|${notebookOpen}|${notebookSelected}|${noticeOpen}|${coinOpen}|${coinStage}|${pavelOpen}|${pavelStage}|${nightReflectionOpen}|${nightLedgerOpen}|${studentPaperOpen}|${registerOpen}|${archiveOpen}|${windowOpen ? view?.window_invocations : ""}|${tieOpen}|${menuOpen}|${uiLang}|${displayMode}|${resolutionLevel}|${qualityLevel}|${openingJourney && journeyHelpVisible}|${openingJourney && interiorWalk?.near_forward_exit()}`;
+  const hudKey = `${sceneKey()}|${choosingElective(view)}|${inventoryOpen}|${inventoryPage}|${notebookOpen}|${notebookSelected}|${noticeOpen}|${coinOpen}|${coinStage}|${pavelOpen}|${pavelStage}|${nightReflectionOpen}|${nightLedgerOpen}|${studentPaperOpen}|${registerOpen}|${archiveOpen}|${windowOpen ? view?.window_invocations : ""}|${tieOpen}|${menuOpen}|${uiLang}|${displayMode}|${resolutionLevel}|${qualityLevel}|${openingJourney && journeyHelpVisible}|${journeyRoute()}`;
   if (renderer.hudKey !== hudKey) {
     renderer.hudKey = hudKey;
     renderer.invalidateHistory();
@@ -679,10 +760,16 @@ async function drawGraphics(renderer, view) {
   const columns = textPresenter.columns;
   const rows = textPresenter.rows;
   let selectedObject = 0;
-  sound.scene(openingJourney && (sceneMode === 'entrance' || sceneMode === 'interior')
-    ? 'journey' : sceneMode === 'interior' && interiorFromHallway ? 'hallway' : sceneMode, menuOpen);
-  sound.ticking(sceneMode === 'exam' && !menuOpen && view?.turns_left === 1);
-  if (sceneMode === 'intro') {
+  if (sceneMode !== 'exam' && entryAnimation?.phase !== 'hub-door') applyFatigueVision(null);
+  sound.scene(ending.open ? (view?.victory ? 'outside' : 'ending') : sceneMode, menuOpen);
+  sound.ticking(sceneMode === 'exam' && !menuOpen && !ending.open && view?.phase === 'Play' && view.turns_left === 1);
+  if (sceneKey() === 'graduation') {
+    const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+    const distance = 10.5 * Math.max(1, 0.9 / aspect);
+    setCameraFrom(renderer, [0, distance * 0.47, distance, 0, -0.5, 0, 0.86]);
+    applyPoses(renderer, wasm.graduation_poses(reducedMotion ? 0 : (performance.now() - graduationStart) / 1000));
+    renderer.hudSource = () => new Uint32Array(columns * rows * 3);
+  } else if (sceneMode === 'intro') {
     const t = introTime();
     setCameraFrom(renderer, wasm.intro_camera(t));
     applyPoses(renderer, wasm.intro_poses(t));
@@ -708,8 +795,8 @@ async function drawGraphics(renderer, view) {
       applyPoses(renderer, sceneMode === 'entrance' ? wasm.entrance_door_poses(angle) : wasm.interior_door_poses(angle));
     }
     const interior = () => openingJourney
-      ? wasm.journey_hud(uiLang, columns, rows, touchInput, sceneMode === 'entrance', (interiorWalk?.near_forward_exit() ?? false), journeyHelpVisible)
-      : wasm.interior_hud_connected(uiLang, columns, rows, touchInput, interiorFromHallway, (interiorWalk?.near_exit() ?? false));
+      ? wasm.journey_route_hud(uiLang, columns, rows, touchInput, sceneMode === 'entrance', journeyRoute(), journeyHelpVisible)
+      : wasm.interior_hud(uiLang, columns, rows, touchInput);
     renderer.hudSource = menuOpen ? () => layered(interior(), menuHud(columns, rows)) : interior;
   } else if (sceneMode === 'hallway') {
     let camera = wasm.hallway_camera(walkPose[0], walkPose[1], walkPose[2], view?.night_gaze_lowered ? -0.34 : walkCameraPitch, prepBlend);
@@ -814,6 +901,7 @@ async function drawGraphics(renderer, view) {
       window_invocations: view?.window_invocations ?? 0,
       window_question: view?.window_question ?? "",
       corridor_looped: !!view?.corridor_looped,
+        archive_annotation: view?.archive_annotation ?? false,
       prior_failures: view?.prior_failures ?? 0,
       corridor_pending: !!view?.corridor_pending,
       notice_read: !!view?.notice_read,
@@ -824,12 +912,14 @@ async function drawGraphics(renderer, view) {
       inventory: inventoryOpen && !notebookOpen && view ? { grades: view.grades, tickets: view.ticket_count, deck: view.deck, page: inventoryPage,
         can_tie: hasLegal(view, 'TieGradebook'), tied: view.gradebook_tied,
         notice_read: view.notice_read, changed_notice_read: view.changed_notice_read, student_paper_read: view.student_paper_read, coin_taken: view.coin_taken,
-        future_signature_found: view.future_signature_found, night_escape_notice_read: view.night_escape_notice_read, night_reflection_seen: view.night_reflection_seen, night_ledger_read: view.night_ledger_read } : null,
+        future_signature_found: view.future_signature_found, night_escape_notice_read: view.night_escape_notice_read, night_reflection_seen: view.night_reflection_seen, night_ledger_read: view.night_ledger_read,
+        certified: (view.questions ?? []).filter(q => q.proof_complete).map(q => q.implication?.theorem || q.title) } : null,
       carried_composure: view && view.ticket_index > 0 ? [view.composure, view.max_composure] : null,
     }));
     renderer.hudSource = menuOpen ? () => layered(hallway(), menuHud(columns, rows)) : hallway;
   } else {
     setExamCamera(renderer, renderer.frame[11]);
+    applyFatigueVision(view);
     trackTurn(view);
     if (!departure) updateSpeech(view);
     const input = examInput(columns, rows);
@@ -868,6 +958,32 @@ async function drawGraphics(renderer, view) {
       if (!reducedMotion) applyPoses(renderer, wasm.defeat_scene_poses(view.ticket_index, collapse));
     }
     applyPoses(renderer, wasm.clock_poses(view.clock_minutes ?? 0));
+    // Duel v2 slips/clash (D101/D102): professor paper above each sheet.
+    {
+      let mask = 0;
+      let branchesMask = 0;
+      for (const argument of view.arguments ?? []) {
+        if (argument.standing > 0 && !argument.concealed) mask |= 1 << { Left: 0, Center: 1, Right: 2 }[argument.lane];
+        for (const [branchIndex, branch] of (argument.branches ?? []).entries()) {
+          if (branch.standing > 0) branchesMask |= 1 << ({ Left: 0, Center: 1, Right: 2 }[argument.lane] * 2 + Math.min(1, branchIndex));
+        }
+      }
+      let clashLane = -1;
+      let clashProgress = -1;
+      if (duelClash && !reducedMotion) {
+        clashLane = duelClash.lane;
+        clashProgress = Math.min(1, (performance.now() - duelClash.start) / 700);
+        if (clashProgress >= 1) duelClash = null;
+      }
+      let placeLane = -1;
+      let placeProgress = -1;
+      if (duelPlace && !reducedMotion) {
+        placeLane = duelPlace.lane;
+        placeProgress = Math.min(1, (performance.now() - duelPlace.start) / 600);
+        if (placeProgress >= 1) duelPlace = null;
+      }
+      applyPoses(renderer, wasm.duel_poses(mask, clashLane, clashProgress, placeLane, placeProgress, branchesMask));
+    }
     const wipe = wipeAmount();
     const dust = glance.erase ? boardChalkEraseProgress() : wipe;
     applyPoses(renderer, wasm.dust_poses(reducedMotion ? 0 : dust, glance.lane));
@@ -877,18 +993,24 @@ async function drawGraphics(renderer, view) {
     if (view.ticket_index === 1) {
       const progress = view.register_errand === 'Returned' && !registerPlacementPending
         ? registerPaperProgress() : -1;
-      const age = registerReviewStart === null ? -1 : (performance.now() - registerReviewStart) / 1000;
+      // ?registerReview=<seconds> pins the review age for captures (like ?hour=).
+      const forcedAge = Number(params.get('registerReview'));
+      const age = params.has('registerReview') && Number.isFinite(forcedAge) ? forcedAge
+        : registerReviewStart === null ? -1 : (performance.now() - registerReviewStart) / 1000;
       if (graphicsView.clientWidth / Math.max(1, graphicsView.clientHeight) >= 0.85) {
         applyPoses(renderer, wasm.register_hand_poses(reducedMotion ? 0 : performance.now() / 1000, age));
         applyPoses(renderer, wasm.register_interaction_poses(progress, age));
       } else {
-        // The examiner's left hand is outside the portrait frustum. Keep the
-        // register visible instead of pulling it off screen during review.
-        applyPoses(renderer, wasm.register_paper_poses(progress));
-        applyPoses(renderer, wasm.register_page_poses(progress, review[2]));
+        // The examiner's left hand is outside the portrait frustum: lift
+        // the register partway toward the signature view instead of
+        // pulling it off screen to the hand.
+        applyPoses(renderer, wasm.register_portrait_poses(progress, age));
       }
     } else registerPaperStart = null;
     if (departure) applyPoses(renderer, wasm.gradebook_poses(departureProgress));
+    else if (archiveOpen && !reducedMotion && !archiveProcedureDone) {
+      applyPoses(renderer, wasm.gradebook_poses(Math.min(1, archiveDryingMs / 8000)));
+    }
     applyPoses(renderer, wasm.fluorescent_poses(
       reducedMotion ? 1.0 : presentationTime / 1000,
       reducedMotion ? -1 : lampFlickerAge(),
@@ -1012,6 +1134,7 @@ async function queueGraphics(view) {
 }
 
 function selectCard(card, inspectFirst = false) {
+  if (selectedUid !== card.instance_id) sound.sfx('sfx_paper_rustle', 0.26);
   if (inspectFirst) {
     if (selectedUid === card.instance_id) {
       if (card.playable && !card.needs_target) {
@@ -1123,7 +1246,7 @@ function chooseHand(index, inspectFirst = false) {
   if (card) selectCard(card, inspectFirst);
 }
 
-function laneAction(key) {
+function laneAction(key, contest = false) {
   const lane = LANES[key.toLowerCase()];
   if (!lane) return;
   if (retractSelect) {
@@ -1137,6 +1260,23 @@ function laneAction(key) {
     return;
   }
   const view = currentView();
+  // Duel v2 (D101 input): Shift+lane contests the examiner argument standing
+  // on that lane with the selected card instead of playing it on the question.
+  if (contest) {
+    const argument = (view?.arguments ?? []).find((a) => a.lane === lane && a.owner === 'Examiner' && a.standing > 0);
+    if (!argument) {
+      setStatus(str('chooseFirst'));
+      show();
+      return;
+    }
+    const branch = argument.branches?.find((b) => b.standing > 0);
+    if (branch) {
+      dispatch({ ContestBranch: { instance_id: selectedUid, argument_id: argument.id, branch: branch.name } });
+    } else {
+      dispatch({ ContestArgument: { instance_id: selectedUid, argument_id: argument.id } });
+    }
+    return;
+  }
   const question = view?.questions.find((entry) => entry.lane === lane);
   if (question?.solved) {
     setStatus(str('laneSolved'));
@@ -1175,6 +1315,12 @@ let soundOn = true;
 try { soundOn = localStorage.getItem(SOUND_KEY) !== 'off'; } catch { /* default on */ }
 sound.setMuted(!soundOn);
 
+// Settings-menu voice rows (V012/V018) read host state at each sync.
+function menuVoicePackState() {
+  const state = sound.voicePackStatus().state;
+  return state === 'ready' ? 1 : state === 'loading' ? 0 : 2;
+}
+
 function setSound(on) {
   soundOn = on;
   sound.setMuted(!on);
@@ -1182,6 +1328,13 @@ function setSound(on) {
   if (on && sceneMode === 'exam' && speechText && speechText !== dismissedSpeech) {
     speechText = '';
     speechStart = 0;
+  }
+  if (on && sceneMode === 'hallway') {
+    const soundCueActive = walkMessage === nightOccupancyCue?.text
+      || walkMessage === labels.msg_coin_warning
+      || walkMessage.includes(labels.msg_night_scrape_far)
+      || walkMessage.includes(labels.msg_night_scrape_close);
+    if (soundCueActive) walkMessage = walkHint();
   }
   show();
 }
@@ -1207,7 +1360,7 @@ function setReducedMotion(on) {
     nightPresenceMotionStart = null;
   }
   try { localStorage.setItem(REDUCED_MOTION_KEY, on ? 'on' : 'off'); } catch { /* ignore */ }
-  menuSession?.sync(uiLang, displayMode === 'braille', soundOn, resolutionLevel, qualityLevel, reducedMotion);
+  menuSession?.sync(uiLang, displayMode === 'braille', soundOn, resolutionLevel, qualityLevel, reducedMotion, Math.round(sound.getSpeechVolume() * 4), menuVoicePackState());
   show();
 }
 
@@ -1333,7 +1486,7 @@ function startGlance(events, beforeView, afterView) {
   glance.start = performance.now();
 }
 
-// ----- examiner speech: Rust writes the lines; JS only times the typing and the mumble -----
+// ----- examiner speech: Rust writes the lines; JS times the typing and playback -----
 
 let speechText = '';
 let speechStart = 0;
@@ -1488,7 +1641,9 @@ function updateSpeech(view) {
   }
   const spokenLanguage = /[А-Яа-яЁё]/.test(spokenLine) ? 'ru' : uiLang;
   const speakerTicket = lastReactionTicket ?? view.ticket_index;
-  void sound.speakLine(spokenLine, String(speakerTicket), spokenLanguage, wasm.examiner_kindness(speakerTicket), true, behind);
+  // V013: objection/verdict lines preempt; commentary queues behind them.
+  const speechPriority = view.pending_objection || lastReactionTicket != null ? 2 : 1;
+  void sound.speakLine(spokenLine, String(speakerTicket), spokenLanguage, wasm.examiner_kindness(speakerTicket), true, behind, speechPriority);
 }
 
 // ----- examiner life: Rust poses the breathing and the stamp; JS supplies the clock -----
@@ -1496,6 +1651,100 @@ function updateSpeech(view) {
 const STAMP_SECONDS = 1.3;
 const STAMP_CONTACT_PROGRESS = 0.65;
 let stampStart = 0;
+let duelClash = null;
+let duelPlace = null;
+let duelLastLine = '';
+const DUEL_KIND_LABELS = {
+  unsupported_leap: { en: 'UNSUPPORTED LEAP', ru: 'ПРЫЖОК БЕЗ ДОКАЗАТЕЛЬСТВА' },
+  false_universal: { en: 'FALSE UNIVERSAL ∀x∈ℝ x²≥x', ru: 'ЛОЖНОЕ ОБЩЕЕ ∀x∈ℝ x²≥x' },
+  restricted_claim: { en: 'RESTRICTED CLAIM x∈ℤ', ru: 'ОГРАНИЧЕНИЕ x∈ℤ' },
+  lemma_obligation: { en: 'LEMMA OBLIGATION', ru: 'ОБЯЗАТЕЛЬСТВО ПО ЛЕММЕ' },
+  case_split: { en: 'CASE SPLIT', ru: 'РАЗБОР СЛУЧАЕВ' },
+  guarded_claim: { en: 'GUARDED CLAIM', ru: 'ЗАЩИЩЁННОЕ УТВЕРЖДЕНИЕ' },
+  rewrite_demand: { en: 'REWRITE DEMAND', ru: 'ТРЕБОВАНИЕ ПЕРЕПИСАТЬ' },
+  audit: { en: 'AUDIT', ru: 'ПЕРЕПРОВЕРКА' },
+  student_lemma: { en: 'YOUR LEMMA', ru: 'ВАША ЛЕММА' },
+  unrevealed_claim: { en: 'UNREVEALED CLAIM', ru: 'НЕОБЪЯВЛЕННОЕ УТВЕРЖДЕНИЕ' },
+};
+function duelAnswer(a, ru) {
+  if (a.branches?.length) {
+    return ru ? 'ОТВЕТ: ВЕТВИ — КОНТРПРИМЕР/ПРИМЕР ИЛИ РАЗБОР СЛУЧАЕВ' : 'ANSWER: BRANCHES — COUNTEREXAMPLE/EXAMPLE OR CASE ANALYSIS';
+  }
+  if (a.kind === 'rewrite_demand') {
+    if (a.trigger === 'forward') return ru ? 'ОТВЕТ: ТЕОРЕМА' : 'ANSWER: THEOREM';
+    if (a.trigger === 'backward') return ru ? 'ОТВЕТ: ПРЯМОЕ ДОКАЗАТЕЛЬСТВО' : 'ANSWER: DIRECT PROOF';
+    return ru ? 'ОТВЕТ: ТЕОРЕМА ИЛИ ПРЯМОЕ ДОКАЗАТЕЛЬСТВО' : 'ANSWER: THEOREM OR DIRECT PROOF';
+  }
+  if (a.shielded) return ru ? 'ОТВЕТ: СНАЧАЛА РАЗОБРАННЫЙ ПРИМЕР' : 'ANSWER: WORKED EXAMPLE FIRST';
+  if (a.support_premise) return ru ? 'ОТВЕТ: РАЗОБРАННЫЙ ПРИМЕР СНИМАЕТ ОПОРУ' : 'ANSWER: WORKED EXAMPLE REMOVES SUPPORT';
+  if (a.kind === 'case_split') return ru ? 'ОТВЕТ: ЗАКРОЙТЕ ОБЕ ВЕТВИ' : 'ANSWER: CLOSE BOTH BRANCHES';
+  return ru ? 'ОТВЕТ: КОНТРПРИМЕР/РАЗОБРАННЫЙ ПРИМЕР' : 'ANSWER: COUNTEREXAMPLE / WORKED EXAMPLE';
+}
+
+function updateDuelTimeline(view) {
+  const el = document.getElementById('duel-timeline');
+  if (!el) return;
+  if (gradebookDeparture || choosingElective(view)) {
+    el.textContent = '';
+    return;
+  }
+  const args = (view?.arguments ?? []).filter((a) => a.standing > 0);
+  if (!args.length && !view?.reaction_armed && !view?.insight && !duelLastLine) { el.textContent = ''; return; }
+  const ru = uiLang === 'ru';
+  const handName = (uid) => (view?.hand ?? []).find((c) => c.instance_id === uid)?.name ?? `#${uid}`;
+  const legal = view?.legal ?? [];
+  const parts = args.map((a) => {
+    const label = DUEL_KIND_LABELS[a.kind]?.[ru ? 'ru' : 'en'] ?? a.kind.toUpperCase();
+    const laneRu = { Left: 'ЛЕВ', Center: 'ЦЕНТР', Right: 'ПРАВ' };
+    const lane = a.concealed ? '?' : ru ? laneRu[a.lane] : a.lane.toUpperCase();
+    let text = a.concealed ? `${label} · ?` : `${label} · ${lane} ×${a.standing}`;
+    if (a.kind === 'false_universal') text += ru ? ' · СВИДЕТЕЛЬ: x=½' : ' · WITNESS x=½';
+    if (a.branches?.length) text += ` [${a.branches.map((b) => `${b.name}:${b.standing}`).join(' ')}]`;
+    if (a.shielded) text += ru ? ' · ЗАЩИЩЕНО' : ' · SHIELDED';
+    if (a.support_premise) text += ru ? ' · С ОПОРОЙ' : ' · SUPPORTED';
+    if (a.deadline_turn != null) text += ` · ${ru ? 'ДО ХОДА' : 'DUE T'}${a.deadline_turn}`;
+    text += ` · ${duelAnswer(a, ru)}`;
+    const eligible = legal
+      .map((x) => x.ContestArgument?.argument_id === a.id ? x.ContestArgument.instance_id
+        : x.ContestBranch?.argument_id === a.id ? x.ContestBranch.instance_id
+          : x.ContestSupport?.argument_id === a.id ? x.ContestSupport.instance_id : null)
+      .filter((uid) => uid != null);
+    const names = [...new Set(eligible.map(handName))];
+    if (names.length) text += ` (${names.join(', ')})`;
+    return text;
+  });
+  if (view?.reaction_armed) parts.push(ru ? 'РЕАКЦИЯ: СЛЕД. ЛЕММА' : 'REACTION: NEXT LEMMA');
+  if (view?.next_argument) {
+    const roman = ['I', 'II', 'III', 'IV'][view.next_argument.ticket_index] ?? String(view.next_argument.ticket_index + 1);
+    parts.push(ru ? `СЛЕД. УТВЕРЖДЕНИЕ: ХОД ${view.next_argument.turn} · БИЛЕТ ${roman}` : `NEXT ARGUMENT: T${view.next_argument.turn} · TICKET ${roman}`);
+  }
+  if (args.some((a) => a.owner === 'Examiner')) parts.push(ru ? 'SHIFT+Q/W/E: ОСПОРИТЬ' : 'SHIFT+Q/W/E: CONTEST');
+  if (view?.phase === 'Reward') parts.push(ru ? 'ОПЕРАЦИЯ: 7 УСИЛИТЬ ЗАЩИТУ · 8 УГЛУБИТЬ ТЕОРЕМУ · 9 ДВОЙНОЕ ДОКАЗАТЕЛЬСТВО' : 'SURGERY: 7 FORTIFY · 8 DEEPEN · 9 TWIN PROOF');
+  if (view?.alternative_offered) parts.push(ru ? '«ДРУГИМ СПОСОБОМ?»: +2 СТРОГОСТИ, ТОЛЬКО 3/3 — 1 ПРИНЯТЬ / 2 ОТКЛОНИТЬ' : 'ALTERNATIVE PROOF: +2 RIGOR, ONLY 3/3 — 1 ACCEPT / 2 DECLINE');
+  if (view?.phase === 'Reward' && view.reward_grade >= 5) parts.push(ru ? 'НАГРАДА ЗА 5: КАРТА · ОПЕРАЦИЯ · ИЗЪЯТЬ СТРАНИЦУ' : 'GRADE 5 REWARD: CARD · SURGERY · REMOVE PAGE');
+  else if (view?.phase === 'Reward' && view.reward_grade >= 4 && !view.reward_rerolled) parts.push(ru ? 'НАГРАДА ЗА 4: ДОСТУПЕН ПЕРЕИЗДАНИЕ' : 'GRADE 4 REWARD: REROLL READY');
+  if (view?.prep_actions_left > 0 && (view.corridor_pending || view.night_corridor_pending || view.night_escape_pending)) {
+    parts.push(ru ? `ПОДГОТОВКА ×${view.prep_actions_left} (I/С/З)` : `PREP ×${view.prep_actions_left} (I/D/N)`);
+  }
+  if (view?.listened_hint) {
+    const hintText = view.listened_hint === 'argument'
+      ? (ru ? 'ЗА ДВЕРЬЮ ГОТОВИТСЯ УТВЕРЖДЕНИЕ' : 'AN ARGUMENT IS BEING PREPARED BEHIND THE DOOR')
+      : view.listened_hint === 'objection'
+        ? (ru ? 'ЗА ДВЕРЬЮ ОБЫЧНЫЙ ПОРЯДОК' : 'THE USUAL OBJECTIONS BEHIND THE DOOR')
+        : (ru ? 'ЗА ДВЕРЬЮ ТИХО' : 'QUIET BEHIND THE DOOR');
+    parts.push(hintText);
+  }
+  if (view?.gradebook_note) parts.push(ru ? `ЗАЧЁТКА: ${view.gradebook_note.toUpperCase()}` : `NOTE: ${view.gradebook_note.toUpperCase()}`);
+  if (view?.board_seen && !view?.board_answered) parts.push(ru ? 'ДОСКА: КАКОЙ ШАГ НЕВЕРЕН? (B/1-3)' : 'BOARD: WHICH STEP IS INVALID? (B/1-3)');
+  if (view?.prep_peek) parts.push(ru ? `ВЕРХ КОЛОДЫ: ${view.prep_peek}` : `TOP OF DRAW: ${view.prep_peek}`);
+  if (view?.prep_intent_revealed) {
+    const names = ['MATPROSVET', 'MATLOGIC', 'ANALYSIS', 'ALGEBRA'];
+    parts.push(ru ? `НАМЕРЕНИЕ: ${names[view.ticket_index] ?? ''}` : `INTENT: ${names[view.ticket_index] ?? ''}`);
+  }
+  if (view?.insight) parts.push(`${ru ? 'ИНСАЙТ' : 'INSIGHT'} ${'●'.repeat(view.insight)}${'○'.repeat(2 - view.insight)}`);
+  if (duelLastLine) parts.push(duelLastLine);
+  el.textContent = parts.join(' | ');
+}
 const TICKET_PAPER_SECONDS = 0.95;
 let ticketPaperStart = null;
 const PENCIL_STRIKE_SECONDS = 1.1;
@@ -1684,7 +1933,28 @@ function nightPresenceMotionProgress() {
 }
 
 function idleTick() {
+  if (ending.open) {
+    const dancing = sceneKey() === 'graduation' && !reducedMotion && !document.hidden;
+    if (dancing) void queueGraphics(currentView());
+    setTimeout(idleTick, dancing ? 42 : 120);
+    return;
+  }
   if (!document.hidden && !defeatSequence) tickQueuedReaction();
+  // T068: the release mark dries while the archive document stays open at
+  // the cabinet; presentation-only timing, frozen under reduced motion.
+  if (archiveOpen && !reducedMotion && !archiveProcedureDone) {
+    const now = performance.now();
+    if (archiveDryLast) archiveDryingMs += now - archiveDryLast;
+    archiveDryLast = now;
+    if (archiveDryingMs >= 8000) {
+      archiveProcedureDone = true;
+      walkMessage = labels.msg_archive_ready;
+      sound.sfx('page_turn', 0.5);
+      show();
+    }
+  } else {
+    archiveDryLast = 0;
+  }
   const animateMenu = sceneMode === 'menu' && !reducedMotion;
   const animateHallwayPasserby = sceneMode === 'hallway' && hubMode && hallwayPasserbyStart !== null && !reducedMotion;
   const animateWaiting = sceneMode === 'hallway' && graphicsTicket === 0 && !reducedMotion
@@ -1695,7 +1965,7 @@ function idleTick() {
   const animateOutdoors = sceneMode === 'entrance' && !reducedMotion && !journeyDoor;
   const animateCorridorReveal = sceneMode === 'hallway' && corridorRevealStart !== null;
   const animateExam = stampStart || ticketPaperStart !== null || registerPaperStart !== null || registerReviewStart !== null || pencilStrikeStart || lampFlickerAge() >= 0
-    || glance.start || (clockGlanceStart && performance.now() >= clockGlanceStart) || redMark.start || speaking() || sound.speechPlaying();
+    || glance.start || (clockGlanceStart && performance.now() >= clockGlanceStart) || redMark.start || speaking() || sound.speechPlaying() || duelClash !== null || duelPlace !== null;
   setTimeout(idleTick, animateMenu ? 80 : animateExam || animateHallwayPasserby || animateHelperDoor || animateNightPresence || animateCorridorReveal ? 40 : animateOutdoors ? 70 : 120);
   if (document.hidden || entryAnimation || defeatSequence) return;
   if (animateMenu) {
@@ -1733,27 +2003,34 @@ function playEventSounds(events) {
   if (has('NightBell')) sound.sfx('sfx_bong', 0.45);
   if (has('ProofChallengeRaised') || has('ObjectionRaised')) sound.sfx('chalkboard', 0.5);
   if (has('TicketPassed') || has('TicketFailed')) {
+    const verdictSave = save;
     stampStart = performance.now();
     setTimeout(
-      () => sound.sfx('grade_stamp', 0.8),
+      () => { if (save === verdictSave) sound.sfx('grade_stamp', 0.65); },
       STAMP_SECONDS * STAMP_CONTACT_PROGRESS * 1000,
     );
     if (has('TicketFailed')) {
       const failed = events.find(event => event?.TicketFailed)?.TicketFailed;
       const closeDelay = (STAMP_SECONDS * STAMP_CONTACT_PROGRESS + 0.35) * 1000;
       setTimeout(
-        () => sound.sfx('sfx_door_close', 0.85),
+        () => { if (save === verdictSave) sound.sfx('sfx_door_close', 0.58); },
         closeDelay,
       );
-      if (failed) setTimeout(() => sound.defeatTail(failed.index), closeDelay + 180);
+      if (failed && !reducedMotion) setTimeout(() => {
+        if (save === verdictSave && defeatSequence) sound.defeatTail(failed.index);
+      }, 3500);
     }
   }
-  else if (has('TurnEnded')) sound.sfx('sfx_bong', 0.5);
-  else if (has('CardPlayed')) sound.sfx('page_turn', 0.5);
+  else if (has('TurnEnded')) sound.sfx('page_turn', 0.48);
+  else if (has('CardPlayed')) {
+    sound.sfx('card_play', 0.56);
+    if (has('QuestionSolved')) sound.sfx('pen_write', 0.48);
+  } else if (has('ArchiveReleased')) sound.sfx('grade_stamp', 0.65);
+  else if (has('RewardTaken') && sceneMode === 'exam') sound.sfx('sfx_paper_rustle', 0.52);
 }
 
 function dispatch(action) {
-  if (!wasm || !save || defeatSequence) return;
+  if (!wasm || !save || defeatSequence || ending.open) return;
   if (sceneMode === 'exam') registerReviewStart = null;
   const beforeView = currentView();
   const beforeJson = viewCache.json;
@@ -1800,16 +2077,61 @@ function dispatch(action) {
   const afterView = view;
   ritualPresenceEntry = result.events.find(event => event?.RitualPresence) ?? ritualPresenceEntry;
   playEventSounds(result.events);
-  if (sceneMode === 'exam' && result.events.some(event => event?.TicketFailed) && view?.victory === false) {
-    startDefeatSequence();
+  if (view?.phase === 'RunDone') {
+    archiveOpen = false;
+    archiveDryingMs = 0;
+    archiveProcedureDone = false;
+    if (!reducedMotion && sceneMode === 'exam' && result.events.some(event => event?.TicketFailed)) {
+      startDefeatSequence();
+    } else {
+      showEnding();
+    }
+    return;
   }
   startAmbientCues(result.events, afterView);
+  // Duel v2 clash (D102): a contest result flies the response card onto the
+  // argument slip; reduced motion skips the flight (result already applied).
+  if (result.events.some((event) => event?.TurnStarted)) duelLastLine = '';
+  {
+    const duelKind = result.events.find((event) => event?.ArgumentDefeated)
+      ?? result.events.find((event) => event?.BranchesCollapsed)
+      ?? result.events.find((event) => event?.ArgumentContested || event?.BranchContested || event?.ClaimRestricted || event?.ArgumentConceded || event?.InsightSpent || event?.ReactionFired);
+    if (duelKind) {
+      const ru = uiLang === 'ru';
+      duelLastLine = duelKind.ArgumentDefeated ? (ru ? 'УТВЕРЖДЕНИЕ СНЯТО' : 'ARGUMENT DEFEATED')
+        : duelKind.BranchesCollapsed ? (ru ? 'СЛУЧАИ СХЛОПНУЛИСЬ' : 'CASES COLLAPSED')
+        : duelKind.ClaimRestricted ? (ru ? 'ОГРАНИЧЕНИЕ: x∈ℤ' : 'RESTRICTED TO x∈ℤ')
+        : duelKind.ArgumentConceded ? (ru ? 'ПРИЗНАНО (−1 ВНИМАНИЕ)' : 'CONCEDED (−1 FOCUS)')
+        : duelKind.InsightSpent ? (ru ? 'ИНСАЙТ ПОТРАЧЕН' : 'INSIGHT SPENT')
+        : duelKind.ReactionFired ? (ru ? 'РЕАКЦИЯ СРАБОТАЛА' : 'REACTION FIRED')
+        : (ru ? 'ОСПАРЕНО' : 'CONTESTED');
+    }
+  }
+  if (!reducedMotion) {
+    const placedEvent = result.events.find((event) => event?.ArgumentPlaced && event.ArgumentPlaced.kind !== 'unrevealed_claim');
+    if (placedEvent) {
+      const laneIndex = { Left: 0, Center: 1, Right: 2 }[placedEvent.ArgumentPlaced.lane];
+      if (laneIndex !== undefined) duelPlace = { lane: laneIndex, start: performance.now() };
+    }
+    const reactionEvent = result.events.find((event) => event?.ReactionFired);
+    if (reactionEvent) {
+      const laneIndex = { Left: 0, Center: 1, Right: 2 }[reactionEvent.ReactionFired.lane];
+      if (laneIndex !== undefined) duelClash = { lane: laneIndex, start: performance.now() };
+    }
+    const duelEvent = result.events.find((event) => event?.ArgumentDefeated || event?.ArgumentContested || event?.BranchContested || event?.BranchesCollapsed);
+    if (duelEvent) {
+      const duelId = duelEvent.ArgumentDefeated?.argument_id ?? duelEvent.ArgumentContested?.argument_id ?? duelEvent.BranchContested?.argument_id ?? duelEvent.BranchesCollapsed?.argument_id;
+      const laneName = (beforeView?.arguments ?? []).find((a) => a.id === duelId)?.lane ?? afterView?.arguments?.find((a) => a.id === duelId)?.lane;
+      const laneIndex = { Left: 0, Center: 1, Right: 2 }[laneName];
+      if (laneIndex !== undefined) duelClash = { lane: laneIndex, start: performance.now() };
+    }
+  }
   startRedMarkForEvents(result.events, feedback);
   startGlance(result.events, beforeView, afterView);
   startAcceptedPulse(result.events, feedback);
   setStatus('');
   if (sceneMode === 'exam' && beforeView?.phase === 'Reward' && beforeView.prep_left === 0
-    && view?.phase === 'Play' && view.ticket_index === beforeView.ticket_index + 1) {
+    && (view?.phase === 'Play' || choosingElective(view)) && view.ticket_index === beforeView.ticket_index + 1) {
     startGradebookDeparture(beforeView, beforeJson);
   }
   if (!beforeView?.archive_pending && view?.archive_pending) {
@@ -1817,16 +2139,49 @@ function dispatch(action) {
     if (!gradebookDeparture) startHub();
   } else if (beforeView?.archive_pending && view?.archive_released && !beforeView?.archive_released) {
     archiveOpen = false;
+    archiveDryingMs = 0;
+    archiveProcedureDone = false;
     walkMessage = walkHint();
-  } else if (beforeView?.archive_pending && view?.phase === 'RunDone') {
-    archiveOpen = false;
-    sceneMode = 'exam';
+  }
+  if (!beforeView?.away_exploring && view?.away_exploring) {
+    setStatus(labels.msg_away_options);
   }
   show();
 }
 
-// The result has already been committed by exam-core. The host only advances
-// the Rust-owned visual presentation and restarts after it has finished.
+// This paper sits outside the camera so it survives the falling floor.
+const ending = document.getElementById('ending');
+let graduationStart = 0;
+ending.addEventListener('cancel', event => {
+  event.preventDefault();
+  quitToMenu();
+});
+document.getElementById('ending-again').addEventListener('click', restartRun);
+document.getElementById('ending-menu').addEventListener('click', () => quitToMenu());
+
+function showEnding() {
+  if (ending.open || currentView()?.phase !== 'RunDone') return;
+  if (defeatFrame) cancelAnimationFrame(defeatFrame);
+  defeatSequence = null;
+  defeatFrame = 0;
+  heldWalkKeys.clear();
+  heldLook.clear();
+  sound.cancelSpeech();
+  sound.ticking(false);
+  reactionSession?.clear();
+  applyFatigueVision(null);
+  const result = JSON.parse(wasm.ending_json(viewCache.json, uiLang));
+  for (const [key, text] of Object.entries(result)) {
+    document.getElementById('ending-' + key).textContent = text;
+  }
+  sound.scene(currentView().victory ? 'outside' : 'ending', false);
+  sound.sfx('page_turn', 0.46);
+  ending.classList.toggle('graduated', currentView().victory === true && currentView().archive_released);
+  graduationStart = performance.now();
+  ending.showModal();
+  if (sceneKey() === 'graduation') void queueGraphics(currentView());
+}
+
 function defeatCollapseProgress() {
   if (!defeatSequence || reducedMotion) return 0;
   return Math.max(0, Math.min(1, (defeatSequence.elapsed - 3500) / 4000));
@@ -1845,11 +2200,9 @@ function startDefeatSequence() {
       return;
     }
     const sequence = defeatSequence;
-    const duration = reducedMotion ? 3500 : 7500;
+    const duration = 7500;
     if (sequence.finalFrameShown) {
-      defeatSequence = null;
-      defeatFrame = 0;
-      restartRun();
+      showEnding();
       return;
     }
     if (sequence.lastFrame !== null) {
@@ -1945,7 +2298,17 @@ function finishRegisterStand() {
 
 // ----- opening titles: Rust owns the timeline; JS only advances the clock -----
 
-let footstepClock = 0;
+let stride = 0;
+let leftFoot = false;
+function walkSound(x, z, nextX, nextZ) {
+  const distance = Math.hypot(nextX - x, nextZ - z);
+  if (distance > 1.05) { stride = 0; return; } // Forest return or scene jump.
+  stride += distance;
+  if (stride < 1.05) return;
+  stride %= 1.05;
+  leftFoot = !leftFoot;
+  sound.sfx(leftFoot ? 'footstep_left' : 'footstep_corridor', 0.42);
+}
 let introStart = 0;
 let introFrame = 0;
 
@@ -2053,6 +2416,7 @@ function stepHallwayWalk(time) {
   const advance = Number(heldWalkKeys.has('KeyW')) - Number(heldWalkKeys.has('KeyS'));
   const turn = Number(heldWalkKeys.has('KeyD')) - Number(heldWalkKeys.has('KeyA'));
   if (manualWalk && advance === 0 && turn === 0) return;
+  const beforeStep = walkPose;
   walkPose = JSON.parse(manualWalk
     ? walkSession.advance(advance, turn, dt)
     : walkSession.guided_step(dt));
@@ -2074,11 +2438,7 @@ function stepHallwayWalk(time) {
     if (params.get('voice') !== 'off') void sound.speakLine(wasm.helper_speech(), 'pavel', 'ru', 0.4);
   }
   const events = JSON.parse(walkSession.take_events());
-  footstepClock += dt;
-  if (footstepClock >= 0.55) {
-    footstepClock = 0;
-    sound.sfx('footstep_corridor', 0.35);
-  }
+  walkSound(beforeStep[0], beforeStep[1], walkPose[0], walkPose[1]);
   waitingAtDoor = walkSession.done();
   if (waitingAtDoor && !manualWalk) {
     walkMessage = '';
@@ -2088,8 +2448,8 @@ function stepHallwayWalk(time) {
   }
   const hint = walkHint();
   const objectiveHint = hint === labels.msg_find_chalk || hint.startsWith(labels.msg_find_circle) || hint === labels.msg_enter_night_exam;
-  walkMessage = waitingAtDoor ? '' : time < nightSeenUntil ? walkMessage : time < coinWarningUntil ? labels.msg_coin_warning
-    : objectiveHint ? nightOccupancyCue?.text || hint : hint || nightOccupancyCue?.text || '';
+  walkMessage = waitingAtDoor ? '' : time < nightSeenUntil ? walkMessage : (!soundOn && time < coinWarningUntil) ? labels.msg_coin_warning
+    : objectiveHint ? (!soundOn && nightOccupancyCue?.text) || hint : hint || (!soundOn && nightOccupancyCue?.text) || '';
   const view = currentView();
   if (view) void queueGraphics(view);
   walkFrame = requestAnimationFrame(stepHallwayWalk);
@@ -2146,12 +2506,13 @@ function nearFoyerDoor() {
     && wasm.near_foyer_door(walkPose[0], walkPose[1]);
 }
 
-function enterFoyer() {
-  if (!nearFoyerDoor() || menuOpen || inventoryOpen) return;
+function enterFoyer(side = true) {
   heldWalkKeys.clear();
   heldLook.clear();
-  interiorWalk = new wasm.InteriorWalk();
-  interiorFromHallway = true;
+  interiorWalk = wasm.InteriorWalk.landing(side);
+  openingJourney = true;
+  journeyHelpVisible = false;
+  sound.sfx('sfx_door_open', 0.7);
   sceneMode = 'interior';
   show();
 }
@@ -2188,6 +2549,7 @@ function openNoticeBoard() {
   heldLook.clear();
   nightReflectionOpen = false;
   nightLedgerOpen = false;
+  sound.sfx('page_turn', 0.45);
   noticeOpen = true;
   if (atHonourBoard) documentFocus = null;
   else focusDocument(atBaobab ? 'baobab' : 'notice');
@@ -2200,6 +2562,14 @@ function closeNoticeBoard() {
   honourBoardOpen = false;
   nightReflectionOpen = false;
   nightLedgerOpen = false;
+  show();
+}
+
+// T065.2: inspecting the empty secretary chair during the commission exam.
+function inspectEmptyChair() {
+  if ((currentView()?.ticket_index ?? -1) !== 3) return;
+  setStatus(labels.msg_chair_inspect);
+  sound.sfxBehind('repair_knock', 0.33);
   show();
 }
 
@@ -2222,6 +2592,7 @@ function openNightReflection() {
   heldLook.clear();
   nightReflectionOpen = true;
   nightLedgerOpen = false;
+  sound.sfx('page_turn', 0.45);
   noticeOpen = true;
   show();
 }
@@ -2242,6 +2613,7 @@ function openNightLedger() {
   heldLook.clear();
   nightReflectionOpen = false;
   nightLedgerOpen = true;
+  sound.sfx('page_turn', 0.45);
   noticeOpen = true;
   show();
 }
@@ -2561,12 +2933,12 @@ function attemptCorridorExit() {
     show();
     return;
   }
-  if (!hubMode || !walkSession || view?.ticket_index !== 1 || view.turn !== 1) {
-    exitGame();
+  if (view?.night_corridor_pending) { walkMessage = walkHint(); show(); return; }
+  if (!view?.corridor_pending || view.corridor_looped) {
+    enterFoyer(false);
     return;
   }
-  const firstLoop = !view.corridor_looped;
-  if (firstLoop) dispatch('AttemptCorridorExit');
+  dispatch('AttemptCorridorExit');
   if (!currentView()?.corridor_looped) return;
   heldWalkKeys.clear();
   heldLook.clear();
@@ -2574,16 +2946,12 @@ function attemptCorridorExit() {
   walkPose = JSON.parse(walkSession.pose());
   walkCameraPitch = 0;
   waitingAtDoor = false;
-  const coinWarns = firstLoop && sound.coinWarning(!!currentView()?.coin_taken);
-  walkMessage = firstLoop ? (coinWarns ? labels.msg_coin_loop : labels.msg_corridor_loop)
-    : currentView()?.notice_read && !currentView()?.need_changed_notice ? labels.msg_corridor_goal_door : labels.msg_corridor_goal_notice;
-  if (firstLoop) {
-    if (!reducedMotion) corridorRevealStart = performance.now();
-    for (const delay of [250, 800, 1350]) {
-      window.setTimeout(() => {
-        if (sceneMode === 'hallway' && hubMode && !menuOpen) sound.sfxBehind('footstep_corridor', 0.3);
-      }, delay);
-    }
+  walkMessage = sound.coinWarning(!!currentView()?.coin_taken) ? labels.msg_coin_loop : labels.msg_corridor_loop;
+  if (!reducedMotion) corridorRevealStart = performance.now();
+  for (const delay of [250, 800, 1350]) {
+    window.setTimeout(() => {
+      if (sceneMode === 'hallway' && hubMode && !menuOpen) sound.sfxBehind('footstep_corridor', 0.3);
+    }, delay);
   }
   show();
 }
@@ -2637,6 +3005,7 @@ function walkHintText() {
     return wardHint(view.night_presence_approached ? risk : `${labels.msg_night_escape} ${risk}`);
   }
   if (view?.night_corridor_pending) {
+    if (nearExitDoor()) return labels.msg_hub_locked;
     if (nearNightChalk()) return touchInput ? labels.msg_take_chalk_touch : labels.msg_take_chalk;
     if (view.chalk_taken && view.night_circle_required && view.circle_segments !== 7) {
       const count = [0, 1, 2].filter(segment => view.circle_segments & (1 << segment)).length;
@@ -2652,7 +3021,9 @@ function walkHintText() {
           hasLegal(view, 'ReinforceNightCircle'));
       }
       const band = nightScrapeLevel();
-      const cue = band === 2 ? labels.msg_night_scrape_close : band === 1 ? labels.msg_night_scrape_far : '';
+      const cue = !soundOn
+        ? (band === 2 ? labels.msg_night_scrape_close : band === 1 ? labels.msg_night_scrape_far : '')
+        : '';
       let instruction;
       if (view.night_inside_circle && view.night_gaze_lowered) {
         instruction = touchInput ? labels.msg_night_sheltered_lowered_touch : labels.msg_night_sheltered_lowered;
@@ -2730,11 +3101,12 @@ function startHub() {
   // Back out of the exam-room door into the hallway, whose left wall now has a corridor.
   walkSession = new wasm.WalkSession();
   walkSession.unlock_branch();
-  if (currentView()?.archive_pending) walkSession.place(22.0, 0.0, 0.0);
+  if (currentView()?.archive_pending) walkSession.place(HUB_DOOR_X[2], 0, Math.PI);
   else if (currentView()?.night_inside_circle) walkSession.place(wasm.night_circle_center_x(), 0.0, 0.0);
-  else if (currentView()?.night_escape_pending) walkSession.place(36.0, 0.0, Math.PI);
+  else if (currentView()?.night_escape_pending) walkSession.place(HUB_DOOR_X[1], 0, Math.PI);
+  else if (currentView()?.night_corridor_pending) walkSession.place(HUB_DOOR_X[0], 0, 0);
   else if (currentView()?.register_errand && currentView().register_errand !== 'Dormant'
-      && currentView().register_errand !== 'Returned') walkSession.place(22.0, 0.0, 0.0);
+      && currentView().register_errand !== 'Returned') walkSession.place(HUB_DOOR_X[0], 0, 0);
   else walkSession.place(8.0, 7.0, -Math.PI / 2);
   walkSession.set_lang(uiLang);
   walkPose = JSON.parse(walkSession.pose());
@@ -2757,10 +3129,15 @@ function startHub() {
 }
 
 function enterHubDoor() {
-  if (!hubMode || !walkSession || menuOpen || inventoryOpen) return;
+  if (!hubMode || !walkSession || entryAnimation || menuOpen || inventoryOpen) return;
   const door = hubDoor();
   if (door < 0) return;
   let view = currentView();
+  if (view?.archive_pending || view?.night_escape_pending) {
+    walkMessage = walkHint();
+    show();
+    return;
+  }
   if (view?.night_corridor_pending) {
     if (door !== 2 || !hasLegal(view, 'EnterNightExam')) {
       if (door === 2 && hasLegal(view, 'RiskNightDoor')) {
@@ -2813,8 +3190,9 @@ function enterHubDoor() {
   sound.sfx('sfx_door_open', 0.7);
   hallwayPasserbyPending = false;
   hubEnteredTicket = door;
-  // The leaf swings open first; the room waits behind it.
-  entryAnimation = { phase: 'hub-door', elapsed: 0, lastTime: 0, door };
+  // The leaf swings open first; the camera dollies to the threshold, then
+  // the room waits behind it (T106: continuous approach, no teleport cut).
+  entryAnimation = { phase: 'hub-door', elapsed: 0, lastTime: 0, door, startPose: walkPose.slice() };
   entryAnimationFrame = requestAnimationFrame(stepEntryAnimation);
 }
 
@@ -2823,11 +3201,31 @@ const HUB_DOOR_SWING_SECONDS = 0.55;
 const HUB_DOOR_HOLD_SECONDS = 0.25;
 let hubDoorPoses = null;
 
+const HUB_DOOR_X = [22.0, 36.0, 50.0];
 function stepHubDoor(animation) {
   const swing = Math.min(1, animation.elapsed / HUB_DOOR_SWING_SECONDS);
   const ease = 1 - (1 - swing) * (1 - swing);
   hubDoorPoses = wasm.hub_door_poses(animation.door - 1, ease * 1.2);
+  // T106: dolly the camera from where the player stands to the door
+  // threshold while the leaf opens; presentation-only, instant if the
+  // player already stands at the door (or under reduced motion).
+  if (!reducedMotion && animation.startPose && animation.door >= 1 && animation.door <= 3) {
+    const total = HUB_DOOR_SWING_SECONDS + HUB_DOOR_HOLD_SECONDS;
+    const t = Math.min(1, animation.elapsed / total);
+    const smooth = t * t * (3 - 2 * t);
+    const [sx, sz, sh] = animation.startPose;
+    const tx = HUB_DOOR_X[animation.door - 1];
+    const tz = 1.45;
+    let dh = Math.PI / 2 - sh;
+    while (dh > Math.PI) dh -= 2 * Math.PI;
+    while (dh < -Math.PI) dh += 2 * Math.PI;
+    walkPose = [sx + (tx - sx) * smooth, sz + (tz - sz) * smooth, sh + dh * smooth];
+    // Fade only during the last step, after a clear view into the room.
+    const fade = Math.max(0, Math.min(1, (t - 0.8) / 0.2));
+    canvas.style.filter = fade > 0 ? `brightness(${(1 - fade).toFixed(3)})` : '';
+  }
   if (animation.elapsed >= HUB_DOOR_SWING_SECONDS + HUB_DOOR_HOLD_SECONDS) {
+    canvas.style.filter = '';
     hubMode = false;
     sceneMode = 'exam';
     if (ritualPresenceEntry) {
@@ -2846,6 +3244,8 @@ function stepHubDoor(animation) {
 
 // A fresh ticket (nothing played yet) is entered through its hub door.
 function atFreshTicket(view) {
+  // The corridor remains mandatory even with extra draws or spent Focus.
+  if (view.corridor_pending || choosingElective(view)) return true;
   return view.ticket_index > 0 && view.phase === 'Play' && view.turn === 1 && view.hand.length === 5
     && view.discard_count === 0 && view.exhaust_count === 0 && view.focus === 3;
 }
@@ -2941,7 +3341,9 @@ function stepEntryAnimation(time) {
     const beat = JSON.parse(wasm.door_beat(entryAnimation.elapsed));
     doorPoses = wasm.door_poses(beat.angle);
     const [startX, startZ, heading] = entryAnimation.startPose;
-    walkPose = [startX, startZ - beat.back, heading];
+    const turn = Math.atan2(Math.cos(heading), Math.sin(heading));
+    const align = reducedMotion ? 1 : Math.min(1, entryAnimation.elapsed / 0.35);
+    walkPose = [startX + (8 - startX) * align, startZ - beat.back, heading + turn * align];
     if (beat.done) enterExamFromHallway();
   } else {
     examEntryProgress = Math.min(1, entryAnimation.elapsed / 0.85);
@@ -3012,7 +3414,7 @@ function applyLanguage(code) {
 
 function setDisplayMode(mode) {
   displayMode = mode;
-  menuSession?.sync(uiLang, mode === 'braille', soundOn, resolutionLevel, qualityLevel, reducedMotion);
+  menuSession?.sync(uiLang, mode === 'braille', soundOn, resolutionLevel, qualityLevel, reducedMotion, Math.round(sound.getSpeechVolume() * 4), menuVoicePackState());
   resizePending = true;
   const url = new URL(location.href);
   if (mode === 'braille') url.searchParams.delete('mode');
@@ -3035,6 +3437,7 @@ function restartRun() {
     show();
     return;
   }
+  ending.close();
   save = retry ?? newLocalizedGame(seed);
   persist();
   selectedUid = null;
@@ -3053,7 +3456,7 @@ function restartRun() {
 function clickSceneAction(id, view) {
   if (defeatSequence) return;
   if (view.phase === 'RunDone') {
-    restartRun();
+    showEnding();
   } else if (id === 300) {
     if (view.phase === 'Reward') dispatch({ TakeReward: { card_def_id: null } });
     else if (hasLegal(view, 'AskForFifth')) dispatch('AskForFifth');
@@ -3103,6 +3506,8 @@ function onScenePick(id, view, inspectFirst = false) {
     if (button.kind === 'justify') dispatch('JustifyObjection');
     else if (button.kind === 'retract') crossOutStep();
     else clickSceneAction({ end: 300, submit: 301, cancel: 302 }[button.kind], view);
+  } else if (id >= 7660 && id <= 7666) {
+    inspectEmptyChair();
   }
 }
 
@@ -3227,7 +3632,7 @@ function finishCardDrag(event) {
 
 function openMenu(screen) {
   graphicsRenderer?.invalidateHistory();
-  menuSession.sync(uiLang, displayMode === 'braille', soundOn, resolutionLevel, qualityLevel, reducedMotion);
+  menuSession.sync(uiLang, displayMode === 'braille', soundOn, resolutionLevel, qualityLevel, reducedMotion, Math.round(sound.getSpeechVolume() * 4), menuVoicePackState());
   menuSession.open(screen);
   menuOpen = true;
   cancelDragAndHover();
@@ -3279,6 +3684,7 @@ function runMenuEffect(effect) {
   else if (effect.startsWith('quality:')) setDetail(QUALITY_KEY, Number(effect.slice(8)));
   else if (effect.startsWith('motion:')) setReducedMotion(effect === 'motion:reduced');
   else if (effect.startsWith('sound:')) setSound(effect === 'sound:on');
+  else if (effect.startsWith('speech-volume:')) sound.setSpeechVolume(Number(effect.slice(15)) / 4);
 }
 
 function menuKey(event) {
@@ -3293,22 +3699,25 @@ function startInteriorWalk() {
   interiorFrame = requestAnimationFrame(stepInteriorWalk);
 }
 
-function leaveInterior() {
-  heldWalkKeys.clear();
-  journeyDoor = null;
-  if (openingJourney) { openingJourney = false; interiorWalk = null; sceneMode = 'menu'; openMenu('main'); return; }
-  if (interiorFromHallway && walkSession) {
-    interiorFromHallway = false;
-    interiorWalk = null;
-    sceneMode = 'hallway';
-    walkMessage = walkHint();
-    show();
-    return;
-  }
-  interiorFromHallway = false;
-  sceneMode = 'menu';
+function journeyRoute() {
+  if (!openingJourney || !interiorWalk) return '';
+  const view = currentView();
+  const branch = hubMode && !view?.corridor_pending && !view?.night_corridor_pending
+    && ['Dormant', 'Returned'].includes(view?.register_errand);
+  return interiorWalk.route(branch);
+}
+
+function returnToHallway(side) {
+  openingJourney = false;
   interiorWalk = null;
-  openMenu('main');
+  sceneMode = 'hallway';
+  if (side) walkSession.place(61, 0, Math.PI);
+  else walkSession.place(8, -4.8, Math.PI / 2);
+  walkPose = JSON.parse(walkSession.pose());
+  walkCameraPitch = 0;
+  manualWalk = true;
+  walkMessage = walkHint();
+  sound.scene('hallway', menuOpen);
 }
 
 // The leaves swing open first; the next place appears only once they are open.
@@ -3336,14 +3745,26 @@ function stepJourneyDoor() {
   }
   journeyDoor = null;
   if (sceneMode === 'entrance') { interiorWalk = new wasm.InteriorWalk(); sceneMode = 'interior'; }
-  else { openingJourney = false; interiorWalk = null; sceneMode = 'hallway'; sound.scene('hallway', menuOpen); }
+  else returnToHallway(false);
   show();
 }
 
 function advanceJourney() {
-  if (!openingJourney || !interiorWalk?.near_forward_exit() || journeyDoor) return;
+  const route = journeyRoute();
+  if (!route || route === 'locked' || journeyDoor || menuOpen) return;
   heldWalkKeys.clear();
   sound.sfx('sfx_door_open', 0.7);
+  if (route === 'branch') {
+    returnToHallway(true);
+    show();
+    return;
+  }
+  if (route === 'street') {
+    interiorWalk = wasm.InteriorWalk.doorstep();
+    sceneMode = 'entrance';
+    show();
+    return;
+  }
   journeyDoor = { start: performance.now() };
   stepJourneyDoor();
 }
@@ -3357,7 +3778,12 @@ function stepInteriorWalk(time) {
   const side = Number(heldWalkKeys.has('KeyD')) - Number(heldWalkKeys.has('KeyA'));
   const yaw = Number(heldWalkKeys.has('ArrowRight')) - Number(heldWalkKeys.has('ArrowLeft'));
   const pitch = Number(heldWalkKeys.has('ArrowUp')) - Number(heldWalkKeys.has('ArrowDown'));
-  interiorWalk.advance(forward, side, dt);
+  if (forward || side) {
+    const before = interiorWalk.camera();
+    interiorWalk.advance(forward, side, dt);
+    const after = interiorWalk.camera();
+    walkSound(before[0], before[2], after[0], after[2]);
+  }
   interiorWalk.look(yaw * 1.9 * dt, pitch * 1.2 * dt);
   const roomSounds = interiorWalk.take_sounds();
   if (roomSounds & 1) sound.sfxBehind('sfx_door_close', 0.32, 0.8);
@@ -3369,11 +3795,14 @@ function stepInteriorWalk(time) {
 }
 
 function startGame() {
+  openingJourney = false;
+  interiorWalk = null;
+  journeyDoor = null;
+  walkCameraPitch = 0;
   if (params.get('interior') === '1') {
     menuOpen = false;
     heldWalkKeys.clear();
     interiorWalk = new wasm.InteriorWalk();
-    interiorFromHallway = false;
     sceneMode = 'interior';
     show();
     return;
@@ -3410,7 +3839,7 @@ function startGame() {
   notebookAtDesk = false;
   coinOpen = false;
   pavelOpen = false;
-  if (currentView()?.archive_pending || currentView()?.night_corridor_pending || currentView()?.night_escape_pending || ['Seeking', 'Reviewed', 'Enrolled', 'Graduated'].includes(currentView()?.register_errand)) {
+  if (currentView()?.corridor_pending || choosingElective(currentView()) || currentView()?.archive_pending || currentView()?.night_corridor_pending || currentView()?.night_escape_pending || ['Seeking', 'Reviewed', 'Enrolled', 'Graduated'].includes(currentView()?.register_errand)) {
     startHub();
     show();
     return;
@@ -3452,6 +3881,7 @@ function quitToMenu(force = false) {
     }
   }
 
+  ending.close();
   // End the current game so starting from the main menu begins a new run.
   save = newLocalizedGame(BigInt((Date.now() & 0xffffffff) >>> 0));
   persist();
@@ -3556,6 +3986,24 @@ function lookTick(time) {
   } else {
     examCameraYaw = clampExamYaw(examCameraYaw + yaw * LOOK_YAW_SPEED * dt);
     examCameraPitch = Math.max(-0.55, Math.min(0.55, examCameraPitch - pitch * LOOK_PITCH_SPEED * dt));
+    // T065.2: straining to turn all the way around at the commission table
+    // draws the answer from behind the player (once per run).
+    if ((currentView()?.ticket_index ?? -1) !== 3) {
+      chairTurnDone = false;
+      chairYawHeldMs = 0;
+    } else if (!chairTurnDone) {
+      if (Math.abs(examCameraYaw) >= EXAM_YAW_LIMIT - 1e-6 && yaw !== 0) {
+        chairYawHeldMs += dt * 1000;
+        if (chairYawHeldMs > 700) {
+          chairTurnDone = true;
+          setStatus(labels.msg_chair_turned);
+          sound.sfxBehind('footstep_corridor', 0.4);
+          show();
+        }
+      } else {
+        chairYawHeldMs = 0;
+      }
+    }
   }
   const view = currentView();
   if (view) void queueGraphics(view);
@@ -3575,7 +4023,16 @@ function applyKeyboardLook(event) {
 
 function onKeyDown(event) {
   if (!bootEl.classList.contains('is-done')) return;
-  if (defeatSequence) { event.preventDefault(); return; }
+  if (ending.open) {
+    // Native dialog handles Tab, Enter, Space and Escape.
+    if (event.repeat) event.preventDefault();
+    return;
+  }
+  if (defeatSequence) {
+    event.preventDefault();
+    if (!event.repeat && ['Escape', 'Enter', 'Space'].includes(event.code)) showEnding();
+    return;
+  }
   if (event.altKey || event.ctrlKey || event.metaKey) return;
   if (registerStand) {
     event.preventDefault();
@@ -3598,16 +4055,14 @@ function onKeyDown(event) {
     return;
   }
   if (sceneMode === 'interior' || sceneMode === 'entrance') {
+    if (journeyDoor) { event.preventDefault(); return; }
     if (event.code === 'Escape') {
       event.preventDefault();
       heldWalkKeys.clear();
       openMenu('pause');
-    } else if ((event.code === 'KeyE' || event.code === 'Enter') && openingJourney && interiorWalk?.near_forward_exit()) {
+    } else if ((event.code === 'KeyE' || event.code === 'Enter') && journeyRoute()) {
       event.preventDefault();
       advanceJourney();
-    } else if ((event.code === 'KeyE' || event.code === 'Enter') && interiorFromHallway && interiorWalk?.near_exit()) {
-      event.preventDefault();
-      leaveInterior();
     } else if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(event.code)) {
       event.preventDefault();
       journeyHelpVisible = false;
@@ -3667,7 +4122,11 @@ function onKeyDown(event) {
     return;
   }
   if (archiveOpen) {
-    if (event.code === 'Digit1' || event.code === 'Numpad1') { event.preventDefault(); dispatch('RequestRelease'); }
+    if (event.code === 'Digit1' || event.code === 'Numpad1') {
+      event.preventDefault();
+      if (!reducedMotion && !archiveProcedureDone) { archiveOpen = false; walkMessage = labels.msg_archive_drying; show(); return; }
+      dispatch('RequestRelease');
+    }
     else if (event.code === 'Digit2' || event.code === 'Numpad2') { event.preventDefault(); dispatch('AcceptEnrollment'); }
     return;
   }
@@ -3692,12 +4151,21 @@ function onKeyDown(event) {
   }
   if (sceneMode === 'hallway' && preparing()) {
     const digit = /^(?:Digit|Numpad)([0-9])$/.exec(event.code);
-    if (digit) {
+    if (digit && !event.repeat) {
       event.preventDefault();
       const number = Number(digit[1]);
       takePage(number === 0 ? -1 : number - 1);
     }
     return;
+  }
+  if (sceneMode === 'exam' && currentView()?.away_exploring) {
+    const awayDigit = /^(?:Digit|Numpad)([0-3])$/.exec(event.code);
+    if (awayDigit) {
+      event.preventDefault();
+      const actions = ['ReturnToSeat', 'InspectAwayDesk', 'InspectAwayDesks', 'InspectAwayRadiator'];
+      dispatch(actions[Number(awayDigit[1])]);
+      return;
+    }
   }
   if (applyKeyboardLook(event)) return;
   if (event.repeat) return;
@@ -3709,6 +4177,43 @@ function onKeyDown(event) {
       manualWalk = true;
       heldWalkKeys.add(event.code);
       startHallwayWalk();
+      return;
+    }
+    // W053 quick-walk: after the corridor loop is known, T walks straight
+    // to the next door (presentation only — core state untouched, optional
+    // inspections remain available on foot).
+    if (event.code === 'KeyT' && hubMode && !entryAnimation && currentView()?.corridor_looped
+        && !currentView().archive_pending && !currentView().night_escape_pending && !currentView().night_corridor_pending) {
+      event.preventDefault();
+      const x = HUB_DOOR_X[currentView().ticket_index - 1];
+      if (x === undefined) return;
+      heldWalkKeys.clear();
+      walkSession.place(x, 0.4, Math.PI / 2);
+      walkPose = JSON.parse(walkSession.pose());
+      walkCameraPitch = 0;
+      manualWalk = true;
+      walkMessage = walkHint();
+      show();
+      return;
+    }
+    if (event.code === 'KeyL' && (currentView()?.corridor_pending || currentView()?.night_corridor_pending || currentView()?.night_escape_pending)) {
+      event.preventDefault();
+      dispatch('ListenDoor');
+      return;
+    }
+    if (event.code === 'KeyB' && currentView()?.corridor_pending) {
+      event.preventDefault();
+      dispatch('InspectBlackboard');
+      return;
+    }
+    if (/^Digit[1-3]$/.test(event.code) && currentView()?.board_seen && !currentView()?.board_answered && currentView()?.corridor_pending) {
+      event.preventDefault();
+      dispatch({ BoardCorrectionAnswer: { choice: Number(event.code.slice(-1)) } });
+      return;
+    }
+    if (event.code === 'KeyH' && currentView()?.night_corridor_pending) {
+      event.preventDefault();
+      dispatch(event.shiftKey ? 'RadiatorNotes' : 'RadiatorRest');
       return;
     }
     if (event.code === 'KeyC' && nightPresence()) {
@@ -3743,7 +4248,7 @@ function onKeyDown(event) {
       else if (nearExitDoor()) attemptCorridorExit();
       else if (hubMode) enterHubDoor();
       else if (waitingAtDoor) openExamDoor();
-      else approachExamDoor();
+      else if (event.code === 'Enter' || wasm.door_ticket_at(walkPose[0], walkPose[1]) === 0) approachExamDoor();
       return;
     }
     if (!['KeyM', 'KeyB'].includes(event.code)) return;
@@ -3751,12 +4256,30 @@ function onKeyDown(event) {
   if (event.code === 'Space' || event.code === 'Enter') {
     event.preventDefault();
     const view = currentView();
-    if (view?.phase === 'RunDone') restartRun();
+    if (view?.phase === 'RunDone') showEnding();
     else if (event.code === 'Enter') confirmOrDismiss(); // Enter only confirms; ending a turn takes a deliberate Space
     else if (view?.phase === 'Reward') dispatch({ TakeReward: { card_def_id: null } });
     else if (hasLegal(view, 'AskForFifth')) dispatch('AskForFifth');
     else if (hasLegal(view, 'EndTurn')) dispatch('EndTurn');
   } else if (/^Digit[1-9]$/.test(event.code)) {
+    // W093/W035 surgery keys in Reward: 7 fortify defense, 8 deepening
+    // theorem, 9 twin_proof direct_proof (one per visit, core-validated).
+    {
+      const viewNow = currentView();
+      const surgeryMap = { Digit7: ['defense', 'fortify'], Digit8: ['theorem', 'deepening'], Digit9: ['direct_proof', 'twin_proof'] };
+      const hit = surgeryMap[event.code];
+      if (hit && viewNow?.phase === 'Reward' && viewNow.legal?.some((a) => a?.ApplySurgery?.card_def_id === hit[0] && a.ApplySurgery.modification === hit[1])) {
+        dispatch({ ApplySurgery: { card_def_id: hit[0], modification: hit[1] } });
+        return;
+      }
+    }
+    // Duel parity: at the sign-or-fifth decision point with the alternative
+    // on offer, 1 accepts and 2 declines it (timeline promises exactly this).
+    const view = currentView();
+    if (view?.alternative_offered && (event.code === 'Digit1' || event.code === 'Digit2')) {
+      dispatch(event.code === 'Digit1' ? 'AcceptAlternative' : 'DeclineAlternative');
+      return;
+    }
     chooseHand(Number(event.code.slice(-1)) - 1);
   } else if (event.code === 'Tab') {
     // Arrow keys already turn the head in the exam room; Tab walks the hand.
@@ -3767,16 +4290,60 @@ function onKeyDown(event) {
   } else if (event.code === 'KeyO') {
     dismissSpeech();
   } else if (event.code === 'KeyQ') {
-    laneAction('q');
+    laneAction('q', event.shiftKey);
   } else if (event.code === 'KeyW') {
-    laneAction('w');
+    laneAction('w', event.shiftKey);
   } else if (event.code === 'KeyE') {
-    laneAction('e');
+    laneAction('e', event.shiftKey);
   } else if (event.code === 'KeyS') {
     const view = currentView();
     if (hasLegal(view, 'SubmitTicket')) dispatch('SubmitTicket');
   } else if (event.code === 'KeyJ') {
     if (hasLegal(currentView(), 'JustifyObjection')) dispatch('JustifyObjection');
+  } else if (event.code === 'KeyX') {
+    // W026: contest the supporting premise of the first supported claim.
+    const view = currentView();
+    const argument = (view?.arguments ?? []).find((a) => a.owner === 'Examiner' && a.standing > 0 && a.support_premise);
+    if (argument && selectedUid != null && view.legal?.some((a) => a?.ContestSupport?.argument_id === argument.id && a.ContestSupport.instance_id === selectedUid)) {
+      dispatch({ ContestSupport: { instance_id: selectedUid, argument_id: argument.id } });
+    }
+  } else if (event.code === 'KeyF') {
+    // Duel parity with the console `concede` command: first standing
+    // examiner argument, 1 Focus, distinct from contesting or ignoring.
+    const view = currentView();
+    const argument = (view?.arguments ?? []).find((a) => a.owner === 'Examiner' && a.standing > 0);
+    if (argument && view.legal?.some((a) => a?.ConcedeArgument?.argument_id === argument.id)) {
+      dispatch({ ConcedeArgument: { argument_id: argument.id } });
+    }
+  } else if (event.code === 'KeyI') {
+    // Insight: I delays the first standing examiner argument;
+    // Shift+I redirects it to the next unsolved lane (console `insight`).
+    const view = currentView();
+    const argument = (view?.arguments ?? []).find((a) => a.owner === 'Examiner' && a.standing > 0);
+    if (argument) {
+      if (event.shiftKey) {
+        const order = ['Left', 'Center', 'Right'];
+        const nextLane = order.map((_, i) => order[(order.indexOf(argument.lane) + 1 + i) % 3])
+          .find((lane) => lane !== argument.lane && view.questions.some((q) => q.lane === lane && !q.solved));
+        if (nextLane && view.legal?.some((a) => a?.SpendInsight?.argument_id === argument.id && a.SpendInsight.redirect_lane === nextLane)) {
+          dispatch({ SpendInsight: { argument_id: argument.id, redirect_lane: nextLane } });
+        }
+      } else if (view.legal?.some((a) => a?.SpendInsight?.argument_id === argument.id && !a.SpendInsight.redirect_lane)) {
+        dispatch({ SpendInsight: { argument_id: argument.id, redirect_lane: null } });
+      }
+    }
+  } else if (event.code === 'KeyV') {
+    const view = currentView();
+    const argument = (view?.arguments ?? []).find((a) => a.owner === 'Student' && a.standing > 0);
+    if (argument) {
+      if (event.shiftKey) {
+        if (view.legal?.some((a) => a?.WithdrawStudentArgument?.argument_id === argument.id)) {
+          dispatch({ WithdrawStudentArgument: { argument_id: argument.id } });
+        }
+      } else if (view.legal?.some((a) => a?.ReinforceArgument?.argument_id === argument.id)) {
+        dispatch({ ReinforceArgument: { argument_id: argument.id } });
+      }
+    }
   } else if (event.code === 'KeyR') {
     crossOutStep();
   } else if (event.code === 'KeyM') {
@@ -3793,7 +4360,7 @@ const bootEl = document.getElementById('boot');
 function bootTitle() {
   document.getElementById('boot-title').textContent = uiLang === 'ru' ? 'ЭКЗАМЕН' : 'AN EXAM';
   document.getElementById('boot-version').textContent = uiLang === 'ru'
-    ? `версия ${GAME_VERSION} альфа` : `v${GAME_VERSION} alpha`;
+    ? `версия ${GAME_VERSION} бета` : `v${GAME_VERSION} beta`;
 }
 
 // Stored choice, else the browser locale (Russian for ru*, English otherwise).
@@ -3886,7 +4453,7 @@ async function boot() {
   };
 
   graphicsView.addEventListener('pointerdown', (event) => {
-    if (defeatSequence) { event.preventDefault(); return; }
+    if (defeatSequence) { event.preventDefault(); showEnding(); return; }
     if (!event.isPrimary || event.button !== 0) return;
     if (gradebookDeparture || registerStand) return;
     if (sceneMode === 'intro') {
@@ -3897,8 +4464,8 @@ async function boot() {
     if (menuOpen || coinOpen || pavelOpen || noticeOpen || studentPaperOpen || registerOpen || archiveOpen || windowOpen || tieOpen || inventoryOpen || sceneMode === 'menu') return;
     const target = hudTargetAtPoint(event);
     const cell = pointerCell(event);
-    if (openingJourney && interiorWalk?.near_forward_exit()
-        && event.pointerType !== 'touch' && cell && cell.row === 1) {
+    const route = journeyRoute();
+    if (route && route !== 'locked' && cell && cell.row === (textPresenter.rows >= 7 ? textPresenter.rows - 4 : textPresenter.rows - 1)) {
       event.preventDefault();
       suppressNextClick = true;
       window.setTimeout(() => { suppressNextClick = false; }, 300);
@@ -3910,8 +4477,7 @@ async function boot() {
       event.preventDefault();
       suppressNextClick = true;
       window.setTimeout(() => { suppressNextClick = false; }, 300);
-      if (openingJourney && interiorWalk?.near_forward_exit()) advanceJourney();
-      else if (interiorFromHallway && interiorWalk?.near_exit()) leaveInterior();
+      if (route && route !== 'locked') advanceJourney();
       else { heldWalkKeys.clear(); openMenu('pause'); }
       return;
     }
@@ -3937,6 +4503,17 @@ async function boot() {
     }
     const touchControl = event.pointerType === 'touch' && (target
       || (sceneMode === 'exam' && compactCardGridVisible() && cell && touchStripContains(cell.column, cell.row, textPresenter.columns, textPresenter.rows, touchStripCardCount())));
+    // W015: long-press inspect — Rust computes the detail text
+    // (wasm.exam_inspect); JS only forwards the cell and shows it.
+    if (sceneMode === 'exam' && target && (target.kind === 'card' || target.kind === 'lane')) {
+      const inspectCell = cell;
+      const inspectPointer = event.pointerId;
+      window.setTimeout(() => {
+        if (pointerLook?.pointerId !== inspectPointer || pointerLook.moved) return;
+        const reply = JSON.parse(wasm.exam_inspect(viewCache.json, examInput(textPresenter.columns, textPresenter.rows), inspectCell.column, inspectCell.row));
+        if (reply?.text) setStatus(reply.text);
+      }, 450);
+    }
     const view = currentView();
     if (target?.kind === 'card' && !retractSelect && view?.phase !== 'Reward' && view?.hand[target.index]?.playable) {
       cardDrag = { pointerId: event.pointerId, index: target.index, startX: event.clientX, startY: event.clientY, active: false, x: 0, y: 0 };
@@ -3969,7 +4546,7 @@ async function boot() {
       const cell = pointerCell(event);
       const view = currentView();
       if (!cell || !view || !prepReady()) return;
-      const hit = wasm.prep_target_aspect(textPresenter.columns, textPresenter.rows, view.reward_choices.length, graphicsView.clientWidth / Math.max(1, graphicsView.clientHeight), cell.column, cell.row);
+      const hit = pageTarget(view, cell);
       const next = hit >= 0 ? hit : null;
       graphicsView.style.cursor = next === null ? '' : 'pointer';
       if (next !== prepHover) {
@@ -4076,6 +4653,7 @@ async function boot() {
   graphicsView.addEventListener('lostpointercapture', (event) => { if (!stopTouchHubWalk(event)) finishPointerLook(event, false); });
 
   graphicsView.addEventListener('click', async (event) => {
+    if (ending.open || defeatSequence) return;
     if (registerStand) {
       finishRegisterStand();
       return;
@@ -4098,7 +4676,7 @@ async function boot() {
       const cell = pointerCell(event);
       const view = currentView();
       if (cell && view) {
-        const hit = wasm.prep_target_aspect(textPresenter.columns, textPresenter.rows, view.reward_choices.length, graphicsView.clientWidth / Math.max(1, graphicsView.clientHeight), cell.column, cell.row);
+        const hit = pageTarget(view, cell);
         if (hit >= 0) takePage(hit < view.reward_choices.length ? hit : -1);
       }
       return;
@@ -4123,7 +4701,12 @@ async function boot() {
       }
       if (archiveOpen) {
         const rect = graphicsView.getBoundingClientRect();
-        dispatch(event.clientX < rect.left + rect.width / 2 ? 'RequestRelease' : 'AcceptEnrollment');
+        if (event.clientX < rect.left + rect.width / 2) {
+          if (!reducedMotion && !archiveProcedureDone) { archiveOpen = false; walkMessage = labels.msg_archive_drying; show(); return; }
+          dispatch('RequestRelease');
+        } else {
+          dispatch('AcceptEnrollment');
+        }
         return;
       }
       if (tieOpen) {

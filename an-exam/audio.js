@@ -1,23 +1,21 @@
 // Sound is presentation glue: Rust selects speech, the browser plays files. Everything is silent until the first user gesture (browser policy)
 // and never throws, so a missing file or a blocked player cannot stop the game.
 
-const LOOPS = { music: './audio/pressure.opus', hum: './audio/hum.opus', walking: './audio/walking.opus' };
+const LOOPS = {
+  wind: './audio/forest_wind.opus', courtyard: './audio/courtyard.opus',
+  hall: './audio/hum.opus', desk: './audio/lecture_room.opus',
+  walking: './audio/walking.opus', examMusic: './audio/pressure.opus',
+};
 const SFX = [
   'sfx_door_open', 'sfx_door_close', 'deadline_tick', 'grade_stamp', 'page_turn',
-  'pen_write', 'chalkboard', 'ui_click', 'footstep_corridor', 'sfx_bong',
-  'sfx_paper_rustle', 'sfx_glass_clink', 'repair_knock',
+  'pen_write', 'chalkboard', 'ui_click', 'footstep_corridor', 'footstep_left', 'sfx_bong',
+  'sfx_paper_rustle', 'sfx_glass_clink', 'repair_knock', 'card_play', 'floor_fall',
 ];
-// Short, low-level loss tails keyed by the failed ticket, in campaign order.
-// They are intentionally tonal and quiet so they remain an optional aftersound.
-const DEFEAT_TAILS = [
-  { frequency: 43, cutoff: 150, type: 'sine', duration: 7.5 },
-  { frequency: 37, cutoff: 190, type: 'triangle', duration: 9 },
-  { frequency: 51, cutoff: 230, type: 'sawtooth', duration: 8 },
-  { frequency: 32, cutoff: 125, type: 'sawtooth', duration: 10 },
-];
-
-// Loudness per scene: [exam music, hum, walking music], ducked in menus.
-const MIX = { intro: [0, 0, 0], menu: [0, 0, 0], hallway: [0, 0.12, 0], exam: [0.16, 0.07, 0], journey: [0, 0, 0.45] };
+const MIX = {
+  intro: { courtyard: 0.42 }, menu: { courtyard: 0.4 }, entrance: { wind: 0.36, walking: 0.34 },
+  interior: { hall: 0.38, walking: 0.34 }, hallway: { hall: 0.42 }, exam: { desk: 0.28, examMusic: 0.16 },
+  ending: { hall: 0.22 }, outside: { courtyard: 0.48 },
+};
 const DUCK = 0.35;
 
 // Rust owns the room presets and send levels; this host only plays them.
@@ -36,11 +34,8 @@ const loops = {};
 const samples = {};
 const activeShots = new Set();
 const spatialShots = new Map();
-const activeVoice = new Set();
-const speechOscillators = new Set();
 let voice = null;
 let speechClip = null;
-let systemSpeech = null;
 let speechGeneration = 0;
 let voicePackPromise = null;
 let voiceBundle = null;
@@ -53,6 +48,25 @@ export function setVoiceCatalogFactory(factory) {
   voicePackPromise = null;
   voiceBundle = null;
   voiceBundlePromise = null;
+}
+let speechVolume = (() => {
+  try {
+    const raw = globalThis.localStorage?.getItem('an-exam-speech-volume');
+    const stored = raw == null ? NaN : Number(raw);
+    return Number.isFinite(stored) && stored >= 0 && stored <= 1 ? stored : 1;
+  } catch { return 1; }
+})();
+export function setSpeechVolume(value) {
+  speechVolume = Math.max(0, Math.min(1, Number(value) || 0));
+  try { globalThis.localStorage?.setItem('an-exam-speech-volume', String(speechVolume)); } catch { /* optional */ }
+}
+export function getSpeechVolume() { return speechVolume; }
+let speechQueue = [];
+let activeSpeechPriority = 0;
+let voicePackState = 'idle';
+let voicePackInfo = { lines: 0, bytes: null };
+export function voicePackStatus() {
+  return { state: voicePackState, ...voicePackInfo };
 }
 let lastScene = null;
 let lastMenuOpen = false;
@@ -147,12 +161,8 @@ function roomSend(source, level, nodes) {
   nodes.push(send);
 }
 
-export function cancelSpeech() {
+function stopCurrentSpeech() {
   speechGeneration++;
-  if (systemSpeech) {
-    globalThis.speechSynthesis?.cancel();
-    systemSpeech = null;
-  }
   if (speechClip) {
     const { audio, nodes, objectUrl } = speechClip;
     speechClip = null;
@@ -160,50 +170,45 @@ export function cancelSpeech() {
     if (objectUrl) URL.revokeObjectURL(objectUrl);
     for (const node of nodes) { try { node.disconnect(); } catch { /* already disconnected */ } }
   }
-  for (const osc of speechOscillators) {
-    try { osc.stop(); } catch { /* already stopped */ }
-    activeVoice.delete(osc);
-  }
-  speechOscillators.clear();
+  activeSpeechPriority = 0;
+  duckLoops(false);
+}
+
+export function cancelSpeech() {
+  speechQueue = [];
+  stopCurrentSpeech();
+}
+
+function drainSpeechQueue() {
+  const next = speechQueue.shift();
+  if (next) void speakLine(...next);
 }
 
 // Presentation may animate a speaker for the actual recorded-voice duration.
 export function speechPlaying() {
-  return !!speechClip || !!systemSpeech;
-}
-
-// Some lines contain live question names or numbers and cannot be prerecorded.
-// Use a matching system voice when one is installed; never select an English
-// voice for Russian text. The older wordless voice remains the last fallback.
-function speakSystem(text, speaker, language) {
-  const synth = globalThis.speechSynthesis;
-  const Utterance = globalThis.SpeechSynthesisUtterance;
-  if (!synth || !Utterance) return false;
-  try {
-    const selected = synth.getVoices().find(item => item.localService !== false
-      && item.lang?.toLowerCase().split(/[-_]/)[0] === language);
-    if (!selected) return false;
-    const utterance = new Utterance(text);
-    utterance.lang = selected.lang;
-    utterance.voice = selected;
-    utterance.rate = speaker === 'pavel' ? 1.08 : speaker === '0' ? 0.98 : 0.88;
-    utterance.pitch = speaker === 'pavel' ? 1.3 : speaker === '0' ? 1 : 0.78;
-    utterance.onend = utterance.onerror = () => { if (systemSpeech === utterance) systemSpeech = null; };
-    systemSpeech = utterance;
-    synth.speak(utterance);
-    return true;
-  } catch { systemSpeech = null; return false; }
+  return !!speechClip;
 }
 
 function voicePack() {
-  voicePackPromise ??= Promise.resolve().then(() => fetch('./voice-pack/manifest.json'))
-    .then(response => response.ok ? response.json() : null)
-    .then(data => {
-      if (data?.version !== 1 || !Array.isArray(data.lines) || !voiceCatalogFactory) return null;
-      voiceBundle = data.bundle ?? null;
-      return voiceCatalogFactory(data);
-    })
-    .catch(() => null);
+  if (!voicePackPromise) {
+    voicePackState = 'loading';
+    voicePackPromise = Promise.resolve().then(() => fetch('./voice-pack/manifest.json'))
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (data?.version !== 1 || !Array.isArray(data.lines) || !voiceCatalogFactory) return null;
+        voiceBundle = data.bundle ?? null;
+        const bundledBytes = voiceBundle?.entries
+          ? Object.values(voiceBundle.entries).reduce((sum, bounds) => sum + (bounds?.[1] ?? 0), 0)
+          : null;
+        voicePackInfo = { lines: data.lines.length + (data.fragments?.length ?? 0), bytes: bundledBytes || null };
+        return voiceCatalogFactory(data);
+      })
+      .then(catalog => {
+        voicePackState = catalog ? 'ready' : 'unavailable';
+            return catalog;
+      })
+      .catch(() => { voicePackState = 'unavailable'; return null; });
+  }
   return voicePackPromise;
 }
 
@@ -250,23 +255,44 @@ async function voiceSource(name, stillCurrent) {
 
 // Exact recordings take priority; parameterised lines can use recorded pieces.
 // A newer line, mute or scene change cancels pending work.
-export async function speakLine(text, speaker, language, kindness = 0, enabled = true, lowFallback = false) {
-  cancelSpeech();
+// V013: priority 2 (objection/verdict) preempts; priority 1 lines queue
+// (max 2 pending) behind a playing line and are dropped when the queue is
+// full or on any cancel/scene change.
+export async function speakLine(text, speaker, language, kindness = 0, enabled = true, lowFallback = false, priority = 1) {
+  // Lower-priority commentary queues (bounded) behind a playing
+  // objection/verdict; equal-or-higher priority preempts as before.
+  if (speechClip && priority < activeSpeechPriority) {
+    if (speechQueue.length < 2) {
+      speechQueue.push([text, speaker, language, kindness, enabled, lowFallback, priority]);
+      return true;
+    }
+    return false;
+  }
+  pendingSpeechPriority = priority;
+  return speakLineNow(text, speaker, language, kindness, enabled, lowFallback);
+}
+
+let pendingSpeechPriority = 1;
+async function speakLineNow(text, speaker, language, kindness = 0, enabled = true, lowFallback = false) {
+  stopCurrentSpeech();
+  activeSpeechPriority = pendingSpeechPriority;
   if (!unlocked || muted || !text || !enabled) return false;
   const generation = speechGeneration;
   const fallback = () => {
-    if (generation === speechGeneration && !muted) {
-      if (speakSystem(text, String(speaker), language)) return;
-      if (lowFallback) lowVoiceMumble(text);
-      else mumble(text, kindness);
+    // Never fall back to the OS default voice (macOS speechSynthesis); use
+    // quiet in-game pen foley when a recording is unavailable.
+    if (generation === speechGeneration && !muted && speechVolume > 0) {
+      sfx('pen_write', 0.14 * speechVolume);
     }
   };
   if (language !== 'ru') { fallback(); return false; }
   const pack = await voicePack();
   if (generation !== speechGeneration || muted) return false;
   let files = null;
-  try { files = pack ? JSON.parse(pack.resolve(text, String(speaker))) : null; }
-  catch { /* Invalid catalog or missing adapter falls back to system speech. */ }
+  try {
+    files = pack ? JSON.parse(pack.resolve(text, String(speaker))) : null;
+  }
+  catch { /* Invalid catalog or missing adapter falls back to pen foley. */ }
   if (!files) { fallback(); return false; }
   const profile = acoustics.voices[speaker];
   if (!profile) { fallback(); return false; }
@@ -293,7 +319,7 @@ export async function speakLine(text, speaker, language, kindness = 0, enabled =
       const source = voice.createMediaElementSource(audio);
       const high = voice.createBiquadFilter(); high.type = 'highpass'; high.frequency.value = profile.high;
       const low = voice.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = profile.low;
-      const dry = voice.createGain(); dry.gain.value = profile.gain;
+      const dry = voice.createGain(); dry.gain.value = profile.gain * speechVolume;
       nodes.push(source, high, low, dry);
       source.connect(high).connect(low);
       const position = lowFallback ? behindPosition() : profile.position;
@@ -313,10 +339,11 @@ export async function speakLine(text, speaker, language, kindness = 0, enabled =
         if (objectUrl) URL.revokeObjectURL(objectUrl);
         for (const node of nodes) { try { node.disconnect(); } catch { /* already disconnected */ } }
         if (index + 1 < files.length) void playPart(index + 1);
-        else cancelSpeech();
+        else { stopCurrentSpeech(); drainSpeechQueue(); }
       };
       await audio.play();
       if (generation !== speechGeneration || muted) { audio.pause(); return false; }
+      duckLoops(true);
       return true;
     } catch {
       if (speechClip?.audio === audio) speechClip = null;
@@ -350,6 +377,8 @@ export function unlock() {
   for (const [name, src] of Object.entries(LOOPS)) loops[name] = element(src, true);
   for (const name of SFX) samples[name] = element(`./audio/${name}.opus`, false);
   if (lastScene !== null) scene(lastScene, lastMenuOpen, lastEffectsOnly);
+  // V012: warm the pack cache during the gesture; startup already happened.
+  void voicePack();
 }
 
 export function setMuted(value) {
@@ -374,11 +403,7 @@ export function setMuted(value) {
     }
     activeShots.clear();
     spatialShots.clear();
-    for (const osc of activeVoice) {
-      try { osc.stop(); } catch { /* the oscillator may already have ended */ }
-    }
-    activeVoice.clear();
-  }
+  } else applyLoops();
 }
 
 export function sfx(name, volume = 0.6, rate = 1) {
@@ -472,134 +497,39 @@ export function scene(mode, menuOpen, effectsOnly = false) {
   lastMenuOpen = menuOpen;
   lastEffectsOnly = effectsOnly;
   configureRoom();
-  const [music, hum, walking] = MIX[mode] ?? [0, 0, 0];
-  const duck = muted || effectsOnly ? 0 : menuOpen ? DUCK : 1;
-  for (const [name, level] of [['music', music], ['hum', hum], ['walking', walking]]) {
-    const audio = loops[name];
-    if (!audio) continue;
-    audio.volume = level * duck;
-    if (muted || effectsOnly) audio.pause();
-    else if (level > 0 && audio.paused) audio.play().catch(() => {});
-    else if (level === 0 && !audio.paused) audio.pause();
-    if (name === 'walking' && mode !== 'journey') audio.currentTime = 0;
-  }
+  lastMixLevels = MIX[mode] ?? {};
+  applyLoops();
 }
 
-// The examiner's voice: no words, just a typed-speech mumble. Kind voices are
-// higher and softer, stern ones low and gruff. One blip per two letters,
-// timed to the typing speed of the speech box.
-export function mumble(text, kindness = 0) {
-  if (!unlocked || muted || !text) return;
-  try {
-    voice ??= new AudioContext();
-    const start = voice.currentTime + 0.03;
-    const base = 95 + 85 * kindness;
-    const letters = [...text];
-    for (let at = 0; at < letters.length && at < 140; at += 2) {
-      const letter = letters[at];
-      const when = start + at / 34;
-      if (/[\s.,!?:;—-]/.test(letter)) continue;
-      const pitch = base * (0.8 + (letter.codePointAt(0) % 9) / 14);
-      const osc = voice.createOscillator();
-      const filter = voice.createBiquadFilter();
-      const gain = voice.createGain();
-      osc.type = kindness > 0.5 ? 'triangle' : 'sawtooth';
-      osc.frequency.setValueAtTime(pitch, when);
-      osc.frequency.linearRampToValueAtTime(pitch * (kindness > 0.5 ? 1.12 : 0.9), when + 0.05);
-      filter.type = 'lowpass';
-      filter.frequency.value = kindness > 0.5 ? 900 : 520;
-      gain.gain.setValueAtTime(0.0001, when);
-      gain.gain.linearRampToValueAtTime(0.07, when + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.055);
-      osc.connect(filter).connect(gain).connect(voice.destination);
-      activeVoice.add(osc);
-      speechOscillators.add(osc);
-      osc.onended = () => { activeVoice.delete(osc); speechOscillators.delete(osc); };
-      osc.start(when);
-      osc.stop(when + 0.06);
-    }
-  } catch {
-    // Audio is optional.
+// Keep music and ambience below speech.
+let lastMixLevels = null;
+let speechDucked = false;
+function applyLoops() {
+  if (!lastMixLevels) return;
+  const duck = lastMenuOpen && lastScene !== 'menu' ? DUCK : 1;
+  for (const [name, audio] of Object.entries(loops)) {
+    const level = lastMixLevels[name] ?? 0;
+    audio.volume = level * duck * (speechDucked ? DUCK : 1);
+    if (muted || lastEffectsOnly || !level) {
+      if (!audio.paused) audio.pause();
+    } else if (audio.paused) audio.play().catch(() => {});
+    if (name === 'walking' && !level) audio.currentTime = 0;
   }
 }
-
-// A low, hollow voice answering from behind the player (T065).
-export function lowVoiceMumble(text) {
-  if (!unlocked || muted || !text) return;
-  try {
-    voice ??= new AudioContext();
-    const start = voice.currentTime + 0.05;
-    const base = 58;
-    const letters = [...text];
-    for (let at = 0; at < letters.length && at < 90; at += 2) {
-      const letter = letters[at];
-      const when = start + at / 28;
-      if (/[\s.,!?:;—-]/.test(letter)) continue;
-      const pitch = base * (0.85 + (letter.codePointAt(0) % 7) / 20);
-      const osc = voice.createOscillator();
-      const filter = voice.createBiquadFilter();
-      const gain = voice.createGain();
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(pitch, when);
-      osc.frequency.linearRampToValueAtTime(pitch * 0.95, when + 0.07);
-      filter.type = 'lowpass';
-      filter.frequency.value = 260;
-      gain.gain.setValueAtTime(0.0001, when);
-      gain.gain.linearRampToValueAtTime(0.08, when + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.075);
-      osc.connect(filter).connect(gain).connect(voice.destination);
-      activeVoice.add(osc);
-      speechOscillators.add(osc);
-      osc.onended = () => { activeVoice.delete(osc); speechOscillators.delete(osc); };
-      osc.start(when);
-      osc.stop(when + 0.08);
-    }
-  } catch {
-    // Audio is optional.
-  }
+function duckLoops(on) {
+  if (speechDucked === on) return;
+  speechDucked = on;
+  applyLoops();
 }
 
-// A quiet, filtered tail follows the locking door after a failed ticket. Each
-// examiner has a distinct low register; this is presentation only and never
-// feeds back into the rules or progression.
 export function defeatTail(ticketIndex) {
-  if (!unlocked || muted) return;
-  const profile = DEFEAT_TAILS[ticketIndex];
-  if (!profile) return;
-  try {
-    voice ??= new AudioContext();
-    const start = voice.currentTime + 0.04;
-    const end = start + profile.duration;
-    const osc = voice.createOscillator();
-    const filter = voice.createBiquadFilter();
-    const gain = voice.createGain();
-    osc.type = profile.type;
-    osc.frequency.setValueAtTime(profile.frequency, start);
-    osc.frequency.linearRampToValueAtTime(profile.frequency * 0.985, end);
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(profile.cutoff, start);
-    gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.024, start + 0.35);
-    gain.gain.setValueAtTime(0.024, end - 1.4);
-    gain.gain.exponentialRampToValueAtTime(0.0001, end);
-    osc.connect(filter).connect(gain).connect(voice.destination);
-    activeVoice.add(osc);
-    osc.onended = () => {
-      activeVoice.delete(osc);
-      for (const node of [osc, filter, gain]) {
-        try { node.disconnect(); } catch { /* audio cleanup is optional */ }
-      }
-    };
-    osc.start(start);
-    osc.stop(end + 0.02);
-  } catch {
-    // Audio is optional.
-  }
+  const rate = [1, 0.94, 0.88, 0.82][ticketIndex];
+  if (rate) sfx('floor_fall', 0.52, rate);
 }
 
 // A clock tick once a second while the last turn runs (loud, heavy mechanical tick).
 export function ticking(on) {
-  if (on && !muted && !tickTimer) tickTimer = setInterval(() => sfx('deadline_tick', 0.8), 1000);
+  if (on && !muted && !tickTimer) tickTimer = setInterval(() => sfx('deadline_tick', 0.38), 1000);
   else if (!on && tickTimer) {
     clearInterval(tickTimer);
     tickTimer = 0;

@@ -65,6 +65,37 @@ body { color: var(--error-paper); }
   pointer-events: none;
 }
 
+/* Duel v2 exchange timeline (D103): compact, bottom-anchored, portrait-safe. */
+#duel-timeline {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 6px);
+  max-width: min(92vw, 640px);
+  padding: 4px 10px;
+  background: rgba(16, 14, 10, 0.82);
+  border: 1px solid rgba(190, 60, 45, 0.55);
+  color: #e8ddc4;
+  font: 12px/1.45 "Ludus Mono", monospace;
+  text-align: center;
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#duel-timeline:empty {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  #duel-timeline {
+    font-size: 11px;
+    white-space: normal;
+    max-height: 3.2em;
+  }
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -175,3 +206,47 @@ body { color: var(--error-paper); }
   font-size: 12px;
   letter-spacing: 0.2em;
 }
+
+#ending {
+  width: min(92vw, 38rem);
+  max-height: 90dvh;
+  padding: clamp(18px, 4vw, 40px);
+  background: #e8dfc5;
+  color: #332d23;
+  border: 5px double #655b45;
+  font: 16px/1.55 "Ludus Mono", monospace;
+}
+#ending::backdrop { background: rgba(12, 16, 12, .84); }
+#ending.graduated {
+  margin: auto auto max(1rem, env(safe-area-inset-bottom));
+  width: min(94vw, 42rem);
+  max-height: 46dvh;
+  padding: clamp(13px, 2.4vw, 25px) clamp(18px, 4vw, 40px);
+  border-color: #b48942;
+  background: #f0dfb8;
+  box-shadow: 0 0 0 2px #4c2528, 0 8px 45px #18090bba;
+}
+#ending.graduated::backdrop {
+  background: linear-gradient(transparent 46%, #200b1499);
+}
+#ending.graduated #ending-title {
+  color: #773627;
+  letter-spacing: .12em;
+  margin-block: .4em;
+}
+#ending.graduated #ending-story { margin-block: .4em; }
+#ending.graduated .ending-actions { margin-top: .8em; }
+
+#ending-grades { padding-bottom: .6em; border-bottom: 1px solid #867759; }
+#ending-title { font-size: 1.3em; color: #8c3027; text-transform: uppercase; }
+.ending-actions { display: flex; flex-wrap: wrap; gap: .6em; margin-top: 1.5em; }
+.ending-actions button {
+  font: inherit;
+  cursor: pointer;
+  min-height: 44px;
+  padding: .5em 1em;
+  border: 1px solid #443d2f;
+  color: inherit;
+  background: transparent;
+}
+.ending-actions button:is(:hover, :focus-visible) { background: #343e32; color: #fff9de; }

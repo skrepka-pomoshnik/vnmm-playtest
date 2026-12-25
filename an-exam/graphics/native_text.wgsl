@@ -253,18 +253,20 @@ fn native_channel(color:u32,c:u32)->f32 {
   if color==0xffffffffu {return 0.0;}
   return t(5192u+((color>>(16u-8u*c))&255u));
 }
-// A smooth cell keeps the native ink/paper contrast, scaled per channel so the
-// cell's linear mean equals the source's (styled in reconstruction.rs).
+// Smooth cells keep their native pattern and source mean (reconstruction.rs).
 fn styled_cell(code:u32,pixels:array<vec3u,8>,ink:f32,native:Cell)->Cell {
   var fg=vec3u(0);var bg=vec3u(0);
   for(var c=0u;c<3u;c++){
     var sum=0.0;for(var i=0u;i<8u;i++){sum+=t(5192u+pixels[i][c]);}
     let ink_color=native_channel(native.foreground,c);let paper_color=native_channel(native.background,c);
     let native_sum=ink*ink_color+(8.0-ink)*paper_color;
-    // Match the continuous paper-contrast bound in reconstruction.rs.
     var paper=0u;
-    if grid.braille!=0u&&(native_sum<=1e-6||paper_color*8.0<native_sum*0.5) {paper=encode_scaled(sum*0.5,8.0);}
-    else if native_sum>1e-6 {paper=encode_scaled(paper_color*sum,native_sum);}
+    if grid.braille!=0u {
+      // Lower the amplitude of moving dots on nearly flat inputs.
+      var ratio=0.5;
+      if native_sum>1e-6 {ratio=max(0.5,paper_color*8.0/native_sum);}
+      paper=encode_scaled(sum*(0.35+0.65*ratio),8.0);
+    } else if native_sum>1e-6 {paper=encode_scaled(paper_color*sum,native_sum);}
     let s=solve_channel(sum,ink,8.0-ink,paper);fg[c]=s.x;bg[c]=s.y;
   }
   return Cell(code,packed(fg),packed(bg));

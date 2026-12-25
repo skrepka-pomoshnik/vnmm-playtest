@@ -2,6 +2,7 @@
 // Quiet time after the last GPU-glyph frame before its selectable text is written.
 export const OVERLAY_SETTLE_MS=50;
 export class TextPresenter {
+  #fontMeasurement = null;
   static async create(element) {
     const response=await fetch('./text.wasm');if(!response.ok)throw Error('Text mapper is missing. Run make web-text, then restart the game.');
     const {instance}=await WebAssembly.instantiate(await response.arrayBuffer(),{});
@@ -33,10 +34,21 @@ export class TextPresenter {
   }
   fontMetrics(mode=this.mode) {
     const style=getComputedStyle(this.element),font=`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+    const lineHeight=parseFloat(style.lineHeight),ratio=window.devicePixelRatio;
+    const fonts=document.fonts,ready=fonts?.status==='loaded'?fonts.ready:null;
+    const faces=ready?Array.from(fonts):[];
+    const cached=this.#fontMeasurement;
+    if(ready&&cached?.mode===mode&&cached.ratio===ratio&&cached.ready===ready&&
+       cached.metrics.font===font&&cached.metrics.lineHeight===lineHeight&&
+       cached.faces.length===faces.length&&faces.every((face,i)=>face===cached.faces[i])){
+      return {...cached.metrics};
+    }
     const ctx=document.createElement('canvas').getContext('2d');if(!ctx)throw Error('Font measurement is unavailable');ctx.font=font;
-    const cellWidth=ctx.measureText(mode==='braille'?'\u28ff':'M').width,lineHeight=parseFloat(style.lineHeight),spaceWidth=ctx.measureText(' ').width;
+    const cellWidth=ctx.measureText(mode==='braille'?'\u28ff':'M').width,spaceWidth=ctx.measureText(' ').width;
     if(mode==='braille')for(let code=0x2800;code<=0x28ff;code++)if(Math.abs(ctx.measureText(String.fromCodePoint(code)).width-cellWidth)>.01)throw Error('Braille presentation requires uniform glyph advances');
-    return {font,cellWidth,lineHeight,spaceWidth};
+    const metrics={font,cellWidth,lineHeight,spaceWidth};
+    this.#fontMeasurement=ready&&fonts.status==='loaded'&&fonts.ready===ready?{mode,ratio,ready,faces,metrics:{...metrics}}:null;
+    return metrics;
   }
   configureGlyphs(renderer,view,sharpness=1) {
     if(!renderer.glyphs)throw Error('GPU glyph presenter is not installed');

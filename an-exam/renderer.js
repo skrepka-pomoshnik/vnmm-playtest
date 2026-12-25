@@ -277,7 +277,7 @@ function makeHallwayAtlas(renderer, labels) {
   return ctx.getImageData(0, 0, renderer.scene.width, renderer.scene.height).data;
 }
 
-function drawQuestion(ctx, question, index, label, selected, paper) {
+function drawQuestion(ctx, question, index, label, selected, paper, threat = null) {
   const finish = tile(ctx, index, paper);
   const lane = question.lane_name || label.lane[index];
   boundedText(ctx, `${['Q', 'W', 'E'][index]} / ${lane.toUpperCase()}`, 12, 21, 168, 'bold 13px "Ludus Mono", monospace', COLORS.red);
@@ -334,6 +334,13 @@ function drawQuestion(ctx, question, index, label, selected, paper) {
     ctx.lineWidth = 5;
     ctx.strokeRect(6, 6, TILE_WIDTH - 12, TILE_HEIGHT - 12);
     boundedText(ctx, label.target_tag, 120, 21, 58, 'bold 10px "Ludus Mono", monospace', COLORS.red);
+  }
+  // The examiner's intention is stamped on the threatened sheet itself, so
+  // it reads without looking at the clock or the log (Fights Back 06).
+  if (threat && !question.solved) {
+    ctx.fillStyle = COLORS.red;
+    ctx.fillRect(8, 104, TILE_WIDTH - 16, 18);
+    boundedText(ctx, threat, 12, 117, TILE_WIDTH - 24, 'bold 11px "Ludus Mono", monospace', COLORS.paper);
   }
   finish();
 }
@@ -431,7 +438,14 @@ function makeAtlas(renderer, view, selectedUid, label) {
   ctx.fillRect(0, 0, width, height);
   for (let index = 0; index < LANES.length; index++) {
     const question = view.questions.find((entry) => entry.lane === LANES[index]);
-    if (question) drawQuestion(ctx, question, index, label, selectedUid != null && !question.solved, paper);
+    if (!question) continue;
+    let threat = null;
+    if (!question.solved && view.objection && view.objection.lane === question.lane) {
+      threat = `${label.objection} −${view.objection.regress}`;
+    } else if (!question.solved && view.pending_objection && view.pending_objection.lane === question.lane) {
+      threat = `${label.objection} −${view.pending_objection.rigor_loss} · T${view.pending_objection.due_turn}`;
+    }
+    drawQuestion(ctx, question, index, label, selectedUid != null && !question.solved, paper, threat);
   }
 
   const reward = view.phase === 'Reward';

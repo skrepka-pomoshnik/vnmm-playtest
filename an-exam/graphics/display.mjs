@@ -27,6 +27,7 @@ export function physicalDisplaySize(width,height,pixelRatio) {
 }
 
 export class DisplayCalibration {
+  #fontCalibration = null;
   constructor(pre,mode,gpuGlyphs,onChange) {
     this.pre=pre;this.mode=mode;this.gpuGlyphs=gpuGlyphs;this.revision=0;
     this.settings=displaySettings(location.search);
@@ -55,25 +56,39 @@ export class DisplayCalibration {
   open(open){this.panel.hidden=!open;this.toggle.setAttribute('aria-expanded',String(open));if(open)document.querySelector('#font').focus();}
   prepareFont() {
     let size=this.settings.font;
-    this.pre.style.fontSize=`${size}px`;
-    if(this.gpuGlyphs&&this.mode.value!=='rgb'){
-      const style=getComputedStyle(this.pre),ctx=document.createElement('canvas').getContext('2d');
-      if(!ctx)throw Error('Font measurement is unavailable');
-      ctx.font=`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-      const width=ctx.measureText(this.mode.value==='braille'?'\u28ff':'M').width,ratio=window.devicePixelRatio;
-      if(!Number.isFinite(width)||width<=0||!Number.isFinite(ratio)||ratio<=0)throw Error('Invalid display font or pixel ratio');
-      const target=Math.max(1,Math.round(width*ratio));
-      const estimate=size*target/(width*ratio);let bestError=Infinity;
-      for(let offset=-16;offset<=16;offset++){
-        const candidate=estimate+offset/128;
-        this.pre.style.fontSize=`${candidate}px`;
-        const measured=getComputedStyle(this.pre);
-        ctx.font=`${measured.fontStyle} ${measured.fontWeight} ${measured.fontSize} ${measured.fontFamily}`;
-        const error=Math.abs(ctx.measureText(this.mode.value==='braille'?'\u28ff':'M').width*ratio-target);
-        if(error<bestError){bestError=error;size=candidate;}
+    const mode=this.mode.value;
+    if(this.gpuGlyphs&&mode!=='rgb'){
+      const style=getComputedStyle(this.pre),ratio=window.devicePixelRatio;
+      const key=JSON.stringify([size,mode,ratio,style.fontFamily,style.fontStyle,style.fontWeight]);
+      // The ready promise tracks loading. Face identities also catch swaps of loaded fonts.
+      const fonts=document.fonts,ready=fonts.status==='loaded'?fonts.ready:null;
+      const faces=ready?Array.from(fonts):[];
+      const cached=this.#fontCalibration;
+      if(ready&&cached?.key===key&&cached.ready===ready&&
+         cached.faces.length===faces.length&&faces.every((face,i)=>face===cached.faces[i])){
+        size=cached.size;
+      }else{
+        this.pre.style.fontSize=`${size}px`;
+        const baseStyle=getComputedStyle(this.pre),ctx=document.createElement('canvas').getContext('2d');
+        if(!ctx)throw Error('Font measurement is unavailable');
+        ctx.font=`${baseStyle.fontStyle} ${baseStyle.fontWeight} ${baseStyle.fontSize} ${baseStyle.fontFamily}`;
+        const sample=mode==='braille'?'\u28ff':'M';
+        const width=ctx.measureText(sample).width;
+        if(!Number.isFinite(width)||width<=0||!Number.isFinite(ratio)||ratio<=0)throw Error('Invalid display font or pixel ratio');
+        const target=Math.max(1,Math.round(width*ratio));
+        const estimate=size*target/(width*ratio);let bestError=Infinity;
+        for(let offset=-16;offset<=16;offset++){
+          const candidate=estimate+offset/128;
+          this.pre.style.fontSize=`${candidate}px`;
+          const measured=getComputedStyle(this.pre);
+          ctx.font=`${measured.fontStyle} ${measured.fontWeight} ${measured.fontSize} ${measured.fontFamily}`;
+          const error=Math.abs(ctx.measureText(sample).width*ratio-target);
+          if(error<bestError){bestError=error;size=candidate;}
+        }
+        this.#fontCalibration=ready&&fonts.status==='loaded'&&fonts.ready===ready?{key,ready,faces,size}:null;
       }
-      this.pre.style.fontSize=`${size}px`;
     }
+    this.pre.style.fontSize=`${size}px`;
     this.pre.style.lineHeight=`${size}px`;
   }
   apply() {

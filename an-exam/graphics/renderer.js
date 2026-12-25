@@ -5,6 +5,9 @@ import {GpuGlyphPresenter} from './gpu_glyphs.js';
 export const DAMAGE_BOXES=4;
 // RGB study can use a native 4K grid; radiance consumes 16 bytes per pixel.
 const MAX_RENDER_PIXELS=8388608;
+const MOVERS_PER_GROUP=8;
+const TIMING_QUERIES=8;
+const TIMING_BYTES=TIMING_QUERIES*BigUint64Array.BYTES_PER_ELEMENT;
 // Half surface area of the union of two damage boxes (a===b: one box's own).
 function unionArea(boxes,a,b){
   const x=Math.max(boxes[a*8+4],boxes[b*8+4])-Math.min(boxes[a*8],boxes[b*8]);
@@ -96,6 +99,7 @@ export class WebGpuRenderer {
     let renderer;
     try {
     renderer=new WebGpuRenderer(canvas,adapter,device);
+    renderer.localBandDamage=/\bfn\s+moving_band_hits\s*\(/.test(shader);
     device.pushErrorScope('validation');
     const module=device.createShaderModule({code:shader,label:'ludus analytic trace'});
     const info=await module.getCompilationInfo();
@@ -148,8 +152,8 @@ export class WebGpuRenderer {
     this.boundsScratch=new Float32Array(6);this.oldBoundsScratch=new Float32Array(6);
     this.historyValid=false;
     if(device.features.has('timestamp-query')) {
-      this.timingQueries=device.createQuerySet({type:'timestamp',count:6});
-      this.timingBuffer=device.createBuffer({size:48,usage:GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC});
+      this.timingQueries=device.createQuerySet({type:'timestamp',count:TIMING_QUERIES});
+      this.timingBuffer=device.createBuffer({size:TIMING_BYTES,usage:GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC});
     }
   }
 
@@ -183,6 +187,15 @@ export class WebGpuRenderer {
       const leaf=this.nodeData[i*8+3];if(leaf)this.leaves[leaf-1]=i;else ancestors.push(i);
     }
     if(this.leaves.some(leaf=>leaf<0))throw Error('Every scene object needs one BVH leaf');
+    let movingStart=scene.nodes;
+    while(movingStart>0&&this.parents[movingStart-1]<0&&this.nodeData[(movingStart-1)*8+3]>0)movingStart--;
+    const movers=scene.nodes-movingStart;
+    // Keep the wire tree and its refit indices intact. Only the GPU upload
+    // inserts parents over consecutive root leaves in the moving suffix.
+    const groupedWords=(scene.nodes+Math.ceil(movers/MOVERS_PER_GROUP))*8;
+    const storageLimit=Math.min(d.limits.maxStorageBufferBindingSize,d.limits.maxBufferSize);
+    this.groupedNodes=movers>MOVERS_PER_GROUP&&groupedWords*4<=storageLimit
+      ?{start:movingStart,data:new Float32Array(groupedWords)}:null;
     this.frameUpload=new Float32Array(32+DAMAGE_BOXES*8+20);this.frame=this.frameUpload.subarray(0,32);
     if(scene.band)this.frameUpload.set(scene.band,32+DAMAGE_BOXES*8);
     this.frame.set(new Float32Array(packet,32,32));this.sceneExposure=this.frame[7];
@@ -194,7 +207,10 @@ export class WebGpuRenderer {
     };
     this.uniform=buffer(32,128,GPUBufferUsage.UNIFORM,this.frameUpload.byteLength);
     this.objects=buffer(scene.objectsOffset,scene.objects*96,GPUBufferUsage.STORAGE);
-    this.nodes=buffer(scene.nodesOffset,scene.nodes*32,GPUBufferUsage.STORAGE);
+    if(this.groupedNodes){
+      this.nodes=buffer(0,0,GPUBufferUsage.STORAGE,this.groupedNodes.data.byteLength);
+      this.uploadNodes(0,scene.nodes);
+    }else this.nodes=buffer(scene.nodesOffset,scene.nodes*32,GPUBufferUsage.STORAGE);
     this.lights=buffer(scene.lightsOffset,scene.lights*32,GPUBufferUsage.STORAGE);
     this.atlasFilter??=d.createSampler({magFilter:'linear',minFilter:'linear',mipmapFilter:'linear',addressModeU:'clamp-to-edge',addressModeV:'clamp-to-edge'});
     this.atlas=d.createTexture({size:[scene.width,scene.height],mipLevelCount:scene.levels.length,format:'rgba8unorm-srgb',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});
@@ -245,17 +261,25 @@ export class WebGpuRenderer {
     if(!Number.isFinite(time)||!Number.isInteger(selected)||selected<0||selected>0xffffff
       ||!Number.isInteger(shadowLights)||shadowLights<0||shadowLights>16||typeof reuse!=='boolean'
       ||faceDetail!==undefined&&!['full','adaptive','ellipsoid'].includes(faceDetail)) throw Error('Invalid frame options');
+    const hud=text?.hud;
+    if(hud!==undefined&&(!(hud instanceof Uint32Array)||hud.length!==text.columns*text.rows*3||
+      !text.glyphs||!this.glyphs||!text.surface||!this.textEncoder?.supportsSurface(text.mode))){
+      throw Error('HUD composition requires native GPU glyphs and three HUD words per cell');
+    }
     const mode=faceDetail===undefined?this.faceDetail:['full','adaptive','ellipsoid'].indexOf(faceDetail);
     const pipeline=this.computeFor(this.hasFace,!!this.scene.band,mode);
     if(!pipeline)throw Error('Shader does not support adaptive face detail');
     const time32=Math.fround(time);
     if(this.scene.band){const drift=Math.fround(time32*this.scene.band[15]);if(!Number.isFinite(drift)||!Number.isFinite(Math.fround(drift/this.scene.band[11])))throw Error('Render time exceeds light-band numeric range');}
     if(pipeline!==this.compute){this.compute=pipeline;this.bind=this.bindFor(pipeline);}
-    // A selection change only re-shades the two objects' pixels: damage them.
-    if(this.historyValid&&!this.lightFlicker&&this.scene.band&&this.scene.band[15]!==0&&time32!==this.previousFrame[15]){
+    const movingBand=this.historyValid&&!this.lightFlicker&&this.scene.band&&this.scene.band[15]!==0&&time32!==this.previousFrame[15];
+    const localBand=movingBand&&this.localBandDamage;
+    if(movingBand&&!localBand){
+      // Older band shaders use the conservative damage box.
       const b=this.scene.band,bounds=this.boundsScratch;
       for(let i=0;i<3;i++){bounds[i]=b[i];bounds[i+3]=b[i+4];}this.includeBounds(bounds);
     }
+    // A selection change only re-shades the two objects' pixels: damage them.
     if(this.historyValid&&selected!==this.previousFrame[29])for(const id of [this.previousFrame[29],selected]){
       const index=this.objectIndices.get(id);
       if(index!==undefined&&!this.objectData[index*24+23]){this.objectBounds(this.objectData,index*24,this.boundsScratch);this.includeBounds(this.boundsScratch);}
@@ -266,10 +290,18 @@ export class WebGpuRenderer {
     const retone=this.previousFrame[7]!==this.frame[7];
     const bounded=this.reuseSupported&&[0,1,2,23].every(i=>Math.abs(this.frame[i])<=1e6);
     const rayReuse=reuse&&same&&bounded;
-    const dirty=this.damageCount>0;
+    const dirty=this.damageCount>0||localBand;
     this.damage[3]=rayReuse?(retone?2:1):0;this.damage[7]=this.damageCount;
+    this.damage[11]=localBand?1:0;
     const reuseMode=!reuse?'disabled':!rayReuse?'full':dirty?(retone?'bounded-retone':'bounded'):(retone?'retone':'unchanged');
-    this.frameUpload.set(this.damage.subarray(0,DAMAGE_BOXES*8),32);d.queue.writeBuffer(this.uniform,0,this.frameUpload);
+    this.frameUpload.set(this.damage.subarray(0,DAMAGE_BOXES*8),32);
+    if(this.groupedNodes){
+      // writeBuffer copies the bytes synchronously. Keep the CPU frame's
+      // canonical count for history, diagnostics and native packet capture.
+      const count=this.frame[27];this.frame[27]=this.groupedNodes.data.length/8;
+      try{d.queue.writeBuffer(this.uniform,0,this.frameUpload);}
+      finally{this.frame[27]=count;}
+    }else d.queue.writeBuffer(this.uniform,0,this.frameUpload);
     const encoder=d.createCommandEncoder();
     // Deferred trace and presentation belong to different frame IDs. Measure
     // their stages only in the separate synchronous diagnostic path.
@@ -282,23 +314,31 @@ export class WebGpuRenderer {
     if(text){if(!this.textEncoder)throw Error('Text shader was not installed');this.textEncoder.configure(this.output,text.columns,text.rows,text.mode);if(!this.surfaceCpu)this.textEncoder.encode(encoder,{readback:!text.glyphs,native:this.surfaceGpu,geometry:this.geometry,projection:[this.frame[3],this.frame[11]],timestampWrites:timestamps(4),reuse:text.reuse!==false&&reuseMode!=='full'&&reuseMode!=='disabled',retain:true});}
     this.presentingGlyphs=text?.glyphs===true&&!this.surfaceCpu;
     this.surfaceGlyphs=this.surfaceCpu&&text?.glyphs===true;
-    if(deferred){
-      if(!this.presentingGlyphs||!this.surfaceGpu)throw Error('Deferred frame requires native GPU glyphs');
-      encoder.copyBufferToBuffer(this.textEncoder.cells,0,deferred.slot.cells,0,deferred.slot.values.byteLength);
-      encoder.copyBufferToBuffer(this.textEncoder.cells,0,deferred.slot.read,0,deferred.slot.values.byteLength);
+    const sceneCells=this.textEncoder?.cells;
+    const glyphCells=hud===undefined?sceneCells:this.textEncoder.composeHud(encoder,hud,timestamps(6));
+    if(deferred&&(!this.presentingGlyphs||!this.surfaceGpu))throw Error('Deferred frame requires native GPU glyphs');
+    if(this.presentingGlyphs&&(!deferred||deferred.immediateGlyphs)){
+      if(!this.glyphs)throw Error('Glyph shader was not installed');
+      this.glyphs.encode(encoder,this.context.getCurrentTexture().createView(),glyphCells,text.columns,text.rows,timestamps(2));
+      if(!deferred)this.textEncoder.copy(encoder,glyphCells);
     }
-    else if(this.presentingGlyphs){if(!this.glyphs)throw Error('Glyph shader was not installed');this.glyphs.encode(encoder,this.context.getCurrentTexture().createView(),this.textEncoder.cells,text.columns,text.rows,timestamps(2));this.textEncoder.copy(encoder);}
-    else if(present&&!this.surfaceText){const presentation=encoder.beginRenderPass({timestampWrites:timestamps(2),colorAttachments:[{view:this.context.getCurrentTexture().createView(),loadOp:'clear',storeOp:'store',clearValue:[0,0,0,1]}]});
+    if(deferred){
+      if(!deferred.immediateGlyphs)encoder.copyBufferToBuffer(glyphCells,0,deferred.slot.cells,0,deferred.slot.values.byteLength);
+      encoder.copyBufferToBuffer(glyphCells,0,deferred.slot.read,0,deferred.slot.values.byteLength);
+    }
+    else if(!this.presentingGlyphs&&present&&!this.surfaceText){const presentation=encoder.beginRenderPass({timestampWrites:timestamps(2),colorAttachments:[{view:this.context.getCurrentTexture().createView(),loadOp:'clear',storeOp:'store',clearValue:[0,0,0,1]}]});
     presentation.setPipeline(this.present);presentation.setBindGroup(0,this.presentBind);presentation.draw(3);presentation.end();
     }
     this.timingStages=null;
     if(this.timingQueries&&profile&&!deferred){
-      this.timingStages={encode:!!text&&!this.surfaceCpu,presentation:present&&!this.surfaceText||this.presentingGlyphs};
-      encoder.resolveQuerySet(this.timingQueries,0,6,this.timingBuffer,0);
+      this.timingStages={encode:!!text&&!this.surfaceCpu,presentation:present&&!this.surfaceText||this.presentingGlyphs,hud:glyphCells!==sceneCells};
+      encoder.resolveQuerySet(this.timingQueries,0,TIMING_QUERIES,this.timingBuffer,0);
     }
     d.queue.submit([encoder.finish()]);
+    if(deferred?.immediateGlyphs)this.glyphFrameId=deferred.id;
     this.previousFrame.set(this.frame);this.historyValid=true;this.damageCount=0;
-    return {submitMs:performance.now()-start,width:this.width,height:this.height,reuseMode};
+    return {submitMs:performance.now()-start,width:this.width,height:this.height,reuseMode,
+      hudUploadBytes:hud===undefined?0:this.textEncoder.hud.uploadBytes};
   }
 
   presentTextFrame(packet){
@@ -404,7 +444,7 @@ export class WebGpuRenderer {
     for(let axis=0;axis<3;axis++){tree[node*8+axis]=bounds[axis];tree[node*8+4+axis]=bounds[3+axis];}
     if(this.parents[leaf]<0){
       if(this.objectBatch){this.objectBatch.nodeStart=Math.min(this.objectBatch.nodeStart,leaf);this.objectBatch.nodeEnd=Math.max(this.objectBatch.nodeEnd,leaf+1);}
-      else this.device.queue.writeBuffer(this.nodes,leaf*32,tree,leaf*8,8);
+      else this.uploadNodes(leaf,leaf+1);
     }
     else {
       if(this.objectBatch){
@@ -413,7 +453,7 @@ export class WebGpuRenderer {
         this.objectBatch.nodeStart=0;this.objectBatch.nodeEnd=Math.max(this.objectBatch.nodeEnd,leaf+1);
       } else {
         while(this.parents[node]>=0){node=this.parents[node];refitNode(tree,node);}
-        this.device.queue.writeBuffer(this.nodes,0,tree,0,(leaf+1)*8);
+        this.uploadNodes(0,leaf+1);
       }
     }
     if(this.objectBatch){this.objectBatch.objectStart=Math.min(this.objectBatch.objectStart,index);this.objectBatch.objectEnd=Math.max(this.objectBatch.objectEnd,index+1);}
@@ -446,10 +486,45 @@ export class WebGpuRenderer {
         for(let node=batch.nodeEnd-1;node>=0;node--)if(this.dirtyAncestors[node]){refitNode(this.nodeData,node);this.dirtyAncestors[node]=0;}
       }
       this.dirtyAncestorList.length=0;
-      if(batch.nodeEnd>batch.nodeStart)this.device.queue.writeBuffer(this.nodes,batch.nodeStart*32,this.nodeData,batch.nodeStart*8,(batch.nodeEnd-batch.nodeStart)*8);
+      if(batch.nodeEnd>batch.nodeStart)this.uploadNodes(batch.nodeStart,batch.nodeEnd);
       if(batch.objectEnd>batch.objectStart)this.device.queue.writeBuffer(this.objects,batch.objectStart*96,this.objectData,batch.objectStart*24,(batch.objectEnd-batch.objectStart)*24);
     }
     return changed;
+  }
+
+  uploadNodes(start,end) {
+    const tree=this.nodeData,grouped=this.groupedNodes,queue=this.device.queue;
+    if(!grouped){
+      queue.writeBuffer(this.nodes,start*32,tree,start*8,(end-start)*8);
+      return;
+    }
+    const split=grouped.start,data=grouped.data;
+    if(start<split)data.set(tree.subarray(start*8,Math.min(end,split)*8),start*8);
+    let gpuStart=start,gpuEnd=end;
+    if(end>split){
+      const firstGroup=Math.floor((Math.max(start,split)-split)/MOVERS_PER_GROUP);
+      const lastGroup=Math.ceil((end-split)/MOVERS_PER_GROUP);
+      if(start>=split)gpuStart=split+firstGroup*(MOVERS_PER_GROUP+1);
+      for(let group=firstGroup;group<lastGroup;group++){
+        const first=split+group*MOVERS_PER_GROUP;
+        const last=Math.min(first+MOVERS_PER_GROUP,tree.length/8);
+        const header=split+group*(MOVERS_PER_GROUP+1),at=header*8;
+        gpuEnd=header+1+last-first;
+        for(let axis=0;axis<3;axis++){data[at+axis]=Infinity;data[at+4+axis]=-Infinity;}
+        data[at+3]=0;data[at+7]=gpuEnd;
+        for(let node=first;node<last;node++){
+          const src=node*8,dst=(header+1+node-first)*8;
+          for(let axis=0;axis<3;axis++){
+            const lo=tree[src+axis],hi=tree[src+4+axis];
+            data[dst+axis]=lo;data[dst+4+axis]=hi;
+            data[at+axis]=Math.min(data[at+axis],lo);
+            data[at+4+axis]=Math.max(data[at+4+axis],hi);
+          }
+          data[dst+3]=tree[src+3];data[dst+7]=dst/8+1;
+        }
+      }
+    }
+    queue.writeBuffer(this.nodes,gpuStart*32,data,gpuStart*8,(gpuEnd-gpuStart)*8);
   }
 
   async readGeometry() {
@@ -467,11 +542,20 @@ export class WebGpuRenderer {
     const stages=this.timingStages,d=this.device;
     let read;
     try {
-      read=this.timingRead??=d.createBuffer({size:48,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
-      const encoder=d.createCommandEncoder();encoder.copyBufferToBuffer(this.timingBuffer,0,read,0,48);
+      read=this.timingRead??=d.createBuffer({size:TIMING_BYTES,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+      const encoder=d.createCommandEncoder();encoder.copyBufferToBuffer(this.timingBuffer,0,read,0,TIMING_BYTES);
       d.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
       const values=new BigUint64Array(read.getMappedRange());
-      return {computeMs:Number(values[1]-values[0])/1e6,presentationMs:stages?.presentation?Number(values[3]-values[2])/1e6:null,encodeMs:stages?.encode?Number(values[5]-values[4])/1e6:null};
+      // Some adapters timestamp the start of presentation during earlier
+      // compute. The end markers bound the work after the HUD dispatch.
+      const afterHud=stages.hud&&stages.presentation&&values[3]>=values[7];
+      return {
+        computeMs:Number(values[1]-values[0])/1e6,
+        presentationMs:stages.presentation?Number(values[3]-values[2])/1e6:null,
+        encodeMs:stages.encode?Number(values[5]-values[4])/1e6:null,
+        hudMs:stages.hud?Number(values[7]-values[6])/1e6:null,
+        hudToGlyphEndMs:afterHud?Number(values[3]-values[7])/1e6:null,
+      };
     } finally {try{read?.unmap();}finally{this.readingTimings=false;}}
   }
 
@@ -506,7 +590,7 @@ export class WebGpuRenderer {
     this.device.queue.writeBuffer(this.textEncoder.cells,0,cells);
     const encoder=this.device.createCommandEncoder();
     this.glyphs.encode(encoder,this.context.getCurrentTexture().createView(),this.textEncoder.cells,columns,rows,this.timingQueries?{querySet:this.timingQueries,beginningOfPassWriteIndex:2,endOfPassWriteIndex:3}:undefined);
-    if(this.timingQueries){this.timingStages={encode:false,presentation:true};encoder.resolveQuerySet(this.timingQueries,0,6,this.timingBuffer,0);}
+    if(this.timingQueries){this.timingStages={encode:false,presentation:true};encoder.resolveQuerySet(this.timingQueries,0,TIMING_QUERIES,this.timingBuffer,0);}
     this.device.queue.submit([encoder.finish()]);await this.device.queue.onSubmittedWorkDone();
   }
 

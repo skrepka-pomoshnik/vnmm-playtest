@@ -13,11 +13,21 @@
   <div id="graphics-view" role="application" aria-label="AN EXAM. A Ludus rendered hallway leads to the examination table. Use the displayed keys to walk, select cards, and play.">
     <canvas id="graphics-canvas" aria-label="Ludus Braille rendered hallway and examination table"></canvas>
     <pre id="scene" aria-hidden="true"></pre>
+    <div id="duel-timeline" aria-label="Duel arguments"></div>
   </div>
+  <dialog id="ending" aria-labelledby="ending-title" aria-describedby="ending-story">
+    <div id="ending-grades"></div>
+    <h2 id="ending-title"></h2>
+    <p id="ending-story"></p>
+    <div class="ending-actions">
+      <button id="ending-again" autofocus></button>
+      <button id="ending-menu"></button>
+    </div>
+  </dialog>
   <div id="boot" role="dialog" aria-live="polite" aria-label="AN EXAM">
     <div class="boot-card">
       <h1 id="boot-title">ЭКЗАМЕН · AN EXAM</h1>
-      <p id="boot-version">v0.4.0 alpha</p>
+      <p id="boot-version">v0.6.0 beta</p>
       <div id="boot-loading" hidden>
         <p id="boot-text"></p>
         <pre id="boot-fill" aria-hidden="true"></pre>

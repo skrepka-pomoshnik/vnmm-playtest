@@ -40,8 +40,23 @@ export class InteriorWalk {
     /**
      * @returns {InteriorWalk}
      */
+    static doorstep() {
+        const ret = wasm.interiorwalk_doorstep();
+        return InteriorWalk.__wrap(ret);
+    }
+    /**
+     * @returns {InteriorWalk}
+     */
     static entrance() {
         const ret = wasm.interiorwalk_entrance();
+        return InteriorWalk.__wrap(ret);
+    }
+    /**
+     * @param {boolean} side
+     * @returns {InteriorWalk}
+     */
+    static landing(side) {
+        const ret = wasm.interiorwalk_landing(side);
         return InteriorWalk.__wrap(ret);
     }
     /**
@@ -70,6 +85,23 @@ export class InteriorWalk {
         this.__wbg_ptr = ret;
         InteriorWalkFinalization.register(this, this.__wbg_ptr, this);
         return this;
+    }
+    /**
+     * The prompt and the interaction must resolve the same physical door.
+     * @param {boolean} branch_open
+     * @returns {string}
+     */
+    route(branch_open) {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.interiorwalk_route(this.__wbg_ptr, branch_open);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
     }
     /**
      * One-shot location cues, selected by the Rust presentation walker.
@@ -223,17 +255,20 @@ export class MenuSession {
     }
     /**
      * Keeps the menu's idea of language and display in step with the host.
+     * Host boundary mirrors the eight synced settings fields one-to-one.
      * @param {string} lang
      * @param {boolean} braille
      * @param {boolean} sound
      * @param {number} resolution
      * @param {number} quality
      * @param {boolean} reduced_motion
+     * @param {number} speech_volume
+     * @param {number} voice_pack_state
      */
-    sync(lang, braille, sound, resolution, quality, reduced_motion) {
+    sync(lang, braille, sound, resolution, quality, reduced_motion, speech_volume, voice_pack_state) {
         const ptr0 = passStringToWasm0(lang, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        wasm.menusession_sync(this.__wbg_ptr, ptr0, len0, braille, sound, resolution, quality, reduced_motion);
+        wasm.menusession_sync(this.__wbg_ptr, ptr0, len0, braille, sound, resolution, quality, reduced_motion, speech_volume, voice_pack_state);
     }
 }
 if (Symbol.dispose) MenuSession.prototype[Symbol.dispose] = MenuSession.prototype.free;
@@ -881,6 +916,24 @@ export function door_ticket_at(x, z) {
 }
 
 /**
+ * Duel v2 argument slips + clash card poses (D101/D102). `mask` bit per
+ * lane marks a standing argument; clash progress <0 hides the response card.
+ * @param {number} mask
+ * @param {number} clash_lane
+ * @param {number} clash_progress
+ * @param {number} place_lane
+ * @param {number} place_progress
+ * @param {number} branches_mask
+ * @returns {Float32Array}
+ */
+export function duel_poses(mask, clash_lane, clash_progress, place_lane, place_progress, branches_mask) {
+    const ret = wasm.duel_poses(mask, clash_lane, clash_progress, place_lane, place_progress, branches_mask);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
+}
+
+/**
  * Chalk dust over board `lane` at `progress` 0..=1 (outside that range: hidden).
  * @param {number} progress
  * @param {number} lane
@@ -891,6 +944,41 @@ export function dust_poses(progress, lane) {
     var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v1;
+}
+
+/**
+ * Subject or skip line on the corridor elective slip.
+ * @param {number} columns
+ * @param {number} rows
+ * @param {number} column
+ * @param {number} row
+ * @returns {number}
+ */
+export function elective_target(columns, rows, column, row) {
+    const ret = wasm.elective_target(columns, rows, column, row);
+    return ret;
+}
+
+/**
+ * @param {string} view_json
+ * @param {string} lang
+ * @returns {string}
+ */
+export function ending_json(view_json, lang) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(view_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(lang, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.ending_json(ptr0, len0, ptr1, len1);
+        deferred3_0 = ret[0];
+        deferred3_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
 }
 
 /**
@@ -983,6 +1071,32 @@ export function exam_hud(view_json, input_json) {
     var v3 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v3;
+}
+
+/**
+ * Short inspect detail for the HUD cell `(column, row)` (W015): Rust
+ * computes the text from the view; the host only displays it.
+ * @param {string} view_json
+ * @param {string} input_json
+ * @param {number} column
+ * @param {number} row
+ * @returns {string}
+ */
+export function exam_inspect(view_json, input_json, column, row) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(view_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(input_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.exam_inspect(ptr0, len0, ptr1, len1, column, row);
+        deferred3_0 = ret[0];
+        deferred3_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
+    }
 }
 
 /**
@@ -1250,6 +1364,32 @@ export function gradebook_poses(progress) {
     const ret = wasm.gradebook_poses(progress);
     var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
+}
+
+/**
+ * @param {number} seconds
+ * @returns {Float32Array}
+ */
+export function graduation_poses(seconds) {
+    const ret = wasm.graduation_poses(seconds);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
+}
+
+/**
+ * Optional visual study of the institute foyer. The campaign uses its
+ * existing scenes and rules; this packet is a menu-only experiment.
+ * @returns {Uint8Array}
+ */
+export function graduation_scene_packet() {
+    const ret = wasm.graduation_scene_packet();
+    if (ret[3]) {
+        throw takeFromExternrefTable0(ret[2]);
+    }
+    var v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
     return v1;
 }
 
@@ -1559,8 +1699,6 @@ export function interior_hud_connected(lang, columns, rows, touch, connected, ne
 }
 
 /**
- * Optional visual study of the institute foyer. The campaign uses its
- * existing scenes and rules; this packet is a menu-only experiment.
  * @returns {Uint8Array}
  */
 export function interior_scene_packet() {
@@ -1657,6 +1795,27 @@ export function journey_hud(lang, columns, rows, touch, outside, near_door, show
     var v2 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v2;
+}
+
+/**
+ * @param {string} lang
+ * @param {number} columns
+ * @param {number} rows
+ * @param {boolean} touch
+ * @param {boolean} outside
+ * @param {string} route
+ * @param {boolean} show_controls
+ * @returns {Uint32Array}
+ */
+export function journey_route_hud(lang, columns, rows, touch, outside, route, show_controls) {
+    const ptr0 = passStringToWasm0(lang, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ptr1 = passStringToWasm0(route, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len1 = WASM_VECTOR_LEN;
+    const ret = wasm.journey_route_hud(ptr0, len0, columns, rows, touch, outside, ptr1, len1, show_controls);
+    var v3 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v3;
 }
 
 /**
@@ -2239,6 +2398,18 @@ export function register_page_poses(progress, flip) {
  */
 export function register_paper_poses(progress) {
     const ret = wasm.register_paper_poses(progress);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
+}
+
+/**
+ * @param {number} progress
+ * @param {number} age
+ * @returns {Float32Array}
+ */
+export function register_portrait_poses(progress, age) {
+    const ret = wasm.register_portrait_poses(progress, age);
     var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v1;

@@ -1,7 +1,7 @@
 struct Frame {
     eye: vec4f, forward: vec4f, right: vec4f, up: vec4f,
     fog: vec4f, ambient: vec4f, size: vec4f, options: vec4f,
-    // renderer.js DAMAGE_BOXES pairs (lo, hi); [0].w = reuse mode, [1].w = boxes.
+    // DAMAGE_BOXES pairs (lo, hi). The first three w values carry mode, count and band motion.
     damage: array<vec4f,8>,
     band: array<vec4f,5>,
 }
@@ -293,6 +293,25 @@ fn filtered_grain(p:vec3f,footprint:f32)->f32 {
     return 0.5+(grain(p*35.0)-0.5)*detail;
 }
 
+// Mirrors cpu.rs stone_grain. Integrate across the face's tangent axes
+// and keep the normal axis on the same stone surface.
+fn stone_grain(p:vec3f,size:vec3f,footprint:f32)->f32 {
+    let span=footprint*35.0;
+    if span>=2.0 {return 0.5;}
+    let ratio=abs(p)/size;
+    var a=vec3f(1,0,0);var b=vec3f(0,0,1);
+    if ratio.x>=max(ratio.y,ratio.z) {a=vec3f(0,1,0);}
+    else if ratio.z>ratio.y {b=vec3f(0,1,0);}
+    let q=p*35.0-0.5*(a+b);
+    let base=floor(q);let f=fract(q);
+    let span2=clamp(span,0.001,1.0);
+    let x=clamp((dot(a,f)-0.5)/span2+0.5,0.0,1.0);
+    let y=clamp((dot(b,f)-0.5)/span2+0.5,0.0,1.0);
+    let lo=mix(grain(base),grain(base+a),x);
+    let hi=mix(grain(base+b),grain(base+a+b),x);
+    return 0.5+(mix(lo,hi,y)-0.5)*(1.0-0.5*span);
+}
+
 // Mirrors scene/atlas.rs: sRGB reads are linear; one hardware trilinear fetch
 // over box mips, inset half a coarse texel so taps never leave the tile.
 fn atlas_lod(footprint:f32,size:vec3f)->f32 {
@@ -329,7 +348,12 @@ fn albedo(object:Object,p:vec3f,footprint:f32) -> vec3f {
             let ink=select(0.55,1.9,(edge>=0.035&&edge<0.055)||a<0.12);
             return object.color.rgb*ink;
         }
-        case 4u: {return object.color.rgb*(0.65+filtered_grain(p,footprint)*0.4);}
+        case 4u: {
+            var value=0.5;
+            if object.center.w==0.0 {value=stone_grain(p,size,footprint);}
+            else {value=filtered_grain(p,footprint);}
+            return object.color.rgb*(0.65+value*0.4);
+        }
         case 5u: {return object.color.rgb*(0.65+filtered_grain(p,footprint)*0.5);}
         case 6u: {
             let q=p/size;
@@ -344,26 +368,53 @@ fn albedo(object:Object,p:vec3f,footprint:f32) -> vec3f {
     }
 }
 
-// Mirrors cpu.rs casts_shadow: the shadow budget goes to the lights with the
+// Mirrors cpu.rs shadow_set: the shadow budget goes to the lights with the
 // largest unshadowed intensity at the point; ties keep the lower index.
 fn light_weight(index:u32,point:vec3f)->f32 {
     let light=lights[index];let delta=light.position.xyz-point;
-    return light.color.w*dot(light.color.rgb,vec3f(0.299,0.587,0.114))/(dot(delta,delta)+light.position.w*light.position.w);
+    let weight=light.color.w*dot(light.color.rgb,vec3f(0.299,0.587,0.114))/(dot(delta,delta)+light.position.w*light.position.w);
+    return select(-1.0,weight,weight>=0.0);
 }
-// Bit i: light i casts a visibility ray at point. Picking the strongest
-// remaining light budget times equals ranking every light (O(budget*lights)).
+
+fn shadow_weights(point:vec3f,start:u32,count:u32)->vec4f {
+    var result=vec4f(-1.0);
+    if start<count {result.x=light_weight(start,point);}
+    if start+1u<count {result.y=light_weight(start+1u,point);}
+    if start+2u<count {result.z=light_weight(start+2u,point);}
+    if start+3u<count {result.w=light_weight(start+3u,point);}
+    return result;
+}
+
+fn shadow_bits(weights:vec4f,best:f32,bits:vec4u)->u32 {
+    let tied=select(vec4u(0),bits,weights==vec4f(best));
+    return tied.x|tied.y|tied.z|tied.w;
+}
+
+// Evaluate each weight once. Vector maxima pick the strongest remaining
+// light and the least significant tied bit preserves authored light order.
 fn shadow_set(point:vec3f)->u32 {
     let count=u32(frame.options.x);let budget=u32(frame.options.z);
     if budget>=count {return (1u<<count)-1u;}
+    if budget==0u {return 0u;}
+    var a=shadow_weights(point,0u,count);
+    var b=shadow_weights(point,4u,count);
+    var c=shadow_weights(point,8u,count);
+    var d=shadow_weights(point,12u,count);
+    let bits=vec4u(1u,2u,4u,8u);
+    let masked=vec4f(-1.0);
     var chosen=0u;
     for(var pick=0u;pick<budget;pick++){
-        var best=0u;var weight=-1.0;
-        for(var index=0u;index<count;index++){
-            if ((chosen>>index)&1u)!=0u {continue;}
-            let w=light_weight(index,point);
-            if w>weight {best=index;weight=w;}
-        }
-        chosen|=1u<<best;
+        let maxima=max(max(a,b),max(c,d));
+        let best=max(max(maxima.x,maxima.y),max(maxima.z,maxima.w));
+        if best<0.0 {return chosen|1u;}
+        let tied=shadow_bits(a,best,bits)|shadow_bits(b,best,bits<<vec4u(4))|
+            shadow_bits(c,best,bits<<vec4u(8))|shadow_bits(d,best,bits<<vec4u(12));
+        let winner=tied & (0u-tied);
+        chosen|=winner;
+        a=select(a,masked,(bits & vec4u(winner))!=vec4u(0));
+        b=select(b,masked,(bits & vec4u(winner>>4u))!=vec4u(0));
+        c=select(c,masked,(bits & vec4u(winner>>8u))!=vec4u(0));
+        d=select(d,masked,(bits & vec4u(winner>>12u))!=vec4u(0));
     }
     return chosen;
 }
@@ -457,13 +508,23 @@ fn needs_trace(direction:vec3f,previous:vec2f)->bool {
     return false;
 }
 
+fn moving_band_hits(direction:vec3f,previous:vec2f)->bool {
+    if previous.y==0.0 {return false;}
+    let point=frame.eye.xyz+direction*previous.x;
+    // Cover rounding when reconstructing the hit from its retained distance.
+    let pad=vec3f(0.004)+abs(point)*0.00001;
+    return all(point>=frame.band[0].xyz-pad)&&all(point<=frame.band[1].xyz+pad);
+}
+
 @compute @workgroup_size(8,8)
 fn main(@builtin(global_invocation_id) invocation:vec3u) {
     let size=vec2u(frame.size.xy);
     if invocation.x>=size.x || invocation.y>=size.y {return;}
     let at=invocation.y*size.x+invocation.x;
     let reuse=frame.damage[0].w;
-    if reuse>0.5 && frame.damage[1].w<0.5 {
+    let moving_band=HAS_BAND&&frame.damage[2].w>0.5;
+    let edited=frame.damage[1].w>0.5;
+    if reuse>0.5 && !edited && !moving_band {
         if reuse>1.5 {textureStore(output,vec2i(invocation.xy),present_color(radiance[at]));}
         return;
     }
@@ -474,7 +535,10 @@ fn main(@builtin(global_invocation_id) invocation:vec3u) {
         +frame.up.xyz*((1.0-uv.y*2.0)*frame.eye.w));
     if reuse>0.5 {
         // Veiled samples (w=2) shade a second surface: retrace them on any damage.
-        if radiance[at].w<1.5 && !needs_trace(direction,geometry[at]) {
+        let previous=geometry[at];
+        if radiance[at].w<1.5 &&
+           !(moving_band&&moving_band_hits(direction,previous)) &&
+           !(edited&&needs_trace(direction,previous)) {
             if reuse>1.5 {textureStore(output,vec2i(invocation.xy),present_color(radiance[at]));}
             return;
         }
