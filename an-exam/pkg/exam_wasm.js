@@ -74,6 +74,14 @@ export class InteriorWalk {
         return ret !== 0;
     }
     /**
+     * The note is tucked into the east planter at the foot of the stairs.
+     * @returns {boolean}
+     */
+    near_fern() {
+        const ret = wasm.interiorwalk_near_fern(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    /**
      * @returns {boolean}
      */
     near_forward_exit() {
@@ -584,6 +592,38 @@ export function ambient_cues(events_json, turns_left, rejected, reduced_motion) 
         const ptr0 = passStringToWasm0(events_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
         const ret = wasm.ambient_cues(ptr0, len0, turns_left, rejected, reduced_motion);
+        deferred2_0 = ret[0];
+        deferred2_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
+ * @param {number} columns
+ * @param {number} rows
+ * @param {number} x
+ * @param {number} y
+ * @returns {number}
+ */
+export function archive_choice(columns, rows, x, y) {
+    const ret = wasm.archive_choice(columns, rows, x, y);
+    return ret;
+}
+
+/**
+ * The same numbered derivation shown by the terminal.
+ * @param {string} lang
+ * @returns {string}
+ */
+export function blackboard_lines(lang) {
+    let deferred2_0;
+    let deferred2_1;
+    try {
+        const ptr0 = passStringToWasm0(lang, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.blackboard_lines(ptr0, len0);
         deferred2_0 = ret[0];
         deferred2_1 = ret[1];
         return getStringFromWasm0(ret[0], ret[1]);
@@ -2148,6 +2188,45 @@ export function notebook_card_target(columns, rows, cards_json, selected, editab
 }
 
 /**
+ * @param {number} columns
+ * @param {number} rows
+ * @param {number} x
+ * @param {number} y
+ * @param {boolean} readings
+ * @returns {number}
+ */
+export function notebook_surface(columns, rows, x, y, readings) {
+    const ret = wasm.notebook_surface(columns, rows, x, y, readings);
+    return ret;
+}
+
+/**
+ * One drag, two ordinary replay actions. Only publish the completed branch.
+ * @param {string} save_json
+ * @param {string} take
+ * @param {string} file
+ * @returns {string}
+ */
+export function notebook_swap(save_json, take, file) {
+    let deferred4_0;
+    let deferred4_1;
+    try {
+        const ptr0 = passStringToWasm0(save_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(take, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passStringToWasm0(file, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ret = wasm.notebook_swap(ptr0, len0, ptr1, len1, ptr2, len2);
+        deferred4_0 = ret[0];
+        deferred4_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred4_0, deferred4_1, 1);
+    }
+}
+
+/**
  * Returns index * 3 + direction + 1, or -1 for empty space.
  * @param {number} columns
  * @param {number} rows
@@ -2281,6 +2360,29 @@ export function preview_card(save_json, instance_id) {
         return getStringFromWasm0(ret[0], ret[1]);
     } finally {
         wasm.__wbindgen_free(deferred2_0, deferred2_1, 1);
+    }
+}
+
+/**
+ * Dry-run the reply buttons together, loading the run only once.
+ * @param {string} save_json
+ * @param {string} actions_json
+ * @returns {string}
+ */
+export function preview_replies(save_json, actions_json) {
+    let deferred3_0;
+    let deferred3_1;
+    try {
+        const ptr0 = passStringToWasm0(save_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passStringToWasm0(actions_json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ret = wasm.preview_replies(ptr0, len0, ptr1, len1);
+        deferred3_0 = ret[0];
+        deferred3_1 = ret[1];
+        return getStringFromWasm0(ret[0], ret[1]);
+    } finally {
+        wasm.__wbindgen_free(deferred3_0, deferred3_1, 1);
     }
 }
 

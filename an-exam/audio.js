@@ -6,6 +6,14 @@ const LOOPS = {
   hall: './audio/hum.opus', desk: './audio/lecture_room.opus',
   walking: './audio/walking.opus', examMusic: './audio/pressure.opus',
 };
+const THEMES = ['labyrinth', 'win', 'lose-time', 'lose-pressure', 'lose-enrolled'];
+
+export function endingTheme(view) {
+  if (view.victory) return 'win';
+  if (view.failure_reason === 'the student remains enrolled') return 'lose-enrolled';
+  return view.composure <= 0 ? 'lose-pressure' : 'lose-time';
+}
+
 const SFX = [
   'sfx_door_open', 'sfx_door_close', 'deadline_tick', 'grade_stamp', 'page_turn',
   'pen_write', 'chalkboard', 'ui_click', 'footstep_corridor', 'footstep_left', 'sfx_bong',
@@ -71,6 +79,7 @@ export function voicePackStatus() {
 let lastScene = null;
 let lastMenuOpen = false;
 let lastEffectsOnly = false;
+let lastTheme = null;
 let tickTimer = 0;
 let room = null;
 let listenerPose = null;
@@ -375,8 +384,9 @@ export function unlock() {
     } catch { /* audio is optional */ }
   }
   for (const [name, src] of Object.entries(LOOPS)) loops[name] = element(src, true);
+  for (const name of THEMES) loops[name] = element(`./audio/${name}.opus`, name === 'labyrinth');
   for (const name of SFX) samples[name] = element(`./audio/${name}.opus`, false);
-  if (lastScene !== null) scene(lastScene, lastMenuOpen, lastEffectsOnly);
+  if (lastScene !== null) scene(lastScene, lastMenuOpen, lastEffectsOnly, lastTheme);
   // V012: warm the pack cache during the gesture; startup already happened.
   void voicePack();
 }
@@ -485,7 +495,8 @@ export function sfxBehind(name, volume = 0.3, rate = 1) {
   }
 }
 
-export function scene(mode, menuOpen, effectsOnly = false) {
+export function scene(mode, menuOpen, effectsOnly = false, theme = null) {
+  lastTheme = theme;
   if (!unlocked) {
     lastScene = mode;
     lastMenuOpen = menuOpen;
@@ -508,12 +519,12 @@ function applyLoops() {
   if (!lastMixLevels) return;
   const duck = lastMenuOpen && lastScene !== 'menu' ? DUCK : 1;
   for (const [name, audio] of Object.entries(loops)) {
-    const level = lastMixLevels[name] ?? 0;
+    const level = name === lastTheme ? (name === 'labyrinth' ? 0.26 : 0.4) : (lastMixLevels[name] ?? 0);
     audio.volume = level * duck * (speechDucked ? DUCK : 1);
     if (muted || lastEffectsOnly || !level) {
       if (!audio.paused) audio.pause();
-    } else if (audio.paused) audio.play().catch(() => {});
-    if (name === 'walking' && !level) audio.currentTime = 0;
+    } else if (audio.paused && (audio.loop || !audio.ended)) audio.play().catch(() => {});
+    if (!level && (name === 'walking' || THEMES.includes(name)) && audio.currentTime) audio.currentTime = 0;
   }
 }
 function duckLoops(on) {

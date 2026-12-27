@@ -73,7 +73,12 @@ export class GpuTextEncoder {
     if(errors.length)throw Error(errors.map(m=>m.message).join('\n'));
     return device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'main',constants}});
     };
-    return new GpuTextEncoder(device,await compile(source,'ludus image text'),nativeSource?await compile(nativeSource,'ludus native ASCII'):null,nativeSource?await compile(nativeSource,'ludus native Braille',{CACHE_SAMPLES:true,GROUP_ROWS:4}):null);
+    const [image,ascii,braille]=await Promise.all([
+      compile(source,'ludus image text'),
+      nativeSource?compile(nativeSource,'ludus native ASCII'):null,
+      nativeSource?compile(nativeSource,'ludus native Braille',{CACHE_SAMPLES:true,GROUP_ROWS:4}):null,
+    ]);
+    return new GpuTextEncoder(device,image,ascii,braille);
   }
   constructor(device,pipeline,nativePipeline,tiledNativePipeline){this.device=device;this.pipeline=pipeline;this.nativePipeline=nativePipeline;this.tiledNativePipeline=tiledNativePipeline;this.uniform=device.createBuffer({size:32,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});}
   setSurfaceParameters(words){

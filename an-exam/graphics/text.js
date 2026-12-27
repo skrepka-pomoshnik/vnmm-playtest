@@ -140,7 +140,10 @@ export class TextPresenter {
       if(!this.overlay){
         this.overlayStyle={color:this.element.style.color,position:this.element.style.position,zIndex:this.element.style.zIndex};
         this.overlay=Array.from({length:this.rows},()=>{const row=document.createElement('span'),node=document.createTextNode('');row.style.cssText='display:block;contain:strict;width:100%;height:1lh';row.append(node);return {row,node};});
-        this.element.replaceChildren(...this.overlay.map(item=>item.row));this.element.style.color='transparent';this.element.style.position='relative';this.element.style.zIndex='1';
+        this.element.replaceChildren(...this.overlay.map(item=>item.row));
+        this.element.style.color='transparent';
+        if(getComputedStyle(this.element).position==='static')this.element.style.position='relative';
+        this.element.style.zIndex='1';
       }
       if(packet){if(renderer.glyphFrameId!==packet.id)throw Error('GPU and Unicode frame IDs diverged');this.frameId=packet.id;}
       // Another frame within OVERLAY_SETTLE_MS postpones the DOM write again.

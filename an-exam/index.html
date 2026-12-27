@@ -13,21 +13,43 @@
   <div id="graphics-view" role="application" aria-label="AN EXAM. A Ludus rendered hallway leads to the examination table. Use the displayed keys to walk, select cards, and play.">
     <canvas id="graphics-canvas" aria-label="Ludus Braille rendered hallway and examination table"></canvas>
     <pre id="scene" aria-hidden="true"></pre>
+    <div id="night-cue" role="status"></div>
     <div id="duel-timeline" aria-label="Duel arguments"></div>
   </div>
-  <dialog id="ending" aria-labelledby="ending-title" aria-describedby="ending-story">
-    <div id="ending-grades"></div>
-    <h2 id="ending-title"></h2>
-    <p id="ending-story"></p>
-    <div class="ending-actions">
-      <button id="ending-again" autofocus></button>
-      <button id="ending-menu"></button>
+  <section id="landing" hidden>
+    <div id="directory" aria-live="polite"></div>
+    <div id="wings">
+      <button id="west" aria-keyshortcuts="A ArrowLeft"></button>
+      <button id="east" aria-keyshortcuts="D ArrowRight"></button>
     </div>
+    <div id="footprints"></div>
+  </section>
+  <button id="loose-page" aria-keyshortcuts="E" hidden></button>
+  <button id="options-button" aria-haspopup="dialog" aria-keyshortcuts="P" hidden></button>
+  <dialog id="options" aria-labelledby="options-title">
+    <header><strong id="options-title"></strong><button id="options-close" autofocus></button></header>
+    <div id="options-list"></div>
+  </dialog>
+  <dialog id="ending" aria-labelledby="ending-title" aria-describedby="ending-story">
+    <section class="record-page">
+      <strong id="ending-book"></strong>
+      <div id="ending-student"></div>
+      <table id="ending-grades"></table>
+      <div id="ending-stamp"></div>
+    </section>
+    <section class="verdict-page">
+      <h2 id="ending-title"></h2>
+      <p id="ending-story"></p>
+      <div class="ending-actions">
+        <button id="ending-again" autofocus></button>
+        <button id="ending-menu"></button>
+      </div>
+    </section>
   </dialog>
   <div id="boot" role="dialog" aria-live="polite" aria-label="AN EXAM">
     <div class="boot-card">
       <h1 id="boot-title">ЭКЗАМЕН · AN EXAM</h1>
-      <p id="boot-version">v0.6.0 beta</p>
+      <p id="boot-version">v0.7.0 beta</p>
       <div id="boot-loading" hidden>
         <p id="boot-text"></p>
         <pre id="boot-fill" aria-hidden="true"></pre>

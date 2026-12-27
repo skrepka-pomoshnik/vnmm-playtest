@@ -15,7 +15,8 @@ export function touchStripContains(column, row, columns, rows, cardCount = 5) {
   if (columns < 8 || rows < 6 || column < 0 || column >= columns || row < 0 || row >= rows) return false;
   const count = Math.max(1, cardCount);
   const maxCardRows = Math.max(1, rows - 3);
-  const slots = Math.min(columns, Math.max(5, Math.ceil(count / maxCardRows)));
+  const portraitSlots = columns >= 49 && count >= 7 ? 4 : 3;
+  const slots = Math.min(columns, Math.max(rows >= 48 && columns <= 64 ? portraitSlots : 5, Math.ceil(count / maxCardRows)));
   const cardRows = Math.max(1, Math.ceil(count / slots));
   const baseHeight = Math.max(1, Math.min(5, Math.floor(rows / 6), Math.trunc((rows - 9) / 3)));
   const height = Math.min(baseHeight, Math.max(1, Math.trunc((rows - 9) / (cardRows + 2))));
@@ -410,6 +411,12 @@ export function examSceneButtons(view, label) {
     : { kind: 'end', key: 'SPACE', text: view.phase === 'Reward' ? label.skip : label.end,
       enabled: view.phase === 'Reward' ? legal.some(action => action?.TakeReward?.card_def_id === null) : has('EndTurn') };
   const submit = { kind: 'submit', key: 'S', text: label.submit, enabled: has('SubmitTicket') };
+  if (view.phase === 'Play' && has('AcceptAlternative')) {
+    const ru = view.locale === 'Ru';
+    return [submit, { kind: 'accept', key: '1', text: ru ? 'ПРИНЯТЬ' : 'ACCEPT',
+      detail: [ru ? '+1 ВНИМАНИЯ СЕЙЧАС' : '+1 ATTENTION NOW', ru ? '+2 СТРОГОСТИ · 3/3' : '+2 RIGOR · 3/3'], enabled: true },
+    { kind: 'decline', key: '2', text: ru ? 'ОТКЛОНИТЬ' : 'DECLINE', enabled: has('DeclineAlternative') }];
+  }
   const cancel = { kind: 'cancel', key: 'ESC', text: label.cancel, enabled: true };
   const justify = { kind: 'justify', key: 'J', text: label.touch_justify,
     detail: [label.touch_justify_cost], enabled: has('JustifyObjection') };
@@ -463,7 +470,7 @@ function makeAtlas(renderer, view, selectedUid, label) {
     }
   }
 
-  const colors = { end: '#68552f', submit: '#71332c', cancel: '#43483c', justify: '#45523a', retract: '#805438' };
+  const colors = { accept: '#805438', decline: '#43483c', end: '#68552f', submit: '#71332c', cancel: '#43483c', justify: '#45523a', retract: '#805438' };
   examSceneButtons(view, label).forEach((button, index) => {
     drawAction(ctx, index, button.key, button.text, button.detail ?? [], button.enabled ? colors[button.kind] : '#292b27', button.enabled);
   });
@@ -561,6 +568,8 @@ export function animateWaitingStudent(renderer, time, reducedMotion) {
       ...(eye ? { halfSize: [halfSize[0], halfSize[1] * blink, halfSize[2]] } : {}) };
   });
   if (updates.length) renderer.updateObjects(updates);
+  // Dialogue looks at the face from the authored packet, even on narrow screens.
+  return updates[0]?.id === 9400 ? updates[0].center : null;
 }
 
 // Rust camera floats `[eye3, target3, fov]` to the renderer's camera.

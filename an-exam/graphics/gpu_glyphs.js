@@ -1,6 +1,21 @@
 // Browser font rasterization happens once per font/DPR, never per frame.
 const MAX_GLYPH_PIXELS=16777216;
 
+// Each Braille cell encodes eight scene samples. Keep their centres on the
+// ray grid even at small sizes, where font hinting can erase thin edges.
+const DOT_BITS = [1, 8, 2, 16, 4, 32, 64, 128];
+function drawDots(ctx, mask, x, y, width, height, fill) {
+  const dx = width / 2, dy = height / 4;
+  const radius = Math.min(dx, dy) * fill * 0.32;
+  ctx.beginPath();
+  for (let i = 0; i < DOT_BITS.length; i++) {
+    if (!(mask & DOT_BITS[i])) continue;
+    ctx.roundRect(x + ((i % 2) + (1 - fill) / 2) * dx,
+      y + ((i >> 1) + (1 - fill) / 2) * dy, dx * fill, dy * fill, radius);
+  }
+  ctx.fill();
+}
+
 export function fitPixelRatio(width,height,requested,maxDimension,maxPixels=MAX_GLYPH_PIXELS) {
   if(![width,height,requested,maxDimension,maxPixels].every(Number.isFinite)
     ||width<=0||height<=0||requested<=0||maxDimension<1||maxPixels<1)throw Error('Invalid adaptive glyph dimensions');
@@ -29,7 +44,7 @@ export class GpuGlyphPresenter {
     if(!Number.isFinite(sharpness)||sharpness<1||sharpness>2)throw Error('Glyph sharpness must be 1..2');
     const scale=fitPixelRatio(width,height,pixelRatio,this.device.limits.maxTextureDimension2D);
     const w=Math.max(1,Math.floor(width*scale)),h=Math.max(1,Math.floor(height*scale));
-    const key=JSON.stringify([font,cellWidth,lineHeight,scale]);
+    const key=JSON.stringify([font,cellWidth,lineHeight,scale,this.dotFill ?? 0]);
     if(key!==this.fontKey){this.buildAtlas(font,cellWidth,lineHeight,scale);this.fontKey=key;}
     this.effectivePixelRatio=scale;
     const sx=w/width,sy=h/height,advance=cellWidth*scale,rounded=Math.round(advance);
@@ -57,7 +72,10 @@ export class GpuGlyphPresenter {
     for(let i=32;i<640;i++){
       if(i===127)continue;
       const code=i<128?i:i<384?0x2800+i-128:0x0400+i-384;
-      ctx.fillText(String.fromCodePoint(code),((i%atlasColumns)*tileWidth+this.padding)/pixelRatio,(Math.floor(i/atlasColumns)*tileHeight+this.padding)/pixelRatio+baseline);
+      const x=((i%atlasColumns)*tileWidth+this.padding)/pixelRatio;
+      const y=(Math.floor(i/atlasColumns)*tileHeight+this.padding)/pixelRatio;
+      if(this.dotFill && i>=128 && i<384) drawDots(ctx,i-128,x,y,cellWidth,lineHeight,this.dotFill);
+      else ctx.fillText(String.fromCodePoint(code),x,y+baseline);
     }
     const pixels=ctx.getImageData(0,0,width,height);
     const texture=this.device.createTexture({size:[width,height],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST});

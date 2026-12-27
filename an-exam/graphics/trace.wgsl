@@ -143,7 +143,11 @@ fn intersect(index:u32, origin:vec3f, direction:vec3f, far:f32, any_hit:bool, sh
         if object.center.w>1.5 {proxy=face_proxy_size(size,object.center.w);}
         let ro=o/proxy; let rd=d/proxy;
         let a=dot(rd,rd); let b=dot(ro,rd); let c=dot(ro,ro)-1.0;
-        let h=b*b-a*c;
+        var h=b*b-a*c;
+        if c>65536.0 {
+            let closest=ro-rd*(b/a);
+            h=a*(1.0-dot(closest,closest));
+        }
         if h<0.0 {return result;}
         let near=(-b-sqrt(h))/a;
         distance=select((-b+sqrt(h))/a,near,near>0.0001);

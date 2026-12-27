@@ -13,6 +13,9 @@ struct Kernel { lower:Pattern, upper:Pattern, blend:f32, contrast:f32, threshold
 @group(0) @binding(4) var<storage,read> geometry:array<vec2f>;
 @group(0) @binding(5) var previous_image:texture_2d<f32>;
 @group(0) @binding(6) var<storage,read> previous_geometry:array<vec2f>;
+// Tiled kernels are always Braille. Untiled external callers can use either
+// grid mode with the same pipeline, including the legacy constructor.
+fn braille()->bool {return CACHE_SAMPLES || grid.braille!=0u;}
 override CACHE_SAMPLES:bool=false;
 override GROUP_ROWS:u32=8u;
 // An 8x4-cell Braille tile plus its one-sample halo: 18x18 samples,
@@ -27,7 +30,7 @@ fn t(i:u32)->f32{return bitcast<f32>(tables[i]);}
 fn category(s:Sample)->u32{return select(64u,580u,s.sky);}
 fn luma(c:vec3f)->f32{return clamp(0.299*c.r+0.587*c.g+0.114*c.b,0.0,1.0);}
 fn sample_at(p:vec2u)->Sample {
-  let pixel=select(p,p*vec2u(2,4)+vec2u(1,2),grid.braille==0u);let size=textureDimensions(image);
+  let pixel=select(p*vec2u(2,4)+vec2u(1,2),p,braille());let size=textureDimensions(image);
   var color:vec4f;var g:vec2f;
   if CACHE_SAMPLES {
     let local=vec2u(vec2i(p)-tile_origin);let at=local.y*18u+local.x;
@@ -44,7 +47,7 @@ fn sample_at(p:vec2u)->Sample {
 fn compatible(a:Sample,b:Sample)->bool{return a.sky==b.sky&&abs(a.distance-b.distance)<=max(0.75,max(a.distance,b.distance)*0.22);}
 // The native kernels' grid: Braille samples, or ASCII cells whose
 // representative is column 1, row 2 of the cell's 2x4 samples.
-fn native_size()->vec2u{return select(textureDimensions(image),vec2u(grid.columns,grid.rows),grid.braille==0u);}
+fn native_size()->vec2u{return select(vec2u(grid.columns,grid.rows),textureDimensions(image),braille());}
 fn native_sample(p:vec2u)->Sample{return sample_at(p);}
 fn encoded_at(p:vec2u)->vec3u {
   if CACHE_SAMPLES {
@@ -165,23 +168,27 @@ fn match_mask(cov:array<f32,8>,brightness:array<f32,8>,sum:f32,low:f32,high:f32)
   for(var i=0u;i<8u;i++){total+=costs[i];mask|=1u<<indices[i];let error=f32(i+1u)*0.125-fill;let score=total+error*error*penalty;if score<best||(score==best&&mask<best_mask){best=score;best_mask=mask;}}
   return best_mask;
 }
-fn native_cell(id:vec3u)->Cell {
-  if grid.braille==0u {
+fn native_cell(id:vec3u,need_colors:bool)->Cell {
+  if !braille() {
     let s=native_sample(id.xy);let c=category(s);let value=coverage(s,c,kernel(frequency(id.xy,s,c),c));let ramp=array<u32,10>(32u,46u,44u,58u,59u,111u,120u,37u,35u,64u);let code=ramp[u32(floor(value*9.0+0.5))];
     return Cell(code,select(native_color(s.color),0xffffffffu,code==32u),native_color(s.color*0.48));
   }
-  let origin=id.xy*vec2u(2,4);var samples:array<Sample,8>;var brightness:array<f32,8>;var cov:array<f32,8>;var color=vec3f(0);var sum_b=0.0;var low_b=1.0;var high_b=0.0;
-  for(var i=0u;i<8u;i++){let s=sample_at(origin+vec2u(i%2u,i/2u));samples[i]=s;brightness[i]=s.brightness;sum_b+=s.brightness;color+=s.color;low_b=min(low_b,s.brightness);high_b=max(high_b,s.brightness);}
+  let origin=id.xy*vec2u(2,4);var brightness:array<f32,8>;var cov:array<f32,8>;var color=vec3f(0);var sum_b=0.0;var low_b=1.0;var high_b=0.0;
+  for(var i=0u;i<8u;i++){let s=sample_at(origin+vec2u(i%2u,i/2u));brightness[i]=s.brightness;sum_b+=s.brightness;color+=s.color;low_b=min(low_b,s.brightness);high_b=max(high_b,s.brightness);}
   color*=0.125;let avg_b=sum_b*0.125;
   if high_b<t(28u){return Cell(32u,0xffffffffu,background(color,0u));}
   if high_b-low_b<=t(29u){let masks=array<u32,9>(0u,1u,9u,73u,75u,91u,95u,127u,255u);let count=u32(clamp(floor(fma(avg_b,8.0,0.15)+0.5),0.0,8.0));let mask=no_empty(masks[count],color,avg_b,avg_b);return Cell(unicode(mask),select(0xffffffffu,native_color(clamp(color*clamp(t(18u),0.0,2.0),vec3f(0),vec3f(1))),mask!=0u),background(color,mask));}
-  let hero=high_b-low_b>t(30u);let center=origin+vec2u(1,1);let center_cat=category(samples[3]);let common_kernel=kernel(frequency(center,samples[3],center_cat),center_cat);
+  let hero=high_b-low_b>t(30u);let center=origin+vec2u(1,1);let middle=sample_at(center);let center_cat=category(middle);let common_kernel=kernel(frequency(center,middle,center_cat),center_cat);
   let interior=id.x>0u&&id.x+1u<grid.columns&&id.y>0u&&id.y+1u<grid.rows;
   var sum=0.0;var low=1.0;var high=0.0;
+  // Revisit the shared tile instead of keeping eight full Samples live per lane.
   // Sample 3 is the center: its own kernel is common_kernel, already computed.
-  for(var i=0u;i<8u;i++){let p=origin+vec2u(i%2u,i/2u);var k=common_kernel;var c=center_cat;if hero&&i!=3u {c=category(samples[i]);k=kernel(frequency(p,samples[i],c),c);}let value=ring(p,coverage(samples[i],c,k),interior);cov[i]=value;sum+=value;low=min(low,value);high=max(high,value);}
-  let mask=no_empty(match_mask(cov,brightness,sum,low,high),color,sum*0.125,high);var lit=vec3f(0);var dark=vec3f(0);var count=0u;
-  for(var i=0u;i<8u;i++){if (mask&(1u<<i))!=0u{lit+=samples[i].color;count++;}else{dark+=samples[i].color;}}
+  for(var i=0u;i<8u;i++){let p=origin+vec2u(i%2u,i/2u);let sample=sample_at(p);var k=common_kernel;var c=center_cat;if hero&&i!=3u {c=category(sample);k=kernel(frequency(p,sample,c),c);}let value=ring(p,coverage(sample,c,k),interior);cov[i]=value;sum+=value;low=min(low,value);high=max(high,value);}
+  let mask=no_empty(match_mask(cov,brightness,sum,low,high),color,sum*0.125,high);
+  // Non-flat cells solve colors from the original RGB8 samples below.
+  if !need_colors {return Cell(unicode(mask),0u,0u);}
+  var lit=vec3f(0);var dark=vec3f(0);var count=0u;
+  for(var i=0u;i<8u;i++){let sample=sample_at(origin+vec2u(i%2u,i/2u));if (mask&(1u<<i))!=0u{lit+=sample.color;count++;}else{dark+=sample.color;}}
   let foreground=select(lit/f32(max(count,1u)),color,count==8u);let back=select(dark/f32(max(8u-count,1u)),color,count==8u||mask==0u);
   return Cell(unicode(mask),select(0xffffffffu,native_color(clamp(foreground*clamp(t(18u),0.0,2.0),vec3f(0),vec3f(1))),mask!=0u),background(back,mask));
 }
@@ -261,7 +268,7 @@ fn styled_cell(code:u32,pixels:array<vec3u,8>,ink:f32,native:Cell)->Cell {
     let ink_color=native_channel(native.foreground,c);let paper_color=native_channel(native.background,c);
     let native_sum=ink*ink_color+(8.0-ink)*paper_color;
     var paper=0u;
-    if grid.braille!=0u {
+    if braille() {
       // Lower the amplitude of moving dots on nearly flat inputs.
       var ratio=0.5;
       if native_sum>1e-6 {ratio=max(0.5,paper_color*8.0/native_sum);}
@@ -271,19 +278,21 @@ fn styled_cell(code:u32,pixels:array<vec3u,8>,ink:f32,native:Cell)->Cell {
   }
   return Cell(code,packed(fg),packed(bg));
 }
-fn reconstruct(id:vec2u,native:Cell)->Cell {
+fn reconstruct(id:vec2u)->Cell {
   let bits=array<u32,8>(1u,8u,2u,16u,4u,32u,64u,128u);
   var pixels:array<vec3u,8>;var values:array<u32,8>;var order:array<u32,8>;var native_mask=0u;var total=vec3u(0);var energy=0u;var low=0xffffffffu;var high=0u;
   for(var i=0u;i<8u;i++){
     let p=encoded_at(id*vec2u(2,4)+vec2u(i%2u,i/2u));pixels[i]=p;values[i]=77u*p.r+150u*p.g+29u*p.b;order[i]=i;
     total+=p;energy+=p.r*p.r+p.g*p.g+p.b*p.b;low=min(low,values[i]);high=max(high,values[i]);
-    if native.code>=0x2800u&&(native.code&bits[i])!=0u{native_mask|=1u<<i;}
   }
   // SMOOTH_RATIO in reconstruction.rs: luma range at most 1/16 of the peak.
   let flat=16u*(high-low)<=high;
-  if grid.braille==0u {
+  // Non-flat ASCII uses only the glyph fit. Skip its entire dither kernel.
+  var native:Cell;
+  if braille()||flat {native=native_cell(vec3u(id,0u),flat);}
+  if !braille() {
     var native_glyph=0xffffffffu;
-    for(var g=0u;g<glyph_count();g++){if glyph_code(g)==native.code{native_glyph=g;break;}}
+    if flat {for(var g=0u;g<glyph_count();g++){if glyph_code(g)==native.code{native_glyph=g;break;}}}
     if flat&&native_glyph!=0xffffffffu {
       var ink=0u;for(var i=0u;i<8u;i++){ink+=u32(glyph_coverage(native_glyph,i));}
       return styled_cell(native.code,pixels,f32(ink)/16.0,native);
@@ -293,6 +302,9 @@ fn reconstruct(id:vec2u,native:Cell)->Cell {
     var best=fit_glyph_coverage(pixels,sum,squares,0u);var best_glyph=0u;
     for(var g=1u;g<glyph_count();g++){let candidate=fit_glyph_coverage(pixels,sum,squares,g);if candidate.error<best.error{best=candidate;best_glyph=g;}}
     return Cell(glyph_code(best_glyph),packed(best.fg),packed(best.bg));
+  }
+  if native.code>=0x2800u {
+    for(var i=0u;i<8u;i++){if (native.code&bits[i])!=0u{native_mask|=1u<<i;}}
   }
   if flat {return styled_cell(unicode(native_mask),pixels,f32(countOneBits(native_mask)),native);}
   var best=fit(pixels,native_mask);
@@ -328,7 +340,7 @@ fn main(@builtin(global_invocation_id) id:vec3u,@builtin(workgroup_id) group:vec
   }
   if id.x>=grid.columns||id.y>=grid.rows{return;}
   if grid.unused!=0u&&unchanged_cell(id.xy){return;}
-  cells[id.y*grid.columns+id.x]=reconstruct(id.xy,native_cell(id));
+  cells[id.y*grid.columns+id.x]=reconstruct(id.xy);
 }
 
 fn same_sample(p:vec2i)->bool {
@@ -338,7 +350,7 @@ fn same_sample(p:vec2i)->bool {
 }
 fn unchanged_cell(cell:vec2u)->bool {
   let size=vec2i(textureDimensions(image));let origin=vec2i(cell)*vec2i(2,4);
-  if grid.braille==0u {
+  if !braille() {
     // ASCII depends on its own 2x4 samples plus the 3x3 neighborhood's
     // representatives (column 1, row 2), which the native kernel reads.
     for(var i=0;i<8;i++){if !same_sample(origin+vec2i(i%2,i/2)){return false;}}

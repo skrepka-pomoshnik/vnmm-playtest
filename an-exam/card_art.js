@@ -30,6 +30,18 @@ const cy = box.y + box.h / 2;
 
 // Emblem painters, drawn inside `box` with the accent colour already set.
 const ART = {
+  fermat_margin(ctx) {
+    ctx.strokeRect(cx - 16, cy - 17, 32, 34);
+    path(ctx, [[cx + 6, cy - 17], [cx + 6, cy + 17]]);
+    for (const y of [-8, 0, 8]) path(ctx, [[cx - 11, cy + y], [cx + 1, cy + y]]);
+    path(ctx, [[cx + 8, cy], [cx + 12, cy + 5], [cx + 22, cy - 10]]);
+  },
+  riemann_counterexample(ctx) {
+    path(ctx, [[cx, cy - 18], [cx, cy + 18]]);
+    for (const y of [-14, -5, 10, 16]) dot(ctx, cx, cy + y, 2);
+    dot(ctx, cx - 12, cy + 4, 3);
+    dot(ctx, cx + 12, cy + 4, 3);
+  },
   direct_proof(ctx) {
     path(ctx, [[box.x + 4, cy], [box.x + box.w - 6, cy]]);
     path(ctx, [[box.x + box.w - 16, cy - 9], [box.x + box.w - 5, cy], [box.x + box.w - 16, cy + 9]]);
