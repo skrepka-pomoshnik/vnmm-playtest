@@ -344,6 +344,53 @@ export class ReactionSession {
 if (Symbol.dispose) ReactionSession.prototype[Symbol.dispose] = ReactionSession.prototype.free;
 
 /**
+ * The open aisle runs around the candidate end of the table, with a row of desks on each side.
+ */
+export class RoomWalk {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        RoomWalkFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_roomwalk_free(ptr, 0);
+    }
+    /**
+     * @param {number} side
+     * @param {number} forward
+     * @param {number} dt
+     */
+    advance(side, forward, dt) {
+        wasm.roomwalk_advance(this.__wbg_ptr, side, forward, dt);
+    }
+    /**
+     * @returns {Float32Array}
+     */
+    camera() {
+        const ret = wasm.roomwalk_camera(this.__wbg_ptr);
+        var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+        return v1;
+    }
+    constructor() {
+        const ret = wasm.roomwalk_new();
+        this.__wbg_ptr = ret;
+        RoomWalkFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * @returns {number}
+     */
+    spot() {
+        const ret = wasm.roomwalk_spot(this.__wbg_ptr);
+        return ret >>> 0;
+    }
+}
+if (Symbol.dispose) RoomWalk.prototype[Symbol.dispose] = RoomWalk.prototype.free;
+
+/**
  * Parsed once by the host; native and browser use the same Rust voice plan.
  */
 export class VoiceCatalog {
@@ -1344,6 +1391,36 @@ export function feedback_schedule(events_json) {
 }
 
 /**
+ * @param {string} json
+ * @param {number} cols
+ * @param {number} rows
+ * @param {number} x
+ * @param {number} y
+ * @returns {number}
+ */
+export function field_hit(json, cols, rows, x, y) {
+    const ptr0 = passStringToWasm0(json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.field_hit(ptr0, len0, cols, rows, x, y);
+    return ret;
+}
+
+/**
+ * @param {string} json
+ * @param {number} cols
+ * @param {number} rows
+ * @returns {Uint32Array}
+ */
+export function field_hud(json, cols, rows) {
+    const ptr0 = passStringToWasm0(json, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+    const len0 = WASM_VECTOR_LEN;
+    const ret = wasm.field_hud(ptr0, len0, cols, rows);
+    var v2 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v2;
+}
+
+/**
  * Presentation-only exam-room fluorescent flicker (`cue_age` < 0 disables event cue).
  * @param {number} time_seconds
  * @param {number} cue_age
@@ -1856,6 +1933,36 @@ export function journey_route_hud(lang, columns, rows, touch, outside, route, sh
     var v3 = getArrayU32FromWasm0(ret[0], ret[1]).slice();
     wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
     return v3;
+}
+
+/**
+ * Two enamel signs hung on rods at the current landing. The host retains
+ * this pose during a turn so the signs leave the camera with the corridor.
+ * @param {number} x
+ * @param {number} z
+ * @param {number} yaw
+ * @param {number} aspect
+ * @param {number} cols
+ * @param {number} rows
+ * @returns {Float32Array}
+ */
+export function landing_poses(x, z, yaw, aspect, cols, rows) {
+    const ret = wasm.landing_poses(x, z, yaw, aspect, cols, rows);
+    var v1 = getArrayF32FromWasm0(ret[0], ret[1]).slice();
+    wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
+    return v1;
+}
+
+/**
+ * @param {number} columns
+ * @param {number} rows
+ * @param {number} x
+ * @param {number} y
+ * @returns {number}
+ */
+export function leaf_target(columns, rows, x, y) {
+    const ret = wasm.leaf_target(columns, rows, x, y);
+    return ret;
 }
 
 /**
@@ -2757,6 +2864,9 @@ const MenuSessionFinalization = (typeof FinalizationRegistry === 'undefined')
 const ReactionSessionFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_reactionsession_free(ptr, 1));
+const RoomWalkFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_roomwalk_free(ptr, 1));
 const VoiceCatalogFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_voicecatalog_free(ptr, 1));

@@ -299,7 +299,7 @@ fn filtered_grain(p:vec3f,footprint:f32)->f32 {
 
 // Mirrors cpu.rs stone_grain. Integrate across the face's tangent axes
 // and keep the normal axis on the same stone surface.
-fn stone_grain(p:vec3f,size:vec3f,footprint:f32)->f32 {
+fn stone_grain(p:vec3f,size:vec3f,footprint:f32,ray:vec3f)->f32 {
     let span=footprint*35.0;
     if span>=2.0 {return 0.5;}
     let ratio=abs(p)/size;
@@ -308,9 +308,12 @@ fn stone_grain(p:vec3f,size:vec3f,footprint:f32)->f32 {
     else if ratio.z>ratio.y {b=vec3f(0,1,0);}
     let q=p*35.0-0.5*(a+b);
     let base=floor(q);let f=fract(q);
-    let span2=clamp(span,0.001,1.0);
-    let x=clamp((dot(a,f)-0.5)/span2+0.5,0.0,1.0);
-    let y=clamp((dot(b,f)-0.5)/span2+0.5,0.0,1.0);
+    // Narrow the filter across the projected ray, retaining at least
+    // 30% of the long-axis width. The distance fade still uses span.
+    let crossing=vec2f(dot(ray,b),dot(ray,a));
+    let widths=clamp(span*(1.0-0.7*crossing*crossing),vec2f(0.001),vec2f(1.0));
+    let x=clamp((dot(a,f)-0.5)/widths.x+0.5,0.0,1.0);
+    let y=clamp((dot(b,f)-0.5)/widths.y+0.5,0.0,1.0);
     let lo=mix(grain(base),grain(base+a),x);
     let hi=mix(grain(base+b),grain(base+a+b),x);
     return 0.5+(mix(lo,hi,y)-0.5)*(1.0-0.5*span);
@@ -330,7 +333,7 @@ fn atlas_sample(art:u32,uv:vec2f,lod:f32)->vec3f {
     return textureSampleLevel(atlas,atlas_filter,vec2f(u,clamp(uv.y,0.0,1.0)),level).rgb;
 }
 
-fn albedo(object:Object,p:vec3f,footprint:f32) -> vec3f {
+fn albedo(object:Object,p:vec3f,footprint:f32,direction:vec3f) -> vec3f {
     let size=vec3f(object.right.w,object.up.w,object.forward.w);
     let uv=vec2f(p.x/size.x,p.z/size.z)*0.5+0.5;
     switch u32(object.tag.x) {
@@ -354,7 +357,10 @@ fn albedo(object:Object,p:vec3f,footprint:f32) -> vec3f {
         }
         case 4u: {
             var value=0.5;
-            if object.center.w==0.0 {value=stone_grain(p,size,footprint);}
+            if object.center.w==0.0 {
+                let ray=vec3f(dot(direction,object.right.xyz),dot(direction,object.up.xyz),dot(direction,object.forward.xyz));
+                value=stone_grain(p,size,footprint,ray);
+            }
             else {value=filtered_grain(p,footprint);}
             return object.color.rgb*(0.65+value*0.4);
         }
@@ -445,7 +451,7 @@ fn shade(direction:vec3f,hit:Hit,visible:u32) -> vec3f {
     let object=objects[hit.object];
     let point=frame.eye.xyz+direction*hit.distance;
     let footprint=hit.distance*(2.0*frame.eye.w/frame.size.y)/max(abs(dot(hit.normal,direction)),0.2);
-    let color=albedo(object,hit.local,footprint);
+    let color=albedo(object,hit.local,footprint,direction);
     var lighting=frame.ambient.rgb*(0.35+0.65*max(0.0,hit.normal.y));
     let reflected=reflect(direction,hit.normal);let sheen=select(0.015,0.08,object.tag.x==0.0);
     var highlights=vec3f(0);

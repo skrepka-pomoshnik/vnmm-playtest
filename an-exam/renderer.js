@@ -414,7 +414,7 @@ export function examSceneButtons(view, label) {
   if (view.phase === 'Play' && has('AcceptAlternative')) {
     const ru = view.locale === 'Ru';
     return [submit, { kind: 'accept', key: '1', text: ru ? 'ПРИНЯТЬ' : 'ACCEPT',
-      detail: [ru ? '+1 ВНИМАНИЯ СЕЙЧАС' : '+1 ATTENTION NOW', ru ? '+2 СТРОГОСТИ · 3/3' : '+2 RIGOR · 3/3'], enabled: true },
+      detail: [ru ? '+1 ВНИМАНИЯ СЕЙЧАС' : '+1 ATTENTION NOW', ru ? '+2 СТРОГОСТИ  3/3' : '+2 RIGOR  3/3'], enabled: true },
     { kind: 'decline', key: '2', text: ru ? 'ОТКЛОНИТЬ' : 'DECLINE', enabled: has('DeclineAlternative') }];
   }
   const cancel = { kind: 'cancel', key: 'ESC', text: label.cancel, enabled: true };
@@ -450,7 +450,7 @@ function makeAtlas(renderer, view, selectedUid, label) {
     if (!question.solved && view.objection && view.objection.lane === question.lane) {
       threat = `${label.objection} −${view.objection.regress}`;
     } else if (!question.solved && view.pending_objection && view.pending_objection.lane === question.lane) {
-      threat = `${label.objection} −${view.pending_objection.rigor_loss} · T${view.pending_objection.due_turn}`;
+      threat = `${label.objection} −${view.pending_objection.rigor_loss}  T${view.pending_objection.due_turn}`;
     }
     drawQuestion(ctx, question, index, label, selectedUid != null && !question.solved, paper, threat);
   }

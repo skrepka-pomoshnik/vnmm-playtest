@@ -1,16 +1,27 @@
 // Display and filter the core's legal actions. Always return the original
 // payload, including the precise card instance, branch and redirect lane.
 export function extraChoices(view, ru) {
+  // The professor's cards and Skip are the entire browser reward screen.
+  if (view.phase === 'Reward') return [];
   const say = (en, russian) => ru ? russian : en;
   const lane = key => view.questions.find(q => q.lane === key)?.lane_name ?? '?';
   const actions = [];
   const seen = new Set();
-  for (const {action, focus_cost, insight_cost, modification_label} of view.legal_costs) {
+  for (const {action, focus_cost, insight_cost, formalist_reply} of view.legal_costs) {
     const kind = typeof action === 'string' ? action : Object.keys(action)[0];
     const args = action[kind];
     const card = args?.card_def_id && view.notebook_cards.find(c => c.def_id === args.card_def_id)?.name;
     const argument = args?.argument_id != null && view.arguments.find(a => a.id === args.argument_id);
     const target = argument && !argument.concealed ? argument.lane : null;
+    if (formalist_reply) {
+      const index = view.hand.findIndex(c => c.instance_id === args?.instance_id);
+      const label = kind === 'PlayCard' ? say('That’s an axiom.', 'Это аксиома.')
+        : say('Let me justify that.', 'Сейчас обосную.');
+      const cost = (index < 0 ? '' : '[' + (index + 1) + '] ' + view.hand[index].name + '. ')
+        + say('Attention: ', 'Внимание: ') + focus_cost;
+      actions.push({action, kind, args, label, cost, target: formalist_reply, formalist: true});
+      continue;
+    }
     let label;
     switch (kind) {
       case 'PrepPeek': label = say('Peek at the next card', 'Подсмотреть верхнюю карту'); break;
@@ -37,20 +48,17 @@ export function extraChoices(view, ru) {
             : say('Walk past the student', 'Пройти мимо студента');
         }
         break;
-      case 'RadiatorRest': label = say('Warm up · reduce fatigue', 'Погреться · снизить усталость'); break;
-      case 'RadiatorNotes': label = say('Read the notes · peek at the next card', 'Прочитать записку · узнать верхнюю карту'); break;
+      case 'RadiatorRest': label = say('Warm up: reduce fatigue', 'Погреться: снизить усталость'); break;
+      case 'RadiatorNotes': label = say('Read the notes: peek at the next card', 'Прочитать записку: узнать верхнюю карту'); break;
       case 'ToggleSecondArgument':
-        label = args.enabled ? say('Exam III · invite a second challenge', 'Экзамен III · попросить второй довод')
-          : say('Exam III · withdraw the request', 'Экзамен III · отозвать просьбу');
+        label = args.enabled ? say('Exam III: invite a second challenge', 'Экзамен III: попросить второй довод')
+          : say('Exam III: withdraw the request', 'Экзамен III: отозвать просьбу');
         break;
       case 'CoatroomTrade': label = say('Give up ', 'Отдать карту «') + card + (ru ? '»' : ''); break;
-      case 'InspectAwayDesk': label = say('1 · Search the desk drawer', '1 · Заглянуть в ящик стола'); break;
-      case 'InspectAwayDesks': label = say('2 · Check the back desks', '2 · Осмотреть задние парты'); break;
-      case 'InspectAwayRadiator': label = say('3 · Look behind the radiator', '3 · Заглянуть за батарею'); break;
-      case 'ReturnToSeat': label = say('0 · Return to your seat', '0 · Вернуться на место'); break;
-      case 'RerollReward': label = say('Refresh the offer', 'Заменить предложенные карты'); break;
-      case 'ApplySurgery': label = card + ' → ' + modification_label; break;
-      case 'RemoveStarterCard': label = say('Remove one copy of ', 'Убрать одну карту «') + card + (ru ? '»' : ''); break;
+      case 'InspectAwayDesk': label = say('1: Search the desk drawer', '1: Заглянуть в ящик стола'); break;
+      case 'InspectAwayDesks': label = say('2: Check the back desks', '2: Осмотреть задние парты'); break;
+      case 'InspectAwayRadiator': label = say('3: Look behind the radiator', '3: Заглянуть за батарею'); break;
+      case 'ReturnToSeat': label = say('0: Return to your seat', '0: Вернуться на место'); break;
       case 'ContestArgument': label = say('Contest', 'Оспорить'); break;
       case 'ContestBranch': label = say('Case ', 'Случай ') + args.branch; break;
       case 'ContestSupport': label = say('Attack the premise', 'Оспорить предпосылку'); break;
@@ -65,10 +73,10 @@ export function extraChoices(view, ru) {
     seen.add(key);
     if (args?.instance_id != null) {
       const index = view.hand.findIndex(c => c.instance_id === args.instance_id);
-      label += ' · [' + (index + 1) + '] ' + view.hand[index].name;
+      label += '  [' + (index + 1) + '] ' + view.hand[index].name;
     }
-    if (focus_cost) label += say(' · Attention −', ' · Внимание −') + focus_cost;
-    if (insight_cost) label += say(' · Insight −', ' · Инсайт −') + insight_cost;
+    if (focus_cost) label += say('  Attention −', '  Внимание −') + focus_cost;
+    if (insight_cost) label += say('  Insight −', '  Инсайт −') + insight_cost;
     actions.push({action, kind, args, label, target, argument});
   }
   return actions;
@@ -84,7 +92,7 @@ export function offerChoice(view, choice) {
 export function responseGroups(rows, selectedUid) {
   const groups = new Map();
   for (const row of rows) {
-    const key = row.argument?.id;
+    const key = row.formalist ? 'objection' : row.argument?.id;
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(row);
   }
