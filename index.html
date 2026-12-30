@@ -1,229 +1,46 @@
 <!doctype html>
 <html lang="ru">
-
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-  <title>Бесконечная сессия</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <link rel="manifest" href="manifest.json" crossorigin="use-credentials" />
-  <!-- ios support -->
-  <link rel="apple-touch-icon" href="icons/icon-72x72.png" sizes="72x72" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-96x96.png" sizes="96x96" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-128x128.png" sizes="128x128" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-144x144.png" sizes="144x144" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-152x152.png" sizes="152x152" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-192x192.png" sizes="192x192" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-384x384.png" sizes="384x384" type="image/png" />
-  <link rel="apple-touch-icon" href="icons/icon-512x512.png" sizes="512x512" type="image/png" />
-
-  <meta name="theme-color" content="#18252d" />
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-
-  <style>
-    html {
-      background: #444;
-      font-family: sans-serif;
-    }
-
-    body, html {
-      overscroll-behavior: none;
-    }
-
-    #canvas, #overlayDiv {
-      position: absolute;
-      top: 0px;
-      left: 0px;
-
-      width: 100%;
-      height: 100%;
-
-      border: 0 none;
-    }
-
-    #canvas {
-      background: #000;
-    }
-
-    .visible {
-      visibility: visible;
-      opacity: 1.0;
-      transition: opacity .1s linear;
-    }
-
-    .hidden {
-      visibility: hidden;
-      opacity: 0;
-      transition: visibility 0s .25s, opacity .25s linear;
-    }
-
-    #statusDiv, #inputDiv {
-      background: rgba(0, 0, 0, 0.75);
-      width: 50%;
-      margin: auto;
-      min-width: 340px;
-      padding: 10px;
-
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-
-      border-radius: 0 0 5px 5px;
-    }
-
-    #statusTextDiv {
-      overflow: auto;
-      max-height: 40vh;
-      color: #ccc;
-      font-size: 14px;
-    }
-
-    #statusProgress {
-      display: none;
-      width: 100%;
-    }
-
-    #inputDiv {
-      width: 65%;
-      padding-left: 10px;
-      padding-right: 20px;
-    }
-
-    #inputPrompt {
-      color: #eee;
-      font-size: 150%;
-      margin-bottom: 1em;
-      margin-top: 1em;
-
-    }
-
-    #inputText {
-      width: 100%;
-      font-size: 175%;
-      padding: 5px;
-      background: inherit;
-      color: #eee;
-    }
-
-    #inputText:focus {
-      color: #ffffff;
-    }
-
-    #ContextContainer {
-      position: absolute;
-      left: 0px;
-      top: 0px;
-      color: white;
-    }
-
-    #ContextContainer.shown {
-      background: rgba(0, 0, 0, 0.5);
-      border-radius: 0px 0px 5px 0px;
-    }
-
-    #ContextButton {
-      text-decoration: none;
-      color: lightgrey;
-      font-size: xx-large;
-      cursor: pointer;
-      user-select: none;
-      -moz-user-select: none;
-      padding: 10px 10px;
-      opacity: .75;
-    }
-
-    #ContextButton:focus {
-      outline: none;
-      color: #ffffff;
-      opacity: 1.0;
-    }
-
-    #ContextMenu a {
-      text-decoration: none;
-      color: lightgrey;
-      background: #444;
-      height: 48px;
-      width: 250px;
-      border-radius: 5px;
-      border: 1px solid lightgrey;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin: 5px 5px;
-      opacity: 1.0;
-    }
-
-    #ContextMenu a:hover {
-      text-decoration: none;
-      background: #666666;
-      color: #ffffff
-    }
-
-    #presplash {
-        position: absolute;
-        top: 0;
-        left: 0;
-        display: block;
-        margin: auto;
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-    }
-
-  </style>
-  <link rel="stylesheet" href="session-loader.css">
-
-</head>
-
-<body>
-  <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex=-1></canvas>
-  <div id="overlayDiv"></div>
-
-  <img id="presplash" src="web-presplash.png" alt="" aria-hidden="true">
-
-  <div id="ContextContainer">
-    <a id="ContextButton">&#8801;</a><br />
-    <div id="ContextMenu" style="display: none;">
-      <input id="ID_SavegamesImport" type="file" onchange="onSavegamesImport(this)" accept="application/zip"
-        style=display:none></input>
-      <a href="javascript:document.getElementById('ID_SavegamesImport').click();">Импорт сохранений</a>
-      <a href="javascript:onSavegamesExport();">Экспорт сохранений</a>
-      <a href="javascript:FSDownload('/log.txt', 'text/plain');">Скачать журнал</a>
-      <a href="https://www.renpy.org/" target="_blank">
-          Работает на Ren'Py
-      </a>
-      </span>
-    </div>
-  </div>
-
-  <div id="statusDiv" class="hidden">
-    <div class="session-loader__brand">БЕСКОНЕЧНАЯ СЕССИЯ <span>МАТМЕХ · ПЕТЕРГОФ · 1998</span></div>
-    <div id="statusTextDiv" aria-live="polite"></div>
-    <progress id="statusProgress" value="0" max="100"></progress>
-  </div>
-
-  <div id="inputDiv" class="hidden">
-    <form id="inputForm">
-      <div id="inputPrompt"></div>
-      <input id="inputText" type="text">
-    </form>
-  </div>
-
-  <script>
-      // The URL to game.zip, relative to the URL of this file.
-      window.gameZipURL = 'game.zip';
-
-      // Register the service worker.
-      if (navigator.serviceWorker) {
-          if (!navigator.serviceWorker.controller) {
-              navigator.serviceWorker.register('./service-worker.js', { updateViaCache: 'none' });
-          }
-      }
-  </script>
-  <script src="renpy-pre.js"></script>
-  <script src="session-loader.js"></script>
-  <!-- session-loader starts Ren'Py after the gzip-aware service worker controls the page. -->
-</body>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Плейтест — Выбор игры</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:repeating-linear-gradient(#0001 0 1px,transparent 1px 4px),radial-gradient(ellipse at top,#344e44,#122421);color:#f5e8c8;font:16px monospace}
+main{width:min(980px,90%);padding:48px 0}
+header{display:flex;align-items:center;gap:18px;border-bottom:1px solid #e6d9ac77;padding-bottom:18px;letter-spacing:.18em;font-size:14px}
+header:before{content:"";width:20px;height:20px;background:#d68b5c;box-shadow:inset 0 0 0 5px #bf6843}
+h1{font:normal clamp(38px,6vw,68px)/1.1 Georgia,serif;margin:30px 0 52px}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:30px}
+article{--ink:#873e2f;display:flex;flex-direction:column;position:relative;text-decoration:none;background:#efe2bf;color:#242920;padding:22px;box-shadow:0 5px #b19d75,0 16px 27px #0005}
+a+article{--ink:#28555a;background:#e6dfc7}
+article:before{content:attr(data-id);position:absolute;top:-23px;left:0;padding:5px 28px 4px 20px;background:inherit;color:var(--ink);font-weight:bold;clip-path:polygon(0 0,85% 0,100% 100%,0 100%)}
+article:hover,article:focus-within{outline:3px solid #ffcf77;outline-offset:6px;transform:translateY(-3px)}
+b{background:var(--ink);color:#ffebbe;display:grid;place-items:center;height:108px;font: bold 43px Georgia,serif;letter-spacing:.12em;background-image:repeating-linear-gradient(0deg,#0001 0 2px,transparent 2px 4px)}
+h2{font:bold clamp(24px,3.2vw,35px)/1.1 Georgia,serif;margin:20px 0 8px}
+p{margin:0 0 18px;font:18px/1.35 Georgia,serif}
+iframe{border:0;width:100%;height:34px;margin-top:auto;pointer-events:none}
+a{color:inherit;text-decoration:none}a:after{content:"";position:absolute;inset:0}
+strong{display:flex;justify-content:space-between;border-top:1px solid;padding-top:14px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink)}
+@media(max-width:740px){main{max-width:460px;padding:24px 0}nav{grid-template-columns:1fr;gap:42px}article{padding:15px}h1{margin:16px 0 38px}h2{margin-top:14px}p{margin-bottom:14px;font-size:16px}b{height:60px;font-size:32px}}
+</style>
+<main>
+<header>ПЛЕЙТЕСТ</header>
+<h1>Выберите игру</h1>
+<nav>
+<article data-id="№ 01">
+<b aria-hidden="true">− ∞ +</b>
+<h2>Бесконечная сессия</h2>
+<p>Визуальная новелла о шести днях до допуска. Кому помочь, чем пожертвовать и когда наконец выспаться?</p>
+<iframe title="Версия Бесконечной сессии" tabindex="-1" src="./vnmm/release.html"></iframe>
+<strong><a href="./vnmm/">Играть</a> <span>→</span></strong>
+</article>
+<article data-id="№ 02">
+<b aria-hidden="true">P ⇒ Q</b>
+<h2>AN EXAM</h2>
+<p>Карточный рогалик. Соберите колоду доказательств, сдайте четыре экзамена и найдите выход из института.</p>
+<iframe title="Версия AN EXAM" tabindex="-1" src="./an-exam/release.html"></iframe>
+<strong><a href="./an-exam/">Играть</a> <span>→</span></strong>
+</article>
+</nav>
+</main>
 </html>
